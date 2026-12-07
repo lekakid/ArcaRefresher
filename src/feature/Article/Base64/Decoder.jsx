@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Box, Button, Snackbar, Typography } from '@mui/material';
+import DOMPurify from 'dompurify';
 
 import {
   ARTICLE_CONTENT,
@@ -76,7 +77,9 @@ function tryDecodeAll(html, max = 200) {
         const c = 4 - (encoded.length % 4);
         encoded = `${encoded}${'='.repeat(c)}`;
       }
-      const decodedString = decode(encoded);
+      // 임시 조치
+      const dirty = decode(encoded);
+      const decodedString = DOMPurify.sanitize(dirty);
       const urlList = decodedString
         .split(/\shttp/)
         .map((i, index) => (index > 0 ? `http${i.trim()}` : i.trim()))
