@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Box, Button, Snackbar, Typography } from '@mui/material';
-import DOMPurify from 'dompurify';
 
 import {
   ARTICLE_CONTENT,
@@ -48,6 +47,12 @@ function escapeHtml(string) {
   );
 }
 
+function sanitize(html) {
+  const container = document.createElement('div');
+  container.setHTML(html);
+  return container.innerHTML;
+}
+
 function tryDecodeAll(html, max = 200) {
   let result = html;
 
@@ -87,10 +92,7 @@ function tryDecodeAll(html, max = 200) {
         const c = 4 - (encoded.length % 4);
         encoded = `${encoded}${'='.repeat(c)}`;
       }
-      // 임시 조치
-      const dirty = decode(encoded);
-      const decodedString = DOMPurify.sanitize(dirty);
-      const urlList = decodedString
+      const urlList = decode(encoded)
         .split(/\shttp/)
         .map((i, index) => (index > 0 ? `http${i.trim()}` : i.trim()))
         .map((i) => {
@@ -106,7 +108,9 @@ function tryDecodeAll(html, max = 200) {
           return `<p class="base64">${escapeHtml(i)} <span style="color: red; font-weight: 700;">(⚠️ URL 형식에 맞지 않음)</span></p>`;
         });
 
-      result = result.replace(candidateRegex, () => urlList.join('<br>'));
+      result = result.replace(candidateRegex, () =>
+        sanitize(urlList.join('<br>')),
+      );
     } catch (error) {
       console.warn(`[tryDecodeAll] 복호화 오류\n원문: ${encoded}`, error);
       break;
