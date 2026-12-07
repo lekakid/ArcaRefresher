@@ -3,11 +3,11 @@ import { Provider } from 'react-redux';
 import { ThemeProvider, StyledEngineProvider } from '@mui/material/styles';
 import { useMediaQuery } from '@mui/material';
 
-import store from 'core/store';
-import { light, dark } from 'core/theme';
-import { ContentCollector } from 'hooks/Content';
+import store from 'store';
+import { light, dark } from 'theme';
 
 import Feature from 'feature';
+import Core from 'core';
 
 export default function App() {
   const browserDarkMode = useMediaQuery('(prefers-color-scheme: dark)');
@@ -28,7 +28,7 @@ export default function App() {
     <Provider store={store}>
       <StyledEngineProvider injectFirst>
         <ThemeProvider theme={browserDarkMode || arcaDarkMode ? dark : light}>
-          <ContentCollector />
+          <Core />
           <Feature />
         </ThemeProvider>
       </StyledEngineProvider>

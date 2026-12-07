@@ -1,5 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { getValue } from 'core/storage';
+import { getValue } from 'store/storage';
 import info from './info';
 
 const defaultStorage = {
@@ -22,4 +22,4 @@ export const slice = createSlice({
 
 export const { $setPosition } = slice.actions;
 
-export default slice.reducer;
+export default [info.id, slice.reducer];

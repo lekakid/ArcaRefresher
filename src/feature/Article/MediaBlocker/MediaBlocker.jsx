@@ -6,8 +6,8 @@ import {
   ARTICLE_LOADED,
   ARTICLE_MEDIA,
   DELETED_ALERT_LOADED,
-} from 'core/selector';
-import { useLoadChecker } from 'hooks/LoadChecker';
+} from 'constants/selector';
+import { useLoadChecker } from 'core/LoadChecker';
 
 import Blocker from './Blocker';
 import info from './info';

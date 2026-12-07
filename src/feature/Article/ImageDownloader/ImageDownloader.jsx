@@ -3,11 +3,11 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Button, GlobalStyles, Portal } from '@mui/material';
 import PhotoLibraryIcon from '@mui/icons-material/PhotoLibrary';
 
-import { ARTICLE_BODY, ARTICLE_LOADED, ARTICLE_MENU } from 'core/selector';
-import { useLoadChecker } from 'hooks/LoadChecker';
+import { ARTICLE_BODY, ARTICLE_LOADED, ARTICLE_MENU } from 'constants/selector';
+import { useLoadChecker } from 'core/LoadChecker';
 
-import ImageSelector from './ImageSelector';
-import DownloadWidget from './DownloadWidget';
+import ImageSelector from './internal/ImageSelector';
+import DownloadWidget from './internal/DownloadWidget';
 import { setOpen } from './slice';
 import info from './info';
 

@@ -9,9 +9,9 @@ import {
   COMMENT_INNER,
   COMMENT_LOADED,
   COMMENT,
-} from 'core/selector';
-import { EVENT_COMMENT_REFRESH } from 'core/event';
-import { useLoadChecker } from 'hooks/LoadChecker';
+} from 'constants/selector';
+import { EVENT_COMMENT_REFRESH } from 'constants/event';
+import { useLoadChecker } from 'core/LoadChecker';
 import { getDocument } from 'func/http';
 
 const commentRefreshStyles = (

@@ -1,6 +1,4 @@
 import ConfigMenu from './ConfigMenu';
-import useOpacity from './useOpacity';
-import useOpenState from './useOpenState';
+import info from './info';
 
-export { useOpacity, useOpenState };
-export default { Feature: ConfigMenu };
+export default { Feature: ConfigMenu, info };

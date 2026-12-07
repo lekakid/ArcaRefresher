@@ -3,8 +3,8 @@ import { useSelector } from 'react-redux';
 import { Button } from '@mui/material';
 import ImageSearchIcon from '@mui/icons-material/ImageSearch';
 
-import { ARTICLE_CONTENT, DELETED_ALERT_LOADED } from 'core/selector';
-import { useLoadChecker } from 'hooks/LoadChecker';
+import { ARTICLE_CONTENT, DELETED_ALERT_LOADED } from 'constants/selector';
+import { useLoadChecker } from 'core/LoadChecker';
 
 import info from './info';
 

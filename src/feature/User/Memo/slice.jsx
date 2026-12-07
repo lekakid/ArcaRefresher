@@ -1,12 +1,13 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-import { deleteValue, getValue } from 'core/storage';
+import { deleteValue, getValue } from 'store/storage';
 import info from './info';
 
 const defaultStorage = {
   version: 1,
   contextRange: 'nickname',
   variant: 'badge',
+  memoAsBtn: true,
   memo: {},
 };
 
@@ -53,6 +54,9 @@ export const slice = createSlice({
     $setVariant(state, action) {
       state.storage.variant = action.payload;
     },
+    $toggleMemoAsBtn(state) {
+      state.storage.memoAsBtn = !state.storage.memoAsBtn;
+    },
     $setMemo(state, action) {
       const { user, memo } = action.payload;
       if (memo.msg === '' && memo.color === '') {
@@ -78,10 +82,11 @@ export const slice = createSlice({
 export const {
   $setContextRange,
   $setVariant,
+  $toggleMemoAsBtn,
   $setMemo,
   $updateMemoNick,
   $setMemoList,
   setInputUser,
 } = slice.actions;
 
-export default slice.reducer;
+export default [info.id, slice.reducer];

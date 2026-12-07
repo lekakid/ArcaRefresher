@@ -1,5 +1,4 @@
 import ContextMenu from './ContextMenu';
-import useContextMenu from './useContextMenu';
+import info from './info';
 
-export { useContextMenu };
-export default { Feature: ContextMenu };
+export default { Feature: ContextMenu, info };

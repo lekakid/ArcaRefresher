@@ -10,8 +10,8 @@ import {
   useMediaQuery,
 } from '@mui/material';
 
-import { WRITE_LOADED } from 'core/selector';
-import { useLoadChecker } from 'hooks/LoadChecker';
+import { WRITE_LOADED } from 'constants/selector';
+import { useLoadChecker } from 'core/LoadChecker';
 
 import { AutoSaver, SaveButton, LoadButton } from './SubComponent';
 import info from './info';

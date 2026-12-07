@@ -1,7 +1,6 @@
-import 'core/types';
 import GroupIcon from '@mui/icons-material/Group';
 
-import View from './View';
+import Template from './Template';
 import group from '../../group.jsx';
 import info from '../info';
 
@@ -11,5 +10,5 @@ export default {
   group,
   Icon: GroupIcon,
   label: info.name,
-  View,
+  View: Template,
 };

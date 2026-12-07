@@ -2,9 +2,9 @@ import { useLayoutEffect, useMemo } from 'react';
 import ReactDOM from 'react-dom';
 import { useSelector } from 'react-redux';
 
-import { BOARD_ITEMS, BOARD, BOARD_IN_ARTICLE } from 'core/selector';
-import { EVENT_BOARD_REFRESH } from 'core/event';
-import { useContent } from 'hooks/Content';
+import { BOARD_ITEMS, BOARD, BOARD_IN_ARTICLE } from 'constants/selector';
+import { EVENT_BOARD_REFRESH } from 'constants/event';
+import { useContent } from 'core/ContentCollector';
 import { getContrastYIQ } from 'func/color';
 
 import info from './info';

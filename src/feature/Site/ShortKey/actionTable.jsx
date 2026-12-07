@@ -34,7 +34,7 @@ export default [
   {
     action: 'prevCategory',
     label: '이전 카테고리',
-    active: [ACTIVE_ARTICLE, ACTIVE_BOARD],
+    active: [ACTIVE_BOARD],
     defaultKey: 'KeyC',
     callback() {
       const categoryUrlList = [
@@ -55,7 +55,7 @@ export default [
   {
     action: 'nextCategory',
     label: '다음 카테고리',
-    active: [ACTIVE_ARTICLE, ACTIVE_BOARD],
+    active: [ACTIVE_BOARD],
     defaultKey: 'KeyV',
     callback() {
       const categoryUrlList = [
@@ -215,6 +215,11 @@ export default [
     callback() {
       const url = new URL(window.location.href);
       const search = new URLSearchParams();
+
+      if (url.searchParams.has('category')) {
+        const category = url.searchParams.get('category');
+        search.set('category', category);
+      }
       if (url.searchParams.get('mode') !== 'best') {
         search.set('mode', 'best');
       }
