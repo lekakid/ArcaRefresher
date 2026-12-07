@@ -38,6 +38,16 @@ function toHref(url) {
   return url.replace(/^(?:(https?):)?\/*/i, (_, s) => `${s || 'https'}://`);
 }
 
+function escapeHtml(string) {
+  return string.replace(
+    /[&<>"']/g,
+    (char) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[
+        char
+      ],
+  );
+}
+
 function tryDecodeAll(html, max = 200) {
   let result = html;
 
@@ -85,21 +95,18 @@ function tryDecodeAll(html, max = 200) {
         .map((i, index) => (index > 0 ? `http${i.trim()}` : i.trim()))
         .map((i) => {
           if (candidateRegex.test(i)) {
-            return i;
+            return escapeHtml(i);
           }
           if (urlRegex.test(i)) {
-            return `<a href="${toHref(i)}" class="base64" target="_blank" rel="noopener noreferrer">${i}</a>`;
+            const href = escapeHtml(toHref(i));
+
+            return `<a href="${href}" class="base64" target="_blank" rel="noopener noreferrer">${escapeHtml(i)}</a>`;
           }
 
-          return `<p class="base64">${i
-            .replace(/</g, '&lt;')
-            .replace(
-              />/g,
-              '&gt;',
-            )} <span style="color: red; font-weight: 700;">(⚠️ URL 형식에 맞지 않음)</span></p>`;
+          return `<p class="base64">${escapeHtml(i)} <span style="color: red; font-weight: 700;">(⚠️ URL 형식에 맞지 않음)</span></p>`;
         });
 
-      result = result.replace(candidateRegex, urlList.join('<br>'));
+      result = result.replace(candidateRegex, () => urlList.join('<br>'));
     } catch (error) {
       console.warn(`[tryDecodeAll] 복호화 오류\n원문: ${encoded}`, error);
       break;
