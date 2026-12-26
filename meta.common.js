@@ -7,7 +7,7 @@ export default {
   homepageURL: 'https://github.com/lekakid/ArcaRefresher',
   supportURL: 'https://arca.live/b/namurefresher',
   match: ['https://*.arca.live/*'],
-  exclude: ['https://*.arca.live/api/*'],
+  exclude: ['https://*.arca.live/api/*', 'https://ic.arca.live/*'],
   connect: ['namu.la', 'arca.live', 'saucenao.com', 'iqdb.org', 'ascii2d.net'],
   noframes: true,
   'run-at': 'document-body',
