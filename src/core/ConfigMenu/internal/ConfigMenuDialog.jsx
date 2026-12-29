@@ -20,6 +20,7 @@ import {
   IconButton,
   InputAdornment,
   List,
+  ListItem,
   Stack,
   TextField,
   Toolbar,
@@ -81,6 +82,55 @@ const menuList = [
   return a.order - b.order;
 });
 
+function ConfigMenuSearchField() {
+  const dispatch = useDispatch();
+  const query = useSelector((state) => state[info.id].query);
+  const input = useRef(null);
+
+  const handleClear = useCallback(() => {
+    dispatch(setQuery(''));
+    input.current.focus();
+  }, [dispatch]);
+
+  return (
+    <TextField
+      fullWidth
+      size="small"
+      placeholder="설정 검색"
+      inputRef={input}
+      value={query}
+      onChange={(e) => dispatch(setQuery(e.target.value))}
+      slotProps={{
+        htmlInput: { 'aria-label': '설정 검색' },
+        input: {
+          // 아이콘과 글자를 DrawerItem의 위치에 맞춘다
+          sx: { paddingLeft: 1 },
+          startAdornment: (
+            <InputAdornment
+              position="start"
+              sx={{ minWidth: 36, marginRight: 0 }}
+            >
+              <SearchIcon />
+            </InputAdornment>
+          ),
+          endAdornment: query && (
+            <InputAdornment position="end">
+              <IconButton
+                size="small"
+                edge="end"
+                aria-label="검색어 지우기"
+                onClick={handleClear}
+              >
+                <ClearIcon fontSize="small" />
+              </IconButton>
+            </InputAdornment>
+          ),
+        },
+      }}
+    />
+  );
+}
+
 function ConfigMenuSideNavigation() {
   const dispatch = useDispatch();
   const mobile = useMediaQuery((theme) => theme.breakpoints.down('lg'));
@@ -113,6 +163,11 @@ function ConfigMenuSideNavigation() {
       >
         전체 설정
       </DrawerItem>
+      {!mobile && (
+        <ListItem sx={{ paddingX: 1, paddingTop: 0 }}>
+          <ConfigMenuSearchField />
+        </ListItem>
+      )}
       <Divider />
       {groupList.map((g, index) => {
         const innerList = menuList
@@ -159,50 +214,6 @@ function ConfigMenuSideNavigation() {
   );
 }
 
-function ConfigMenuSearchField() {
-  const dispatch = useDispatch();
-  const query = useSelector((state) => state[info.id].query);
-  const input = useRef(null);
-
-  const handleClear = useCallback(() => {
-    dispatch(setQuery(''));
-    input.current.focus();
-  }, [dispatch]);
-
-  return (
-    <TextField
-      fullWidth
-      size="small"
-      placeholder="설정 검색"
-      inputRef={input}
-      value={query}
-      onChange={(e) => dispatch(setQuery(e.target.value))}
-      slotProps={{
-        htmlInput: { 'aria-label': '설정 검색' },
-        input: {
-          startAdornment: (
-            <InputAdornment position="start">
-              <SearchIcon />
-            </InputAdornment>
-          ),
-          endAdornment: query && (
-            <InputAdornment position="end">
-              <IconButton
-                size="small"
-                edge="end"
-                aria-label="검색어 지우기"
-                onClick={handleClear}
-              >
-                <ClearIcon fontSize="small" />
-              </IconButton>
-            </InputAdornment>
-          ),
-        },
-      }}
-    />
-  );
-}
-
 const ConfigMenuUnit = memo(function ConfigMenuUnit({ label, View }) {
   const scope = useSearchScope(label);
   const searching = scope.tokens.length > 0;
@@ -231,6 +242,7 @@ ConfigMenuUnit.propTypes = {
 };
 
 function ConfigMenuContentArea() {
+  const mobile = useMediaQuery((theme) => theme.breakpoints.down('lg'));
   const open = useSelector((state) => state[info.id].open);
   const selection = useSelector((state) => state[info.id].selection);
 
@@ -270,10 +282,15 @@ function ConfigMenuContentArea() {
 
   return (
     <Stack sx={{ width: '100%', minWidth: 0, minHeight: 0 }}>
-      <Box sx={{ paddingX: 3, paddingY: 2 }}>
-        <ConfigMenuSearchField />
-      </Box>
-      <Divider />
+      {/* 좁은 화면에서는 메뉴가 검색 결과를 가리므로 내용 위에 둔다 */}
+      {mobile && (
+        <>
+          <Box sx={{ paddingX: 3, paddingY: 2 }}>
+            <ConfigMenuSearchField />
+          </Box>
+          <Divider />
+        </>
+      )}
       <Stack
         ref={root}
         sx={[
