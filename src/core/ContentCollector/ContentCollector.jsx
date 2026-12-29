@@ -14,6 +14,7 @@ import {
   EMOTICON_TITLE,
   NAVIGATION_LOADED,
 } from 'constants/selector';
+import { getCategoryId } from 'func/category';
 import { serializeText } from 'func/emoji';
 import { ArcaUser } from 'func/user';
 
@@ -68,10 +69,10 @@ function ContentCollector() {
       const id2NameMapEntries = [
         ...document.querySelectorAll('.board-category a'),
       ].map((element) => {
-        if (!element.href.includes('category='))
-          return ['글머리없음', '글머리없음'];
+        const id = getCategoryId(element);
+        // 전체 글머리 링크는 화면 문구 대신 '글머리없음'으로 표시
+        if (!element.href.includes('category=')) return [id, '글머리없음'];
 
-        const id = decodeURI(element.href.split('category=')[1].split('&')[0]);
         const text = element.textContent;
 
         return [id, text];

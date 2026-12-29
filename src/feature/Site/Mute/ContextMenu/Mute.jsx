@@ -8,6 +8,7 @@ import { USER_CONTEXT_TARGET } from 'constants/selector';
 import { ContextMenuItem } from 'core/ContextMenu/component';
 import { useContextMenu } from 'core/ContextMenu/hooks';
 import { useSnackbarAlert } from 'core/SnackbarAlert';
+import { getCategoryId } from 'func/category';
 import { getTargetUser } from 'func/user';
 import { useContent } from 'core/ContentCollector';
 
@@ -81,8 +82,7 @@ function Mute() {
 
     // 카테고리를 고른 경우
     if (target.matches(CATEGORY_SELECTOR)) {
-      const search = new URLSearchParams(target.search);
-      const id = decodeURI(search.get('category') || '글머리없음');
+      const id = getCategoryId(target);
       const label =
         id !== '글머리없음' ? target.textContent.trim() : '글머리없음';
 
