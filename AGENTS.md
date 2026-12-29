@@ -10,7 +10,9 @@
 - `npm run build`: 릴리스 빌드(`dist/ArcaRefresher.user.js`)
 - `npm run build:pre`: 나이틀리 빌드(`dist/ArcaRefresher.nightly.user.js`)
 
-자동 테스트는 없다. 수정 후 린트, 포맷 검사, 빌드를 통과시키고, 실제 사이트에서 확인하지 못한 동작은 보고에 적는다.
+자동 테스트는 없다. 수정 후 린트, 포맷 검사, 빌드를 통과시키고, 동작이 바뀌는 수정은 실제 사이트에서 직접 확인한다. 확인한 화면과 결과, 확인하지 못한 동작을 보고에 적는다.
+
+에이전트는 `npx vite --no-open`으로 서버를 켜고 `node tools/inspect/run.js <확인 스크립트>`로 확인한다. Firefox는 `--firefox`를 붙여 확인한다. 브라우저마다 다를 수 있는 수정(CSS, 브라우저 API, 클립보드, 단축키 등)은 두 브라우저에서 모두 확인한다. 사용법은 `tools/inspect/run.js` 상단 주석을 따른다. 확인 스크립트는 `.inspect`에 만들고 커밋하지 않으며, 켠 서버는 확인이 끝나면 끈다.
 
 ## 구조
 
