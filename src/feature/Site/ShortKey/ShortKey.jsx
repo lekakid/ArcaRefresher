@@ -73,16 +73,7 @@ export default function ShortKey() {
       document.removeEventListener('keydown', eventListener);
       setBlocker(false);
     };
-  }, [
-    content,
-    content.article,
-    content.board,
-    enabled,
-    configOpen,
-    keyTable,
-    setBlocker,
-    setSnack,
-  ]);
+  }, [content, enabled, configOpen, keyTable, setBlocker, setSnack]);
 
   return null;
 }

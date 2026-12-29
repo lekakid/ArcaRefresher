@@ -44,8 +44,11 @@ function ContentCollector() {
       }
       const nick = decodeURI(token.pop());
       dispatch(setUser({ id: `${nick}${uniqueId}` }));
-    } catch (_) {
-      console.warn('[ContentInfo] 이용자 정보를 받아오지 못했습니다.');
+    } catch (error) {
+      console.warn(
+        '[ContentCollector] 이용자 정보를 받아오지 못했습니다.',
+        error,
+      );
     }
   }, [dispatch, navLoaded]);
 
@@ -57,8 +60,11 @@ function ContentCollector() {
         '.board-title .title',
       ).dataset;
       dispatch(setChannelName(name.replace(' 채널', '') || ''));
-    } catch (_) {
-      console.warn('[ContentInfo] 채널 정보를 받아오지 못했습니다.');
+    } catch (error) {
+      console.warn(
+        '[ContentCollector] 채널 정보를 받아오지 못했습니다.',
+        error,
+      );
     }
   }, [dispatch, titleLoaded]);
 
@@ -78,7 +84,8 @@ function ContentCollector() {
         return [id, text];
       });
 
-      if (id2NameMapEntries.length === 0) throw new Error();
+      if (id2NameMapEntries.length === 0)
+        throw new Error('글머리 링크를 찾지 못했습니다.');
 
       const name2IdMapEntries = id2NameMapEntries.map(([key, value]) => [
         value,
@@ -90,8 +97,11 @@ function ContentCollector() {
           name2IdMap: Object.fromEntries(name2IdMapEntries),
         }),
       );
-    } catch (_) {
-      console.warn('[ContentInfo] 카테고리 목록을 얻어오지 못했습니다.');
+    } catch (error) {
+      console.warn(
+        '[ContentCollector] 카테고리 목록을 얻어오지 못했습니다.',
+        error,
+      );
     }
   }, [dispatch, boardLoaded]);
 
@@ -133,8 +143,11 @@ function ContentCollector() {
       const id = url.match(/\/(?:(?:b\/[0-9a-z]+)|e)\/([0-9]+)/)?.[1] ?? 0;
 
       dispatch(setArticle({ id, category, title, author, date, time, url }));
-    } catch (_) {
-      console.warn('[ContentInfo] 게시물 정보를 받아오지 못했습니다.');
+    } catch (error) {
+      console.warn(
+        '[ContentCollector] 게시물 정보를 받아오지 못했습니다.',
+        error,
+      );
     }
   }, [dispatch, articleLoaded]);
 
