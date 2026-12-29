@@ -18,7 +18,7 @@
 
 - `src/core/{모듈}`: 다른 기능이 가져다 쓰거나, 다른 기능의 파일을 수집하는 핵심 모듈. id는 `__이름__` 형식
 - `src/feature/{그룹}/{기능}`: 빼도 다른 기능에 영향이 없는 개별 기능. 그룹은 Site, Board, Article, Write, User
-- `src/store`: Redux 스토어, 저장과 탭 간 동기화
+- `src/store`: Redux 스토어, 저장과 탭 간 동기화, 캐시(IndexedDB)
 - `src/constants`: 사이트 선택자(`selector.jsx`), 커스텀 이벤트(`event.jsx`)
 - `src/component`, `src/func`: 공용 컴포넌트와 함수
 - `userscript.meta.js`: 유저스크립트 메타데이터
@@ -50,6 +50,15 @@
 - 초기값은 `getValue(info.id, defaultStorage, updater)`로 읽는다. 기본값은 최상위 키만 병합된다.
 - 최상위 키 추가는 `defaultStorage`만 고치면 된다. 기존 데이터의 구조나 의미를 바꾸면 `version`을 올리고 `updater`에 변환을 추가한다.
 - `updater`는 저장값이 없는 경우를 처리하고, 여러 버전을 건너뛴 사용자도 최신 버전까지 차례로 변환해야 한다. 예시는 `Site/Mute/slice.jsx`.
+
+## 캐시(IndexedDB)
+
+- 이미지처럼 크고 다시 만들 수 있는 데이터는 `store/cache`의 `createCache(info.id)`로 저장한다. `indexedDB`를 직접 열지 않는다.
+- 캐시는 브라우저가 지울 수 있고 설정 내보내기에 포함되지 않는다. 잃으면 안 되는 값은 `state.storage`에 둔다.
+- `get`은 값이 없거나 실패하면 `undefined`, `set`은 실패하면 `false`를 준다. 캐시가 없어도 기능이 동작해야 한다.
+- 캐시는 탭끼리 공유되지만 변경을 알리지 않는다. 다른 탭에 알려야 하는 값은 `$` 액션으로 보낸다.
+- 모듈은 더 이상 쓰지 않는 자기 캐시를 직접 지운다.
+- 값의 구조를 바꾸면 키에 버전을 붙이고(`v2:키`) 이전 키를 지운다. DB 버전은 올리지 않는다.
 
 ## 사이트 연동
 
