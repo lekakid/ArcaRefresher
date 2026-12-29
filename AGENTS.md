@@ -4,15 +4,16 @@
 
 ## 명령어
 
-- `npm run dev`: 개발 서버(포트 3000). 열린 페이지에서 개발용 스크립트를 설치한다.
-- `npm run lint`: ESLint
-- `npx prettier --check "src/**/*.jsx"`: 포맷 검사
-- `npm run build`: 릴리스 빌드(`dist/ArcaRefresher.user.js`)
-- `npm run build:pre`: 나이틀리 빌드(`dist/ArcaRefresher.nightly.user.js`)
+- `pnpm install`: 의존성 설치. 패키지 매니저는 pnpm만 쓴다(npm, yarn으로 설치하지 않는다).
+- `pnpm run dev`: 개발 서버(포트 3000). 열린 페이지에서 개발용 스크립트를 설치한다.
+- `pnpm run lint`: ESLint
+- `pnpm exec prettier --check "src/**/*.jsx"`: 포맷 검사
+- `pnpm run build`: 릴리스 빌드(`dist/ArcaRefresher.user.js`)
+- `pnpm run build:pre`: 나이틀리 빌드(`dist/ArcaRefresher.nightly.user.js`)
 
 자동 테스트는 없다. 수정 후 린트, 포맷 검사, 빌드를 통과시키고, 동작이 바뀌는 수정은 실제 사이트에서 직접 확인한다. 확인한 화면과 결과, 확인하지 못한 동작을 보고에 적는다.
 
-에이전트는 `npx vite --no-open`으로 서버를 켜고 `node tools/inspect/run.js <확인 스크립트>`로 확인한다. 기본은 Chrome에서만 확인한다. Firefox 확인(`--firefox`)은 수정한 줄이 CSS, 클립보드, 단축키, 또는 브라우저별로 동작이 다르다고 알려진 API를 직접 바꿀 때만 추가하고, 그 이유를 보고에 한 줄로 적는다. 상태·리듀서, 문자열 처리, 일반적인 DOM 조회와 React 렌더링 수정은 Chrome만 확인한다. 애매하면 Chrome만 확인하고 Firefox는 확인하지 않았다고 보고에 적는다. 사용법은 `tools/inspect/run.js` 상단 주석을 따른다. 확인 스크립트는 `.inspect`에 만들고 커밋하지 않으며, 켠 서버는 확인이 끝나면 끈다.
+에이전트는 `pnpm exec vite --no-open`으로 서버를 켜고 `node tools/inspect/run.js <확인 스크립트>`로 확인한다. 기본은 Chrome에서만 확인한다. Firefox 확인(`--firefox`)은 수정한 줄이 CSS, 클립보드, 단축키, 또는 브라우저별로 동작이 다르다고 알려진 API를 직접 바꿀 때만 추가하고, 그 이유를 보고에 한 줄로 적는다. 상태·리듀서, 문자열 처리, 일반적인 DOM 조회와 React 렌더링 수정은 Chrome만 확인한다. 애매하면 Chrome만 확인하고 Firefox는 확인하지 않았다고 보고에 적는다. 사용법은 `tools/inspect/run.js` 상단 주석을 따른다. 확인 스크립트는 `.inspect`에 만들고 커밋하지 않으며, 켠 서버는 확인이 끝나면 끈다.
 
 ## 구조
 
@@ -83,7 +84,7 @@
 - 작업 브랜치는 `develop`에서 만들고 PR도 `develop`으로 보낸다. `master`에는 직접 커밋하지 않는다.
 - 커밋 메시지: `[모듈명] 한국어 설명` (예: `[ShortKey] 게시물 에디터에서 기본 동작이 막히는 문제 수정`)
 - `develop`에 푸시하면 나이틀리가, `master`에 푸시했을 때 `package.json` 버전의 태그가 아직 없으면 정식 버전이 공개 배포된다. 두 브랜치에 푸시하기 전에 사용자에게 확인받는다.
-- `npm run fix`(패치), `npm run min`(마이너)은 버전 커밋과 `master` 머지까지 하는 배포 명령이다. 사용자가 요청할 때만 실행하고 `package.json`의 버전을 직접 고치지 않는다.
+- `pnpm run fix`(패치), `pnpm run min`(마이너)은 버전 커밋과 `master` 머지까지 하는 배포 명령이다. 사용자가 요청할 때만 실행하고 `package.json`의 버전을 직접 고치지 않는다.
 - 이용자가 체감하는 변경은 `CHANGELOG.md`의 `next` 항목에 `- [기능 이름] 설명` 형식으로 초안을 쓰고, 보고에 문구를 적어 사용자의 검토를 받는다. `next`는 배포 명령이 실제 버전으로 바꾸므로 직접 고치지 않는다.
 - 변경사항은 잘못된 동작을 고쳤으면 `오류 수정`, 화면에 보이는 추가·변경·제거는 `주요 변경사항`, 나머지는 `기타 변경점`으로 분류한다. 파일에는 `주요 변경사항`, `기타 변경점`, `오류 수정` 순서로 적고, 항목이 없는 분류는 생략한다.
 - `humanity`는 사람이 직접 작성한 마지막 코드를 보관하는 브랜치다. 수정하지 않는다.

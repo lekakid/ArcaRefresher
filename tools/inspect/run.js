@@ -3,8 +3,8 @@
  * 자동화 테스트 도구가 아니라, 코드를 고친 뒤 직접 눈으로 검수하기 위한 도구다.
  *
  * 준비
- *   npm install --prefix tools/inspect     # 처음 한 번
- *   npx vite --no-open                     # 별도 터미널에서 켜 둔다. 도구는 서버를 켜거나 끄지 않는다.
+ *   pnpm --dir tools/inspect install       # 처음 한 번
+ *   pnpm exec vite --no-open               # 별도 터미널에서 켜 둔다. 도구는 서버를 켜거나 끄지 않는다.
  *
  * 사용법
  *   node tools/inspect/run.js [--firefox] [--timeout 초] .inspect/check.mjs
@@ -419,11 +419,11 @@ async function loadPuppeteer() {
   } catch (error) {
     if (error.code !== 'ERR_MODULE_NOT_FOUND') throw error;
     fail(
-      'puppeteer가 없습니다. 먼저 실행하세요: npm install --prefix tools/inspect',
+      'puppeteer가 없습니다. 먼저 실행하세요: pnpm --dir tools/inspect install',
     );
   }
   if (browserName === 'firefox') return puppeteer;
-  // npm이 설치 스크립트를 막으면 Chrome이 받아지지 않는다.
+  // pnpm-workspace.yaml에서 설치 스크립트를 막아 두었으므로 Chrome은 여기서 받는다.
   if (!fs.existsSync(await puppeteer.executablePath())) {
     console.log('Chrome을 받습니다.');
     const installer = path.join(
@@ -444,7 +444,7 @@ async function loadPuppeteer() {
 
 async function loadUserscript() {
   const hint =
-    'dev 서버를 먼저 켜세요: npx vite --no-open (http://127.0.0.1:3000)';
+    'dev 서버를 먼저 켜세요: pnpm exec vite --no-open (http://127.0.0.1:3000)';
   let code;
   try {
     const response = await fetch(DEV_URL, {

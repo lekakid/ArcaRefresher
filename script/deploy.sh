@@ -12,7 +12,8 @@ if [ "$1" != "preminor" ] &&
   exit 1
 fi
 
-version=$(npm --no-git-tag-version version $1 $2)
+pnpm version $1 $2 --no-git-tag-version
+version="v$(node -p "require('./package.json').version")"
 
 if [ "$1" != "preminor" ] ; then
   # -b: CRLF 줄바꿈을 그대로 둔다

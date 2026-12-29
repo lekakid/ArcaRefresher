@@ -33,20 +33,24 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "released=$released" >> "$GITHUB_OUTPUT"
 
+      - name: Setup pnpm
+        if: ${{ steps.version.outputs.released == 'false' }}
+        uses: pnpm/action-setup@v6
+
       - name: Setup Node.js
         if: ${{ steps.version.outputs.released == 'false' }}
         uses: actions/setup-node@v7
         with:
           node-version: lts/*
-          cache: npm
+          cache: pnpm
 
       - name: Install packages
         if: ${{ steps.version.outputs.released == 'false' }}
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Build
         if: ${{ steps.version.outputs.released == 'false' }}
-        run: npm run build
+        run: pnpm run build
 
       - name: Create GitHub Release
         if: ${{ steps.version.outputs.released == 'false' }}
