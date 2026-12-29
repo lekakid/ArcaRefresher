@@ -5,6 +5,8 @@
  * 준비
  *   pnpm --dir tools/inspect install       # 처음 한 번
  *   pnpm exec vite --no-open               # 별도 터미널에서 켜 둔다. 도구는 서버를 켜거나 끄지 않는다.
+ *   서버는 이 도구와 같은 폴더(워크트리)에서 켠다. 3000번부터 20개 포트에서 그 서버를 찾아 쓰므로
+ *   다른 워크트리의 서버가 3000번을 쓰고 있어도 된다.
  *
  * 사용법
  *   node tools/inspect/run.js [--firefox] [--timeout 초] .inspect/check.mjs
@@ -72,13 +74,17 @@ import { createInjectionSource, STORAGE_PREFIX } from './gm.js';
 import { findMonitor } from './monitor.js';
 
 const ORIGIN = 'https://arca.live';
-const DEV_URL = 'http://127.0.0.1:3000/__vite-plugin-monkey.install.user.js';
+const DEV_PORT = 3000;
+const DEV_PORT_COUNT = 20;
 const APP_SELECTOR = '.navbar-nav ::-p-text(리프레셔)';
 const APP_TIMEOUT = 60000;
 const ERROR_DIALOG_TEXT = '모듈을 불러오는 중 처리하지 못하는 문제가 발생';
 const STATE_CHANGING_PATH =
   /^\/b\/[^/]+\/(un)?(subscribe|notificate)\/?$|\/logout\/?$/i;
 
+const projectRoot = fs.realpathSync.native(
+  fileURLToPath(new URL('../../', import.meta.url)),
+);
 const outputDir = fileURLToPath(
   new URL('../../.inspect/output/', import.meta.url),
 );
@@ -89,6 +95,7 @@ const pages = [];
 let browser;
 let browserName;
 let displayName;
+let devOrigin;
 let firefoxProfile;
 let skippedMessages = 0;
 let lastPage;
@@ -297,7 +304,7 @@ function watchPage(page) {
   // dev 모듈을 받지 못하면 앱이 뜨지 않으므로 바로 알린다.
   page.on('response', (response) => {
     const url = new URL(response.url());
-    if (url.origin === new URL(DEV_URL).origin && response.status() >= 400) {
+    if (url.origin === devOrigin && response.status() >= 400) {
       console.log(`dev 서버 응답 ${response.status()}: ${url.pathname}`);
     }
   });
@@ -442,14 +449,62 @@ async function loadPuppeteer() {
   return puppeteer;
 }
 
+/** 포트를 쓰는 dev 서버의 프로젝트 폴더. 서버가 없으면 undefined, 폴더를 알 수 없으면 null */
+async function readDevRoot(origin) {
+  let response;
+  try {
+    response = await fetch(`${origin}/__inspect/root`, {
+      signal: AbortSignal.timeout(10000),
+    });
+  } catch (error) {
+    return error.name === 'TimeoutError' ? null : undefined;
+  }
+  try {
+    const { root } = await response.json();
+    return fs.realpathSync.native(root);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 이 도구와 같은 폴더에서 켠 dev 서버의 주소를 찾는다.
+ * 3000번이 사용 중이면 Vite가 다음 포트로 옮기므로, 포트만 보면 다른 워크트리의 코드를 검수할 수 있다.
+ */
+async function findDevServer() {
+  const servers = await Promise.all(
+    Array.from({ length: DEV_PORT_COUNT }, async (_, i) => {
+      const origin = `http://127.0.0.1:${DEV_PORT + i}`;
+      return { origin, root: await readDevRoot(origin) };
+    }),
+  );
+  const own = servers.find(({ root }) => root === projectRoot);
+  if (own) return own.origin;
+
+  const others = servers
+    .filter(({ root }) => root !== undefined)
+    .map(
+      ({ origin, root }) => `\n- ${origin} ${root ?? '(폴더를 알 수 없음)'}`,
+    );
+  return fail(
+    [
+      `이 폴더의 dev 서버가 없습니다: ${projectRoot}`,
+      '이 폴더에서 먼저 켜세요: pnpm exec vite --no-open',
+      ...(others.length > 0 ? [`다른 서버:${others.join('')}`] : []),
+    ].join('\n'),
+  );
+}
+
 async function loadUserscript() {
-  const hint =
-    'dev 서버를 먼저 켜세요: pnpm exec vite --no-open (http://127.0.0.1:3000)';
+  devOrigin = await findDevServer();
+  console.log(`dev 서버: ${devOrigin}`);
+  const hint = `dev 서버의 출력을 확인하세요: ${devOrigin}`;
   let code;
   try {
-    const response = await fetch(DEV_URL, {
-      signal: AbortSignal.timeout(30000),
-    });
+    const response = await fetch(
+      `${devOrigin}/__vite-plugin-monkey.install.user.js`,
+      { signal: AbortSignal.timeout(30000) },
+    );
     code = response.ok ? await response.text() : '';
   } catch (error) {
     fail(`dev 서버에 연결할 수 없습니다(${error.message}). ${hint}`);

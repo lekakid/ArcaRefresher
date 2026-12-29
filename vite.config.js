@@ -25,6 +25,18 @@ const srcAliases = [
   replacement: path.join(srcDir, name),
 }));
 
+// tools/inspect가 여러 dev 서버 중 자기 폴더의 서버를 찾을 때 쓴다.
+const inspectRoot = {
+  name: 'inspect-root',
+  apply: 'serve',
+  configureServer(server) {
+    server.middlewares.use('/__inspect/root', (_, res) => {
+      res.setHeader('content-type', 'application/json');
+      res.end(JSON.stringify({ root: server.config.root }));
+    });
+  },
+};
+
 export default defineConfig(({ mode }) => {
   const isDebug = mode === 'development';
   const isAnalyze = mode === 'analyze';
@@ -49,6 +61,7 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       react(),
+      inspectRoot,
       isDebug &&
         monkey({
           entry: 'src/index.jsx',

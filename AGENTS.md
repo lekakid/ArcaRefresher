@@ -5,7 +5,7 @@
 ## 명령어
 
 - `pnpm install`: 의존성 설치. 패키지 매니저는 pnpm만 쓴다(npm, yarn으로 설치하지 않는다).
-- `pnpm run dev`: 개발 서버(포트 3000). 열린 페이지에서 개발용 스크립트를 설치한다.
+- `pnpm run dev`: 개발 서버(포트 3000, 사용 중이면 다음 빈 포트). 열린 페이지에서 개발용 스크립트를 설치한다.
 - `pnpm run lint`: ESLint
 - `pnpm exec prettier --check "src/**/*.jsx"`: 포맷 검사
 - `pnpm run build`: 릴리스 빌드(`dist/ArcaRefresher.user.js`)
@@ -13,7 +13,7 @@
 
 자동 테스트는 없다. 수정 후 린트, 포맷 검사, 빌드를 통과시키고, 동작이 바뀌는 수정은 실제 사이트에서 직접 확인한다. 확인한 화면과 결과, 확인하지 못한 동작을 보고에 적는다.
 
-에이전트는 `pnpm exec vite --no-open`으로 서버를 켜고 `node tools/inspect/run.js <확인 스크립트>`로 확인한다. 기본은 Chrome에서만 확인한다. Firefox 확인(`--firefox`)은 수정한 줄이 CSS, 클립보드, 단축키, 또는 브라우저별로 동작이 다르다고 알려진 API를 직접 바꿀 때만 추가하고, 그 이유를 보고에 한 줄로 적는다. 상태·리듀서, 문자열 처리, 일반적인 DOM 조회와 React 렌더링 수정은 Chrome만 확인한다. 애매하면 Chrome만 확인하고 Firefox는 확인하지 않았다고 보고에 적는다. 사용법은 `tools/inspect/run.js` 상단 주석을 따른다. 확인 스크립트는 `.inspect`에 만들고 커밋하지 않으며, 켠 서버는 확인이 끝나면 끈다.
+에이전트는 `pnpm exec vite --no-open`으로 서버를 켜고 `node tools/inspect/run.js <확인 스크립트>`로 확인한다. 기본은 Chrome에서만 확인한다. Firefox 확인(`--firefox`)은 수정한 줄이 CSS, 클립보드, 단축키, 또는 브라우저별로 동작이 다르다고 알려진 API를 직접 바꿀 때만 추가하고, 그 이유를 보고에 한 줄로 적는다. 상태·리듀서, 문자열 처리, 일반적인 DOM 조회와 React 렌더링 수정은 Chrome만 확인한다. 애매하면 Chrome만 확인하고 Firefox는 확인하지 않았다고 보고에 적는다. 확인 도구는 같은 폴더에서 켠 서버를 스스로 찾으므로 포트를 지정하지 않는다. 다른 폴더의 서버는 다른 세션이 쓰는 것일 수 있으니 끄지 않는다. 사용법은 `tools/inspect/run.js` 상단 주석을 따른다. 확인 스크립트는 `.inspect`에 만들고 커밋하지 않으며, 켠 서버는 확인이 끝나면 끈다.
 
 ## 구조
 
