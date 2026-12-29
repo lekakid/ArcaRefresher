@@ -57,6 +57,11 @@ export const USER_INFO = 'span.user-info';
 export const USER_INFO_WITHOUT_NOTICE =
   '.board-title span.user-info, .vrow:not(.notice) span.user-info';
 export const USER_MENTION = 'a[href^="/u/@"]';
+// 이용자 우클릭 메뉴의 호출 범위(contextRange)별 대상
+export const USER_CONTEXT_TARGET = {
+  articleItem: `${BOARD_ITEMS_WITH_NOTICE}, ${USER_INFO}, ${USER_MENTION}`,
+  nickname: `${USER_INFO}, ${USER_MENTION}`,
+};
 export const EMOTICON_INFO = '.emoticon-info';
 export const EMOTICON_TITLE = '.emoticon-info .title';
 export const EMOTICON_AUTHOR = '.emoticon-info .author';

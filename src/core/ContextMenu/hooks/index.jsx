@@ -1,3 +1,3 @@
-import useContextMenuTrigger from './useContextMenuTrigger';
+import useContextMenu from './useContextMenu';
 
-export { useContextMenuTrigger };
+export { useContextMenu };

@@ -1,12 +1,11 @@
-import { useCallback, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import PropTypes from 'prop-types';
-import { List, ListItemIcon, MenuItem, Typography } from '@mui/material';
 import ImageSearchIcon from '@mui/icons-material/ImageSearch';
 import PhotoLibraryIcon from '@mui/icons-material/PhotoLibrary';
 
 import { ARTICLE_IMAGES } from 'constants/selector';
-import { useContextMenuTrigger } from 'core/ContextMenu/hooks';
+import { ContextMenuItem } from 'core/ContextMenu/component';
+import { useContextMenu } from 'core/ContextMenu/hooks';
 import { useSnackbarAlert } from 'core/SnackbarAlert';
 import { request } from 'func/http';
 import { open } from 'func/window';
@@ -67,7 +66,7 @@ async function openWithForm(
   form.remove();
 }
 
-function ImageSearch({ target, closeMenu }) {
+function ImageSearch() {
   const setSnack = useSnackbarAlert();
 
   const {
@@ -87,11 +86,7 @@ function ImageSearch({ target, closeMenu }) {
     showTinEye,
   } = useSelector((state) => state[info.id].storage);
 
-  // 트리거 등록
-  useContextMenuTrigger({
-    key: info.id,
-    selector: contextMenuEnabled ? ARTICLE_IMAGES : 'NULL',
-  });
+  const target = useContextMenu(contextMenuEnabled ? ARTICLE_IMAGES : null);
 
   const data = useMemo(() => {
     if (!target) return null;
@@ -99,7 +94,7 @@ function ImageSearch({ target, closeMenu }) {
     return `${target.src}${searchBySource ? '&type=orig' : ''}`;
   }, [target, searchBySource]);
 
-  const handleGoogle = useCallback(() => {
+  const handleGoogle = () => {
     if (!showGoogle) return;
 
     const url = {
@@ -107,10 +102,9 @@ function ImageSearch({ target, closeMenu }) {
       source: 'https://www.google.com/searchbyimage?client=app&image_url=',
     };
     open(`${url[searchGoogleMethod]}${encodeURIComponent(data)}`, openType);
-    closeMenu();
-  }, [showGoogle, data, searchGoogleMethod, openType, closeMenu]);
+  };
 
-  const handleYandex = useCallback(() => {
+  const handleYandex = () => {
     if (!showYandex) return;
 
     open(
@@ -119,15 +113,13 @@ function ImageSearch({ target, closeMenu }) {
       )}`,
       openType,
     );
-    closeMenu();
-  }, [showYandex, closeMenu, data, openType]);
+  };
 
-  const handleSauceNao = useCallback(() => {
+  const handleSauceNao = () => {
     if (!showSauceNao) return;
 
     (async () => {
       try {
-        closeMenu();
         setSnack({ msg: 'SauceNao에서 검색 중...' });
         const blob = await request(data, {
           responseType: 'blob',
@@ -151,14 +143,13 @@ function ImageSearch({ target, closeMenu }) {
         console.error(error);
       }
     })();
-  }, [showSauceNao, data, closeMenu, setSnack]);
+  };
 
-  const handleIqdb = useCallback(() => {
+  const handleIqdb = () => {
     if (!showIqdb) return;
 
     (async () => {
       try {
-        closeMenu();
         setSnack({ msg: 'IQDB에서 검색 중...' });
         const blob = await request(data, {
           responseType: 'blob',
@@ -182,14 +173,13 @@ function ImageSearch({ target, closeMenu }) {
         console.error(error);
       }
     })();
-  }, [showIqdb, data, closeMenu, setSnack]);
+  };
 
-  const handleAscii2D = useCallback(() => {
+  const handleAscii2D = () => {
     if (!showAscii2D) return;
 
     (async () => {
       try {
-        closeMenu();
         setSnack({ msg: 'Ascii2D에서 검색 중...' });
 
         await openWithForm('https://ascii2d.net/search/uri', {
@@ -205,30 +195,27 @@ function ImageSearch({ target, closeMenu }) {
         console.error(error);
       }
     })();
-  }, [showAscii2D, data, closeMenu, setSnack]);
+  };
 
-  const handleTraceMoe = useCallback(() => {
+  const handleTraceMoe = () => {
     if (!showTraceMoe) return;
 
     open(`https://trace.moe/?url=${encodeURIComponent(data)}`, openType);
-    closeMenu();
-  }, [showTraceMoe, closeMenu, data, openType]);
+  };
 
-  const handleImgOps = useCallback(() => {
+  const handleImgOps = () => {
     if (!showImgOps) return;
 
     open(`https://imgops.com/${data}`, openType);
-    closeMenu();
-  }, [showImgOps, closeMenu, data, openType]);
+  };
 
-  const handleTinEye = useCallback(() => {
+  const handleTinEye = () => {
     if (!showTinEye) return;
 
     open(`https://tineye.com/search?url=${encodeURIComponent(data)}`, openType);
-    closeMenu();
-  }, [showTinEye, closeMenu, data, openType]);
+  };
 
-  const handleAllOpen = useCallback(() => {
+  const handleAllOpen = () => {
     handleGoogle();
     handleYandex();
     handleSauceNao();
@@ -237,97 +224,74 @@ function ImageSearch({ target, closeMenu }) {
     handleTraceMoe();
     handleImgOps();
     handleTinEye();
-  }, [
-    handleGoogle,
-    handleYandex,
-    handleSauceNao,
-    handleIqdb,
-    handleAscii2D,
-    handleTraceMoe,
-    handleImgOps,
-    handleTinEye,
-  ]);
+  };
 
   if (!data) return null;
   return (
-    <List>
-      <MenuItem onClick={handleAllOpen}>
-        <ListItemIcon>
-          <PhotoLibraryIcon />
-        </ListItemIcon>
-        <Typography>모든 사이트로 검색</Typography>
-      </MenuItem>
+    <>
+      <ContextMenuItem
+        icon={<PhotoLibraryIcon />}
+        primary="모든 사이트로 검색"
+        onClick={handleAllOpen}
+      />
       {showGoogle && (
-        <MenuItem onClick={handleGoogle}>
-          <ListItemIcon>
-            <ImageSearchIcon />
-          </ListItemIcon>
-          <Typography>Google 검색</Typography>
-        </MenuItem>
+        <ContextMenuItem
+          icon={<ImageSearchIcon />}
+          primary="Google 검색"
+          onClick={handleGoogle}
+        />
       )}
       {showYandex && (
-        <MenuItem onClick={handleYandex}>
-          <ListItemIcon>
-            <ImageSearchIcon />
-          </ListItemIcon>
-          <Typography>Yandex 검색</Typography>
-        </MenuItem>
+        <ContextMenuItem
+          icon={<ImageSearchIcon />}
+          primary="Yandex 검색"
+          onClick={handleYandex}
+        />
       )}
       {showSauceNao && (
-        <MenuItem onClick={handleSauceNao}>
-          <ListItemIcon>
-            <ImageSearchIcon />
-          </ListItemIcon>
-          <Typography>SauceNao 검색</Typography>
-        </MenuItem>
+        <ContextMenuItem
+          icon={<ImageSearchIcon />}
+          primary="SauceNao 검색"
+          onClick={handleSauceNao}
+        />
       )}
       {showIqdb && (
-        <MenuItem onClick={handleIqdb}>
-          <ListItemIcon>
-            <ImageSearchIcon />
-          </ListItemIcon>
-          <Typography>IQDB 검색</Typography>
-        </MenuItem>
+        <ContextMenuItem
+          icon={<ImageSearchIcon />}
+          primary="IQDB 검색"
+          onClick={handleIqdb}
+        />
       )}
       {showAscii2D && (
-        <MenuItem onClick={handleAscii2D}>
-          <ListItemIcon>
-            <ImageSearchIcon />
-          </ListItemIcon>
-          <Typography>Ascii2D 검색</Typography>
-        </MenuItem>
+        <ContextMenuItem
+          icon={<ImageSearchIcon />}
+          primary="Ascii2D 검색"
+          onClick={handleAscii2D}
+        />
       )}
       {showTraceMoe && (
-        <MenuItem onClick={handleTraceMoe}>
-          <ListItemIcon>
-            <ImageSearchIcon />
-          </ListItemIcon>
-          <Typography>TraceMoe 검색</Typography>
-        </MenuItem>
+        <ContextMenuItem
+          icon={<ImageSearchIcon />}
+          primary="TraceMoe 검색"
+          onClick={handleTraceMoe}
+        />
       )}
       {showImgOps && (
-        <MenuItem onClick={handleImgOps}>
-          <ListItemIcon>
-            <ImageSearchIcon />
-          </ListItemIcon>
-          <Typography>ImgOps 검색</Typography>
-        </MenuItem>
+        <ContextMenuItem
+          icon={<ImageSearchIcon />}
+          primary="ImgOps 검색"
+          onClick={handleImgOps}
+        />
       )}
       {showTinEye && (
-        <MenuItem onClick={handleTinEye}>
-          <ListItemIcon>
-            <ImageSearchIcon />
-          </ListItemIcon>
-          <Typography>TinEye 검색</Typography>
-        </MenuItem>
+        <ContextMenuItem
+          icon={<ImageSearchIcon />}
+          primary="TinEye 검색"
+          onClick={handleTinEye}
+        />
       )}
-    </List>
+    </>
   );
 }
-
-ImageSearch.propTypes = {
-  target: PropTypes.object,
-  closeMenu: PropTypes.func,
-};
 
 export default ImageSearch;

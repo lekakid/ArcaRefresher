@@ -1,44 +1,32 @@
-import { useCallback, useMemo } from 'react';
-import PropTypes from 'prop-types';
-import { List, ListItemIcon, MenuItem, Typography } from '@mui/material';
+import { useMemo } from 'react';
 import PersonIcon from '@mui/icons-material/Person';
 
 import { USER_INFO } from 'constants/selector';
-import { useContextMenuTrigger } from 'core/ContextMenu/hooks';
-
-import info from '../info';
+import { ContextMenuItem } from 'core/ContextMenu/component';
+import { useContextMenu } from 'core/ContextMenu/hooks';
+import { getTargetUser } from 'func/user';
 
 // 우클릭 메뉴
-function ContextMenu({ target, closeMenu }) {
-  // 트리거 등록
-  useContextMenuTrigger({
-    key: info.id,
-    selector: USER_INFO,
-  });
+function ContextMenu() {
+  // 메뉴를 표시할 대상 등록. 선택자가 null이면 등록하지 않습니다.
+  const target = useContextMenu(USER_INFO);
 
-  const data = useMemo(() => target.src.split('?')[0], [target]);
+  // 대상에서 필요한 정보를 추출. 대상이 없으면 null
+  const data = useMemo(() => getTargetUser(target), [target]);
 
-  const handleClick = useCallback(() => {
-    // 클릭 시 동작 작성
-    closeMenu();
-  }, [closeMenu]);
+  const handleClick = () => {
+    // 클릭 시 동작 작성. 메뉴는 자동으로 닫힙니다.
+  };
 
   if (!data) return null;
+  // 항목이 여럿이면 fragment로 묶습니다.
   return (
-    <List>
-      <MenuItem onClick={handleClick}>
-        <ListItemIcon>
-          <PersonIcon />
-        </ListItemIcon>
-        <Typography>MENU_NAME</Typography>
-      </MenuItem>
-    </List>
+    <ContextMenuItem
+      icon={<PersonIcon />}
+      primary="MENU_NAME"
+      onClick={handleClick}
+    />
   );
 }
-
-ContextMenu.propTypes = {
-  target: PropTypes.object,
-  closeMenu: PropTypes.func,
-};
 
 export default ContextMenu;

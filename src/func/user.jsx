@@ -77,6 +77,19 @@ export class ArcaUser {
   }
 }
 
+/**
+ * 우클릭 대상에서 이용자를 찾습니다. 게시물 목록의 행이면 작성자를 찾습니다.
+ * @param {Element} [target]
+ * @return {ArcaUser}   이용자를 찾지 못하면 null
+ */
+export function getTargetUser(target) {
+  const element = target?.matches('.vrow')
+    ? target.querySelector('span.user-info')
+    : target;
+
+  return element ? new ArcaUser(element) : null;
+}
+
 export function getUserKey(element, index) {
   const comment = element.closest('div.comment-item');
   if (comment) return comment.id;

@@ -1,13 +1,12 @@
-import { useCallback, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import PropTypes from 'prop-types';
-import { List, ListItemIcon, MenuItem, Typography } from '@mui/material';
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import GetAppIcon from '@mui/icons-material/GetApp';
 import ImageIcon from '@mui/icons-material/Image';
 
 import { ARTICLE_GIFS, ARTICLE_IMAGES } from 'constants/selector';
-import { useContextMenuTrigger } from 'core/ContextMenu/hooks';
+import { ContextMenuItem } from 'core/ContextMenu/component';
+import { useContextMenu } from 'core/ContextMenu/hooks';
 import { useSnackbarAlert } from 'core/SnackbarAlert';
 import { useContent } from 'core/ContentCollector';
 import { saveBlob } from 'func/download';
@@ -18,7 +17,7 @@ import { ImageInfo } from '../Model';
 import { createUrlRefresher, format } from '../Util';
 import info from '../info';
 
-function ImageDownloader({ target, closeMenu }) {
+function ImageDownloader() {
   const setSnack = useSnackbarAlert();
 
   const contentInfo = useContent();
@@ -26,13 +25,9 @@ function ImageDownloader({ target, closeMenu }) {
     (state) => state[info.id].storage,
   );
 
-  // 트리거 등록
-  useContextMenuTrigger({
-    key: info.id,
-    selector: contextMenuEnabled
-      ? `${ARTICLE_IMAGES}, ${ARTICLE_GIFS}`
-      : 'NULL',
-  });
+  const target = useContextMenu(
+    contextMenuEnabled ? `${ARTICLE_IMAGES}, ${ARTICLE_GIFS}` : null,
+  );
 
   const data = useMemo(() => {
     if (!target) return null;
@@ -40,12 +35,11 @@ function ImageDownloader({ target, closeMenu }) {
     return new ImageInfo(target);
   }, [target]);
 
-  const handleClipboard = useCallback(() => {
+  const handleClipboard = () => {
     (async () => {
       const { orig, thumb, ext } = data;
 
       try {
-        closeMenu();
         setSnack({ msg: '이미지를 다운로드 중...' });
 
         const isGif = ext === 'gif';
@@ -72,14 +66,13 @@ function ImageDownloader({ target, closeMenu }) {
         });
       }
     })();
-  }, [data, originToClipboard, closeMenu, setSnack]);
+  };
 
-  const handleDownload = useCallback(() => {
+  const handleDownload = () => {
     (async () => {
       const { orig, ext, name: uploadName } = data;
 
       try {
-        closeMenu();
         setSnack({ msg: '이미지를 다운로드 중...' });
 
         const blob = await downloadBlob(orig, {
@@ -100,41 +93,32 @@ function ImageDownloader({ target, closeMenu }) {
         });
       }
     })();
-  }, [data, closeMenu, fileName, contentInfo, setSnack]);
+  };
 
-  const handleCopyURL = useCallback(() => {
-    closeMenu();
+  const handleCopyURL = () => {
     navigator.clipboard.writeText(data.orig);
-  }, [closeMenu, data]);
+  };
 
   if (!data) return null;
   return (
-    <List>
-      <MenuItem onClick={handleClipboard}>
-        <ListItemIcon>
-          <AssignmentIcon />
-        </ListItemIcon>
-        <Typography>클립보드로 복사</Typography>
-      </MenuItem>
-      <MenuItem onClick={handleDownload}>
-        <ListItemIcon>
-          <GetAppIcon />
-        </ListItemIcon>
-        <Typography>이미지 저장</Typography>
-      </MenuItem>
-      <MenuItem onClick={handleCopyURL}>
-        <ListItemIcon>
-          <ImageIcon />
-        </ListItemIcon>
-        <Typography>이미지 주소 복사</Typography>
-      </MenuItem>
-    </List>
+    <>
+      <ContextMenuItem
+        icon={<AssignmentIcon />}
+        primary="클립보드로 복사"
+        onClick={handleClipboard}
+      />
+      <ContextMenuItem
+        icon={<GetAppIcon />}
+        primary="이미지 저장"
+        onClick={handleDownload}
+      />
+      <ContextMenuItem
+        icon={<ImageIcon />}
+        primary="이미지 주소 복사"
+        onClick={handleCopyURL}
+      />
+    </>
   );
 }
-
-ImageDownloader.propTypes = {
-  target: PropTypes.object,
-  closeMenu: PropTypes.func,
-};
 
 export default ImageDownloader;

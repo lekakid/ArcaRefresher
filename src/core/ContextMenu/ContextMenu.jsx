@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Box, List, Menu, MenuItem } from '@mui/material';
+import { List, Menu, MenuItem } from '@mui/material';
 
 import { ModuleLoadBoundary } from 'core/ModuleLoadBoundary';
 
+import { MenuContext } from './hooks/useContextMenu';
 import info from './info';
 import { setOpen } from './slice';
 
@@ -131,19 +132,25 @@ function ContextMenu() {
           moduleId={key}
           text={`[${key}] 기능의 우클릭 메뉴에 오류가 발생해 해당 기능이 중단됐습니다.`}
         >
-          <Box
+          <List
             sx={{
+              paddingY: 0.5,
               borderTop: (theme) => `1px solid ${theme.palette.divider}`,
               '&:empty': {
                 display: 'none',
               },
-              '& .MuiList-root': {
-                paddingY: 0.5,
-              },
             }}
           >
-            <View target={hitTable[key]} closeMenu={handleClose} />
-          </Box>
+            <MenuContext.Provider
+              value={{
+                id: key,
+                target: hitTable[key],
+                closeMenu: handleClose,
+              }}
+            >
+              <View />
+            </MenuContext.Provider>
+          </List>
         </ModuleLoadBoundary>
       ))}
     </Menu>

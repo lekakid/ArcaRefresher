@@ -1,45 +1,29 @@
-import { useCallback } from 'react';
 import { useDispatch } from 'react-redux';
-import PropTypes from 'prop-types';
-import { List, ListItemIcon, MenuItem, Typography } from '@mui/material';
 import FastRewindIcon from '@mui/icons-material/FastRewind';
 
-import { useContextMenuTrigger } from 'core/ContextMenu/hooks';
+import { ContextMenuItem } from 'core/ContextMenu/component';
+import { useContextMenu } from 'core/ContextMenu/hooks';
 
 import { toggleTemporaryDisabled } from '../slice';
-import info from '../info';
 
 // 우클릭 메뉴
-function Base64({ target, closeMenu }) {
+function Base64() {
   const dispatch = useDispatch();
 
-  useContextMenuTrigger({
-    key: info.id,
-    selector: '.base64',
-  });
+  const target = useContextMenu('.base64');
 
-  const handleClick = useCallback(() => {
+  const handleClick = () => {
     dispatch(toggleTemporaryDisabled());
-
-    closeMenu();
-  }, [dispatch, closeMenu]);
+  };
 
   if (!target) return null;
   return (
-    <List>
-      <MenuItem onClick={handleClick}>
-        <ListItemIcon>
-          <FastRewindIcon />
-        </ListItemIcon>
-        <Typography>복호화 임시해제</Typography>
-      </MenuItem>
-    </List>
+    <ContextMenuItem
+      icon={<FastRewindIcon />}
+      primary="복호화 임시해제"
+      onClick={handleClick}
+    />
   );
 }
-
-Base64.propTypes = {
-  target: PropTypes.object,
-  closeMenu: PropTypes.func,
-};
 
 export default Base64;

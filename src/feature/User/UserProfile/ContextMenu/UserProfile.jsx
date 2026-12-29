@@ -1,27 +1,22 @@
-import { useCallback, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import PropTypes from 'prop-types';
-import { List, ListItemIcon, MenuItem, Typography } from '@mui/material';
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import PersonIcon from '@mui/icons-material/Person';
 import SearchIcon from '@mui/icons-material/Search';
 
-import {
-  BOARD_ITEMS_WITH_NOTICE,
-  USER_INFO,
-  USER_MENTION,
-} from 'constants/selector';
-import { useContextMenuTrigger } from 'core/ContextMenu/hooks';
+import { USER_CONTEXT_TARGET } from 'constants/selector';
+import { ContextMenuItem } from 'core/ContextMenu/component';
+import { useContextMenu } from 'core/ContextMenu/hooks';
 import { useSnackbarAlert } from 'core/SnackbarAlert';
 import { useContent } from 'core/ContentCollector';
-import { ArcaUser } from 'func/user';
+import { ArcaUser, getTargetUser } from 'func/user';
 
 import { open } from 'func/window';
 import info from '../info';
 
 const profileUrl = 'https://arca.live/u/@';
 
-function UserProfile({ target, closeMenu }) {
+function UserProfile() {
   const setSnack = useSnackbarAlert();
 
   const { channel } = useContent();
@@ -29,111 +24,72 @@ function UserProfile({ target, closeMenu }) {
     (store) => store[info.id].storage,
   );
 
-  let contextSelector;
-  switch (contextRange) {
-    case 'articleItem':
-      contextSelector = `${BOARD_ITEMS_WITH_NOTICE}, ${USER_INFO}, ${USER_MENTION}`;
-      break;
-    case 'nickname':
-      contextSelector = `${USER_INFO}, ${USER_MENTION}`;
-      break;
-    default:
-      console.warn('[UserProfile] contextRange 값이 올바르지 않음');
-      contextSelector = `${USER_INFO}, ${USER_MENTION}`;
-      break;
-  }
-
-  // 트리거 등록
-  useContextMenuTrigger({
-    key: info.id,
-    selector: contextSelector,
-  });
+  const target = useContextMenu(
+    USER_CONTEXT_TARGET[contextRange] ?? USER_CONTEXT_TARGET.nickname,
+  );
 
   const data = useMemo(() => {
-    if (!target) return null;
-
-    let userElement = target;
-    if (target.matches('.vrow')) {
-      userElement = target.querySelector('span.user-info');
-    }
-    if (!userElement) return null;
-
-    const user = new ArcaUser(userElement);
+    const user = getTargetUser(target);
     // 유동 제외
-    if (user.type === ArcaUser.TYPE_IP) return null;
-
-    return user;
+    return user?.type === ArcaUser.TYPE_IP ? null : user;
   }, [target]);
 
-  const handleProfile = useCallback(() => {
+  const handleProfile = () => {
     open(`${profileUrl}${data.toString().replace('#', '/')}`, openType);
-    closeMenu();
-  }, [closeMenu, data, openType]);
+  };
 
-  const handleCopyId = useCallback(async () => {
+  const handleCopyId = async () => {
     try {
-      closeMenu();
       await navigator.clipboard.writeText(`@${data.toString()}`);
     } catch (error) {
       setSnack({ msg: '클립보드 액세스 권한이 없습니다.', time: 3000 });
       console.error(error);
     }
-  }, [closeMenu, data, setSnack]);
+  };
 
-  const handleSearchAll = useCallback(async () => {
+  const handleSearchAll = async () => {
     open(
       `https://arca.live/b/breaking?target=nickname&keyword=${
         data.toString().split('#')[0]
       }`,
       openType,
     );
-    closeMenu();
-  }, [closeMenu, data, openType]);
+  };
 
-  const handleSearchChannel = useCallback(async () => {
+  const handleSearchChannel = async () => {
     open(
       `https://arca.live/b/${channel.id}?target=nickname&keyword=${
         data.toString().split('#')[0]
       }`,
       openType,
     );
-    closeMenu();
-  }, [channel, closeMenu, data, openType]);
+  };
 
   if (!data) return null;
   return (
-    <List>
-      <MenuItem onClick={handleProfile}>
-        <ListItemIcon>
-          <PersonIcon />
-        </ListItemIcon>
-        <Typography>사용자 정보</Typography>
-      </MenuItem>
-      <MenuItem onClick={handleCopyId}>
-        <ListItemIcon>
-          <AssignmentIcon />
-        </ListItemIcon>
-        <Typography>멘션 아이디 복사</Typography>
-      </MenuItem>
-      <MenuItem onClick={handleSearchChannel}>
-        <ListItemIcon>
-          <SearchIcon />
-        </ListItemIcon>
-        <Typography>채널 내 검색</Typography>
-      </MenuItem>
-      <MenuItem onClick={handleSearchAll}>
-        <ListItemIcon>
-          <SearchIcon />
-        </ListItemIcon>
-        <Typography>종합속보 검색</Typography>
-      </MenuItem>
-    </List>
+    <>
+      <ContextMenuItem
+        icon={<PersonIcon />}
+        primary="사용자 정보"
+        onClick={handleProfile}
+      />
+      <ContextMenuItem
+        icon={<AssignmentIcon />}
+        primary="멘션 아이디 복사"
+        onClick={handleCopyId}
+      />
+      <ContextMenuItem
+        icon={<SearchIcon />}
+        primary="채널 내 검색"
+        onClick={handleSearchChannel}
+      />
+      <ContextMenuItem
+        icon={<SearchIcon />}
+        primary="종합속보 검색"
+        onClick={handleSearchAll}
+      />
+    </>
   );
 }
-
-UserProfile.propTypes = {
-  target: PropTypes.object,
-  closeMenu: PropTypes.func,
-};
 
 export default UserProfile;
