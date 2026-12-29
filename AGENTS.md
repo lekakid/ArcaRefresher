@@ -14,8 +14,8 @@
 
 ## 구조
 
-- `src/core/{모듈}`: 여러 기능이 함께 쓰는 핵심 모듈. id는 `__이름__` 형식
-- `src/feature/{그룹}/{기능}`: 개별 기능. 그룹은 Site, Board, Article, Write, User, Menu
+- `src/core/{모듈}`: 다른 기능이 가져다 쓰거나, 다른 기능의 파일을 수집하는 핵심 모듈. id는 `__이름__` 형식
+- `src/feature/{그룹}/{기능}`: 빼도 다른 기능에 영향이 없는 개별 기능. 그룹은 Site, Board, Article, Write, User
 - `src/store`: Redux 스토어, 저장과 탭 간 동기화
 - `src/constants`: 사이트 선택자(`selector.jsx`), 커스텀 이벤트(`event.jsx`)
 - `src/component`, `src/func`: 공용 컴포넌트와 함수
@@ -37,7 +37,7 @@
 
 - `info.id`는 폴더 이름과 같고 전체에서 유일해야 한다. 저장소 키로도 쓰이므로 배포된 id를 바꾸면 사용자 설정을 잃는다.
 - `createSlice`의 `name`은 반드시 `info.id`로 한다. 저장과 동기화가 액션 이름의 앞부분으로 slice를 찾는다.
-- 기능에서 `Menu/ConfigMenu`, `Menu/ContextMenu`를 쓸 때는 `index.jsx` 대신 `component`, `hooks` 하위 경로를 import한다. 두 모듈은 glob으로 모든 기능의 메뉴를 수집하므로 `index.jsx`를 import하면 순환 참조가 생겨 HMR이 깨진다.
+- 기능에서 `core/ConfigMenu`, `core/ContextMenu`를 쓸 때는 `index.jsx` 대신 `component`, `hooks` 하위 경로를 import한다. 두 모듈은 glob으로 모든 기능의 메뉴를 수집하므로 `index.jsx`를 import하면 순환 참조가 생겨 HMR이 깨진다.
 
 ## 상태와 저장
 
