@@ -17,6 +17,7 @@ import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import LabelIcon from '@mui/icons-material/Label';
 
+import { toChannelLabel, useChannelNames } from 'core/ChannelName';
 import {
   ConfigSection,
   CustomRow,
@@ -133,6 +134,7 @@ function ThemeCustomizer() {
   const { current: currentPresetKey, theme } = useSelector(
     (state) => state[info.id].storage,
   );
+  const channelNames = useChannelNames();
   const [editingPresetKey, setEditingPresetKey] = useState('');
   const confirmInputRef = useRef('');
   const editingPreset = useMemo(
@@ -243,7 +245,7 @@ function ThemeCustomizer() {
           <MenuItem value="">없음</MenuItem>
           {Object.keys(theme).map((key) => (
             <MenuItem key={key} value={key}>
-              {key}
+              {toChannelLabel(key, channelNames)}
             </MenuItem>
           ))}
         </SelectRow>
@@ -254,18 +256,19 @@ function ThemeCustomizer() {
           >
             <Select
               displayEmpty
-              sx={{ flexGrow: 1 }}
+              // 긴 문구가 옆의 버튼을 밀어내지 않게 줄어들 수 있도록 함
+              sx={{ flexGrow: 1, minWidth: 0 }}
               value={editingPresetKey}
               onChange={handleTargetPreset}
             >
               <MenuItem value="">프리셋 선택</MenuItem>
               {Object.keys(theme).map((key) => (
                 <MenuItem key={key} value={key}>
-                  {key}
+                  {toChannelLabel(key, channelNames)}
                 </MenuItem>
               ))}
             </Select>
-            <ButtonGroup size="large" fullWidth={mobile}>
+            <ButtonGroup size="large" fullWidth={mobile} sx={{ flexShrink: 0 }}>
               <Tooltip title="추가">
                 <span>
                   <Button onClick={handleAdd}>

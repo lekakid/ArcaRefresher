@@ -4,7 +4,7 @@ import { Box, IconButton, InputAdornment, TextField } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import DoneIcon from '@mui/icons-material/Done';
 
-const nameRegex = /^[0-9a-zA-Zㄱ-힣]*$/;
+import { folderNameRegex } from '../folderName';
 
 // 버튼을 누를 때 입력칸이 포커스를 잃어 취소되지 않게 함
 const keepFocus = (e) => e.preventDefault();
@@ -24,7 +24,7 @@ function FolderNameInput({ initialValue, validate, onDone, onCancel }) {
   };
 
   const handleChange = (e) => {
-    if (!nameRegex.test(e.target.value)) return;
+    if (!folderNameRegex.test(e.target.value)) return;
     setText(e.target.value);
   };
 

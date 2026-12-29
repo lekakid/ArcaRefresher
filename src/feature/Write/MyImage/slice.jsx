@@ -10,6 +10,8 @@ const defaultStorage = {
   imgList: { _shared_: [] },
   // 폴더 순서. 객체 키는 숫자 이름이 앞으로 정렬되어 따로 저장
   folderOrder: [],
+  // 채널 폴더로 체크한 폴더 이름. 화면에 채널 이름과 아이콘으로 보여준다.
+  channelFolders: [],
 };
 
 function formatUpdater(storage, defaultValue) {
@@ -63,6 +65,16 @@ const slice = createConfigSlice(info, {
           item.source = source;
         });
     },
+    // 같은 자짤은 모든 폴더에서 메모를 함께 바꿈
+    $setMemo(state, action) {
+      const { url, memo } = action.payload;
+      Object.values(state.storage.imgList)
+        .flat()
+        .filter((item) => item.url === url)
+        .forEach((item) => {
+          item.memo = memo;
+        });
+    },
     $removeImage(state, action) {
       const { folder, image } = action.payload;
       state.storage.imgList[folder] = state.storage.imgList[folder].filter(
@@ -81,6 +93,14 @@ const slice = createConfigSlice(info, {
       ];
       imgList[folder] = [];
     },
+    $setChannelFolder(state, action) {
+      const { folder, enabled } = action.payload;
+      const { imgList, channelFolders } = state.storage;
+      // 다른 탭에서 지운 폴더와 공용 폴더는 무시
+      if (folder === '_shared_' || !Object.hasOwn(imgList, folder)) return;
+      const others = channelFolders.filter((name) => name !== folder);
+      state.storage.channelFolders = enabled ? [...others, folder] : others;
+    },
     // 자짤과 폴더 순서는 두고 이름만 바꿈
     $renameFolder(state, action) {
       const { folder, name } = action.payload;
@@ -90,6 +110,9 @@ const slice = createConfigSlice(info, {
       if (Object.hasOwn(imgList, name)) return;
       state.storage.folderOrder = sortFolders(imgList, folderOrder).map(
         (key) => (key === folder ? name : key),
+      );
+      state.storage.channelFolders = state.storage.channelFolders.map((key) =>
+        key === folder ? name : key,
       );
       state.storage.imgList = Object.fromEntries(
         Object.entries(imgList).map(([key, list]) => [
@@ -102,6 +125,9 @@ const slice = createConfigSlice(info, {
       const folder = action.payload;
       delete state.storage.imgList[folder];
       state.storage.folderOrder = state.storage.folderOrder.filter(
+        (name) => name !== folder,
+      );
+      state.storage.channelFolders = state.storage.channelFolders.filter(
         (name) => name !== folder,
       );
     },
@@ -120,8 +146,10 @@ export const {
   setGalleryOpen,
   $addImage,
   $setSource,
+  $setMemo,
   $removeImage,
   $addFolder,
+  $setChannelFolder,
   $renameFolder,
   $removeFolder,
   $setFolderOrder,

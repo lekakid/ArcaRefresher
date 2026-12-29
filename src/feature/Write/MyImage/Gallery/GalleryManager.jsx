@@ -13,11 +13,17 @@ import {
 import { alpha } from '@mui/material/styles';
 
 import { useContent } from 'core/ContentCollector';
+import {
+  isCurrentChannelSlug,
+  useRefreshChannelFolderNames,
+} from '../channelFolder';
+import { useFolderLabel } from '../FolderLabel';
 import info from '../info';
 import {
   $addFolder,
   $removeFolder,
   $renameFolder,
+  $setChannelFolder,
   $setFolderData,
   $setFolderOrder,
 } from '../slice';
@@ -127,6 +133,9 @@ function GalleryManager({ mobile, container, onClose }) {
   const titleRef = useRef(null);
 
   useDragSelect(grid, selection, setSelection);
+  // 이 컴포넌트는 갤러리가 열려 있을 때만 마운트된다.
+  useRefreshChannelFolderNames(true);
+  const getLabel = useFolderLabel();
 
   // 입력이나 확인이 끝난 시점의 최신 목록
   const getImgList = useCallback(
@@ -227,6 +236,8 @@ function GalleryManager({ mobile, container, onClose }) {
 
     if (editing.type === 'new') {
       dispatch($addFolder(name));
+      if (isCurrentChannelSlug(name))
+        dispatch($setChannelFolder({ folder: name, enabled: true }));
       handlePickFolder(name);
       return;
     }
@@ -250,7 +261,7 @@ function GalleryManager({ mobile, container, onClose }) {
       type: 'folder',
       folder,
       title: '폴더 삭제',
-      message: `'${folder}' 폴더와 자짤 ${list.length}개를 삭제합니까?`,
+      message: `'${getLabel(folder).title}' 폴더와 자짤 ${list.length}개를 삭제합니까?`,
     });
   };
 
@@ -384,6 +395,9 @@ function GalleryManager({ mobile, container, onClose }) {
         onCancel={() => setEditing(null)}
         onRemove={handleRemoveFolder}
         onReorder={handleReorder}
+        onSetChannelFolder={(folder, enabled) =>
+          dispatch($setChannelFolder({ folder, enabled }))
+        }
       />
       <RemoveConfirm
         open={confirm.open}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import PhotoLibraryIcon from '@mui/icons-material/PhotoLibrary';
 
@@ -7,46 +7,45 @@ import { ContextMenuItem } from 'core/ContextMenu/component';
 import { useContextMenu } from 'core/ContextMenu/hooks';
 
 import info from '../info';
-import FolderCheckList from './FolderCheckList';
+import SaveDialog from './SaveDialog';
 
 function MyImage() {
   const { enabled } = useSelector((state) => state[info.id].storage);
 
-  const [open, setOpen] = useState(false);
-  const [url, setUrl] = useState('');
-  const [src, setSrc] = useState('');
+  // session은 창을 열 때마다 내용을 새로 시작하게 한다.
+  const [dialog, setDialog] = useState({
+    open: false,
+    session: 0,
+    url: '',
+    src: '',
+  });
 
   const target = useContextMenu(
     enabled ? `${ARTICLE_IMAGES}, ${ARTICLE_GIFS}` : null,
   );
 
-  const data = useMemo(() => {
-    if (!target) return null;
-
-    const url = target.src.split('?')[0];
-    return { url, src: target.src };
-  }, [target]);
-
   const showDialog = () => {
-    setUrl(data.url);
-    setSrc(data.src);
-    setOpen(true);
+    const { src } = target;
+    setDialog(({ session }) => ({
+      open: true,
+      session: session + 1,
+      url: src.split('?')[0],
+      src,
+    }));
   };
 
   return (
     <>
-      {data && (
+      {target && (
         <ContextMenuItem
           icon={<PhotoLibraryIcon />}
-          primary="자짤 관리"
+          primary="자짤 저장…"
           onClick={showDialog}
         />
       )}
-      <FolderCheckList
-        open={open}
-        url={url}
-        src={src}
-        onClose={() => setOpen(false)}
+      <SaveDialog
+        {...dialog}
+        onClose={() => setDialog((prev) => ({ ...prev, open: false }))}
       />
     </>
   );

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { useSelector } from 'react-redux';
 import {
   Box,
   Divider,
@@ -15,14 +16,16 @@ import {
   Typography,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
+import CheckBoxIcon from '@mui/icons-material/CheckBox';
+import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
 import DeleteIcon from '@mui/icons-material/Delete';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import EditIcon from '@mui/icons-material/Edit';
-import FolderIcon from '@mui/icons-material/Folder';
-import FolderSharedIcon from '@mui/icons-material/FolderShared';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 
+import { FolderAvatar, useFolderLabel } from '../FolderLabel';
+import info from '../info';
 import FolderNameInput from './FolderNameInput';
 import useFolderSort from './useFolderSort';
 
@@ -82,7 +85,10 @@ function FolderDrawer({
   onCancel,
   onRemove,
   onReorder,
+  onSetChannelFolder,
 }) {
+  const getLabel = useFolderLabel();
+  const { channelFolders } = useSelector((state) => state[info.id].storage);
   const rootRef = useRef(null);
   const listRef = useRef(null);
   // 입력이 끝난 뒤 포커스를 받을 버튼
@@ -90,6 +96,7 @@ function FolderDrawer({
   // 메뉴가 닫힌 뒤에 실행할 동작
   const menuAction = useRef(null);
   const [menu, setMenu] = useState({ open: false });
+  const channelChecked = channelFolders.includes(menu.folder);
 
   const movable = folders.filter((folder) => folder !== SHARED);
   const sort = useFolderSort({
@@ -158,10 +165,9 @@ function FolderDrawer({
     }
 
     const shared = folder === SHARED;
-    const label = shared ? '공용 폴더' : folder;
+    const { name, title } = getLabel(folder);
     const current = folder === currentFolder;
     const manageable = !picking && !shared;
-    const Icon = shared ? FolderSharedIcon : FolderIcon;
 
     return (
       <ListItem
@@ -172,7 +178,7 @@ function FolderDrawer({
         secondaryAction={
           manageable && (
             <IconButton
-              aria-label={`${folder} 폴더 메뉴`}
+              aria-label={`${title} 폴더 메뉴`}
               aria-haspopup="menu"
               onClick={(e) =>
                 setMenu({ open: true, anchor: e.currentTarget, folder })
@@ -186,7 +192,7 @@ function FolderDrawer({
         {manageable && (
           <IconButton
             data-grip
-            aria-label={`${folder} 폴더 순서 변경`}
+            aria-label={`${title} 폴더 순서 변경`}
             title="끌어서 순서 변경"
             onPointerDown={(e) => sort.onPointerDown(e, folder)}
             onKeyDown={(e) => sort.onKeyDown(e, folder)}
@@ -210,14 +216,14 @@ function FolderDrawer({
           selected={current}
           aria-current={current ? 'true' : undefined}
           disabled={Boolean(picking) && folder === source}
-          title={label}
+          title={title}
           onClick={() => onSelect(folder)}
         >
           <ListItemIcon>
-            <Icon />
+            <FolderAvatar folder={folder} />
           </ListItemIcon>
           <ListItemText
-            primary={label}
+            primary={name}
             slotProps={{ primary: { noWrap: true } }}
           />
           <Typography variant="caption" color="text.secondary" sx={{ pl: 1 }}>
@@ -319,6 +325,21 @@ function FolderDrawer({
         }}
       >
         <MenuItem
+          role="menuitemcheckbox"
+          aria-checked={channelChecked}
+          onClick={() => {
+            const { folder } = menu;
+            const enabled = !channelChecked;
+            menuAction.current = () => onSetChannelFolder(folder, enabled);
+            setMenu({ ...menu, open: false });
+          }}
+        >
+          <ListItemIcon>
+            {channelChecked ? <CheckBoxIcon /> : <CheckBoxOutlineBlankIcon />}
+          </ListItemIcon>
+          <ListItemText>채널 폴더</ListItemText>
+        </MenuItem>
+        <MenuItem
           onClick={() => {
             menuAction.current = () => onStartRename(menu.folder);
             setMenu({ ...menu, open: false });
@@ -368,6 +389,7 @@ FolderDrawer.propTypes = {
   onCancel: PropTypes.func.isRequired,
   onRemove: PropTypes.func.isRequired,
   onReorder: PropTypes.func.isRequired,
+  onSetChannelFolder: PropTypes.func.isRequired,
 };
 
 export default FolderDrawer;

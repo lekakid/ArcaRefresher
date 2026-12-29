@@ -9,16 +9,30 @@ import {
   BOARD_USER_AD,
 } from 'constants/selector';
 import { EVENT_BOARD_REFRESH } from 'constants/event';
+import { useChannelNames } from 'core/ChannelName';
+import { getSlug } from 'core/ChannelName/parse';
 import { useContent } from 'core/ContentCollector';
 import { ArcaUser } from 'func/user';
 import { serializeText } from 'func/emoji';
 
 import CountBar from './CountBar';
-import { filterContent, trimEmotURL } from '../func';
+import { filterContent, matchChannel, trimEmotURL } from '../func';
 import { filterSelector } from '../selector';
 import info from '../info';
 
 const globalChannel = ['live', 'headline', 'replay', 'breaking'];
+const EMPTY_NAMES = {};
+
+// 모음 게시판 행의 첫 배지에서 채널을 읽는다. 종합 속보는 링크가 아니라 이름만 있다.
+function readRowChannel(row) {
+  const badge = row.querySelector('.badge');
+  if (!badge) return undefined;
+
+  return {
+    slug: badge.matches('a') ? getSlug(badge) : null,
+    name: badge.textContent,
+  };
+}
 
 const boardMuteStyles = (
   <GlobalStyles
@@ -70,6 +84,10 @@ function BoardMuter() {
   const { channel, category } = useContent();
 
   const filter = useSelector((state) => filterSelector(state, channel.id));
+  const channelNames = useChannelNames();
+  const isGlobal = globalChannel.includes(channel.id);
+  // 모음 게시판이 아니면 이름표가 바뀌어도 행을 다시 처리하지 않는다.
+  const rowNames = isGlobal ? channelNames : EMPTY_NAMES;
   const {
     boardBarPos,
     hideCountBar,
@@ -110,8 +128,6 @@ function BoardMuter() {
   // 유저, 키워드, 카테고리, 채널 뮤트처리
   useLayoutEffect(() => {
     if (!controlTarget) return undefined;
-
-    const isGlogal = globalChannel.includes(channel.id);
 
     const markRows = () => {
       controlTarget
@@ -165,10 +181,8 @@ function BoardMuter() {
             element: article,
             user: new ArcaUser(article.querySelector('.user-info')).toUID(),
             content: serializeText(article.querySelector('.title')) || '',
-            channel: isGlogal
-              ? article.querySelector('.badge')?.textContent
-              : undefined,
-            category: !isGlogal
+            channel: isGlobal ? readRowChannel(article) : undefined,
+            category: !isGlobal
               ? category.name2IdMap[
                   article.querySelector('.badge')?.textContent
                 ] || '글머리없음'
@@ -176,7 +190,7 @@ function BoardMuter() {
           };
         });
 
-      const filteredList = filterContent(articleInfos, filter);
+      const filteredList = filterContent(articleInfos, filter, rowNames);
       const result = Object.fromEntries(
         Object.entries(filteredList)
           .map(([key, value]) => {
@@ -203,7 +217,7 @@ function BoardMuter() {
       window.removeEventListener('load', muteArticle);
       window.removeEventListener(EVENT_BOARD_REFRESH, muteArticle);
     };
-  }, [channel, category, filter, controlTarget]);
+  }, [channel, category, filter, controlTarget, isGlobal, rowNames]);
 
   // 이용자 광고
   useLayoutEffect(() => {
@@ -217,7 +231,8 @@ function BoardMuter() {
 
       const channelfilter = new RegExp(filter.channel.join('|') || '(?!)');
 
-      const hidden = hideUserAd || (channelfilter.test(slug) ?? false);
+      const hidden =
+        hideUserAd || matchChannel(channelfilter, { slug }, channelNames);
       document.documentElement.classList.toggle('hide-user-ad', hidden);
     };
 
@@ -229,7 +244,7 @@ function BoardMuter() {
       window.removeEventListener('load', muteUserAd);
       window.removeEventListener(EVENT_BOARD_REFRESH, muteUserAd);
     };
-  }, [category, filter.channel, hideUserAd]);
+  }, [category, filter.channel, hideUserAd, channelNames]);
 
   // 서비스 공지사항
   useLayoutEffect(() => {
