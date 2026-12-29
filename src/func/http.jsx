@@ -89,10 +89,16 @@ function parseRetryAfter(value) {
  * @param {(progress: {loaded: number, total: number|null, retrying: boolean}) => void} [options.onProgress]
  *   진행 상황을 알린다. loaded는 파일 전체에서 지금까지 받은 바이트, total은 전체 바이트(모르면 null),
  *   retrying은 재시도를 기다리는 동안 true다. 처음부터 다시 받으면 loaded는 0으로 돌아간다.
+ * @param {(url: string|URL) => Promise<string|URL|null>} [options.refreshUrl]
+ *   주소가 만료되면(HTTP 410) 현재 주소로 호출한다. 새 주소를 주면 받던 위치부터 이어받고,
+ *   null을 주거나 던지면 실패한다. 새 주소로 조각을 하나도 받지 못하고 다시 만료되면 실패한다.
  * @returns {Promise<Blob>} 전체 파일
  * @throws {Error} 재시도할 수 없거나 재시도 횟수를 넘긴 경우
  */
-export async function downloadBlob(url, { onProgress } = {}) {
+export async function downloadBlob(url, { onProgress, refreshUrl } = {}) {
+  let source = url;
+  // 주소를 바꾼 뒤 아직 조각을 받지 못했는지 여부
+  let refreshed = false;
   let parts = [];
   let received = 0;
   let total = null;
@@ -141,7 +147,7 @@ export async function downloadBlob(url, { onProgress } = {}) {
     // 끝난 요청에서 늦게 온 진행 이벤트는 버린다.
     let active = true;
     try {
-      response = await request(url, {
+      response = await request(source, {
         responseType: 'blob',
         timeout: CHUNK_TIMEOUT,
         headers: requestHeaders,
@@ -200,6 +206,7 @@ export async function downloadBlob(url, { onProgress } = {}) {
         parts.push(blob);
         received += blob.size;
         retryCount = 0;
+        refreshed = false;
         notify(received, total);
         continue;
       }
@@ -217,6 +224,18 @@ export async function downloadBlob(url, { onProgress } = {}) {
       if (delay > MAX_RETRY_AFTER) {
         throw new Error(`${reason} (Retry-After가 너무 김)`);
       }
+    } else if (status === 410 && refreshUrl && !refreshed) {
+      let next = null;
+      try {
+        next = await refreshUrl(source);
+      } catch (error) {
+        cause = error;
+      }
+      if (!next) throw new Error('HTTP 410', { cause });
+      // 받은 조각은 두고 같은 위치부터 바로 이어받는다.
+      source = next;
+      refreshed = true;
+      continue;
     } else if (status !== 0) {
       throw new Error(`HTTP ${status}`);
     }

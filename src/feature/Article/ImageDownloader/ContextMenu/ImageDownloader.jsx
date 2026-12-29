@@ -15,7 +15,7 @@ import { downloadBlob } from 'func/http';
 
 import { convertToPng } from 'func/image';
 import { ImageInfo } from '../Model';
-import { format } from '../Util';
+import { createUrlRefresher, format } from '../Util';
 import info from '../info';
 
 function ImageDownloader({ target, closeMenu }) {
@@ -50,7 +50,9 @@ function ImageDownloader({ target, closeMenu }) {
 
         const isGif = ext === 'gif';
         const url = originToClipboard && !isGif ? orig : thumb;
-        const response = await downloadBlob(url);
+        const response = await downloadBlob(url, {
+          refreshUrl: createUrlRefresher().refresh,
+        });
         const blob = await convertToPng(response);
 
         await navigator.clipboard.write([
@@ -80,7 +82,9 @@ function ImageDownloader({ target, closeMenu }) {
         closeMenu();
         setSnack({ msg: '이미지를 다운로드 중...' });
 
-        const blob = await downloadBlob(orig);
+        const blob = await downloadBlob(orig, {
+          refreshUrl: createUrlRefresher().refresh,
+        });
 
         const name = format(fileName, {
           content: contentInfo,

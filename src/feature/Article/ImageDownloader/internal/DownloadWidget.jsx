@@ -7,7 +7,7 @@ import { useContent } from 'core/ContentCollector';
 import { saveStream } from 'func/download';
 import { downloadBlob } from 'func/http';
 
-import { format } from '../Util';
+import { createUrlRefresher, format } from '../Util';
 import {
   selectDownloadBusy,
   setDownloadStatus,
@@ -74,6 +74,9 @@ function DownloadWidget({ infoList, onDownloadStart }) {
     // 받지 못한 이미지 수
     let failCount = 0;
 
+    // 만료된 주소의 새 서명을 이번 다운로드의 모든 이미지가 함께 쓴다.
+    const refresher = createUrlRefresher();
+
     // 다운로드 스트림 제너레이터 선언
     async function* entries() {
       // 파일명 중복 시 끝에 숫자 붙이는 용도
@@ -123,7 +126,10 @@ function DownloadWidget({ infoList, onDownloadStart }) {
         try {
           const targetUrl = downloadOrigin || isGif ? orig : url;
           update(updateDownloadItem({ index: i, status: 'get' }));
-          blob = await downloadBlob(targetUrl, { onProgress });
+          blob = await downloadBlob(refresher.apply(targetUrl), {
+            onProgress,
+            refreshUrl: refresher.refresh,
+          });
         } catch (error) {
           console.warn('[ImageDownloader] 이미지를 받지 못했습니다.', error);
           failCount += 1;
