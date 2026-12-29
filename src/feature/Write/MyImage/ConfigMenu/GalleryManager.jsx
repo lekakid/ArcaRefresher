@@ -201,7 +201,21 @@ function GalleryManager({ gallery }) {
 
   const folderList = useMemo(() => Object.keys(gallery), [gallery]);
   const currentFolder = moveList ? toFolder : fromFolder;
-  const rows = useMemo(() => gallery[currentFolder], [gallery, currentFolder]);
+  const rows = useMemo(
+    () => gallery[currentFolder] ?? [],
+    [gallery, currentFolder],
+  );
+
+  // 보고 있던 폴더가 다른 탭에서 삭제되면 공용 폴더로 전환
+  const isRemoved = (folder) =>
+    folder !== '_shared_' && !Object.hasOwn(gallery, folder);
+  if (isRemoved(currentFolder)) setConfirm(false);
+  if (isRemoved(toFolder)) setToFolder('_shared_');
+  if (isRemoved(fromFolder)) {
+    setFromFolder('_shared_');
+    setMoveList(null);
+    setSelection([]);
+  }
 
   const [pageFolder, setPageFolder] = useState(currentFolder);
   if (pageFolder !== currentFolder) {
