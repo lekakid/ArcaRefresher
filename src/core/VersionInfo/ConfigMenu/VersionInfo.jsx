@@ -10,18 +10,25 @@ import { ConfigSection, BaseRow, SelectRow } from 'core/ConfigMenu/component';
 import { useConfirm } from 'component';
 
 import info from '../info';
-import { $setNotiLevel } from '../slice';
-import { TYPE_MINOR, TYPE_NONE, TYPE_PATCH, getChangeLogUrl } from '../func';
+import { $setCheckedVersion, $setNotiLevel, openChangeLog } from '../slice';
+import { TYPE_MINOR, TYPE_NONE, TYPE_PATCH, compare } from '../func';
 
 function VersionInfo() {
   const dispatch = useDispatch();
   const [confirm, confirmDialog] = useConfirm();
 
-  const { notiLevel } = useSelector((state) => state[info.id].storage);
+  const { lastVersion, checkedVersion, notiLevel } = useSelector(
+    (state) => state[info.id].storage,
+  );
 
   const handleChangeLog = useCallback(() => {
-    window.open(getChangeLogUrl(GM_info.script.version));
-  }, []);
+    const { version } = GM_info.script;
+    dispatch(openChangeLog(checkedVersion));
+    // 다운그레이드와 저장 중단 상태의 알림은 건드리지 않는다
+    if (lastVersion === version && compare(version, checkedVersion).diff > 0) {
+      dispatch($setCheckedVersion(version));
+    }
+  }, [lastVersion, checkedVersion, dispatch]);
 
   const handleNotiLevel = useCallback(
     async (e) => {

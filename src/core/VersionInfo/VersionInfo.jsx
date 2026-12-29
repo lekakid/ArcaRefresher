@@ -1,4 +1,4 @@
-import { GM_info, GM_openInTab } from '$';
+import { GM_info } from '$';
 import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Box, Button, IconButton, Snackbar } from '@mui/material';
@@ -6,9 +6,10 @@ import CloseIcon from '@mui/icons-material/Close';
 
 import { disableStorageSync } from 'store/storage';
 
+import ChangeLogDialog from './ChangeLogDialog';
 import info from './info';
-import { $setCheckedVersion, $setLastVersion } from './slice';
-import { compare, getChangeLogUrl } from './func';
+import { $setCheckedVersion, $setLastVersion, openChangeLog } from './slice';
+import { compare } from './func';
 
 const MODE_NONE = 0;
 const MODE_UPGRADE = 1;
@@ -61,10 +62,11 @@ export default function VersionInfo() {
   }, [checkedVersion, notiLevel, dispatch]);
 
   const handleChangeLog = useCallback(() => {
-    GM_openInTab(getChangeLogUrl(GM_info.script.version));
+    // 확인 처리하면 checkedVersion이 바뀌므로 창에 먼저 넘긴다
+    dispatch(openChangeLog(checkedVersion));
     setNoti(MODE_NONE);
     dispatch($setCheckedVersion(GM_info.script.version));
-  }, [dispatch]);
+  }, [checkedVersion, dispatch]);
 
   const handleRefresh = useCallback(() => {
     window.location.reload();
@@ -131,14 +133,17 @@ export default function VersionInfo() {
   }
 
   return (
-    <Snackbar
-      anchorOrigin={{ horizontal: 'center', vertical: 'bottom' }}
-      slotProps={{
-        clickAwayListener() {},
-      }}
-      open={!!noti}
-      message={message}
-      action={action}
-    />
+    <>
+      <Snackbar
+        anchorOrigin={{ horizontal: 'center', vertical: 'bottom' }}
+        slotProps={{
+          clickAwayListener() {},
+        }}
+        open={!!noti}
+        message={message}
+        action={action}
+      />
+      <ChangeLogDialog />
+    </>
   );
 }

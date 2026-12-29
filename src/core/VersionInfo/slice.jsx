@@ -25,6 +25,8 @@ const current = getValue(info.id, defaultStorage);
 
 const initialState = {
   storage: prev ?? current,
+  // since는 창에서 '새로움'을 판정할 기준 버전
+  changeLog: { open: false, since: '' },
 };
 
 export const slice = createSlice({
@@ -40,10 +42,21 @@ export const slice = createSlice({
     $setNotiLevel(state, action) {
       state.storage.notiLevel = action.payload;
     },
+    openChangeLog(state, action) {
+      state.changeLog = { open: true, since: action.payload };
+    },
+    closeChangeLog(state) {
+      state.changeLog.open = false;
+    },
   },
 });
 
-export const { $setLastVersion, $setCheckedVersion, $setNotiLevel } =
-  slice.actions;
+export const {
+  $setLastVersion,
+  $setCheckedVersion,
+  $setNotiLevel,
+  openChangeLog,
+  closeChangeLog,
+} = slice.actions;
 
 export default [info.id, slice.reducer];
