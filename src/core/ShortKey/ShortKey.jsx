@@ -2,16 +2,16 @@ import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 
 import { useOpenState } from 'core/ConfigMenu/hooks';
-import { useSnackbarAlert } from 'core/SnackbarAlert';
 import { useContent } from 'core/ContentCollector';
 
 import useArcaShortKeyBlocker from './useArcaShortKeyBlocker';
-import actionTable, { ACTIVE_ARTICLE, ACTIVE_BOARD } from './actionTable';
+import { actionList } from './actionList';
+import { getHandler } from './handlerStore';
+import { findAction, toKeyMap } from './keyMap';
 import keyFilter from './keyFilter';
 import info from './info';
 
 export default function ShortKey() {
-  const setSnack = useSnackbarAlert();
   const content = useContent();
   const setBlocker = useArcaShortKeyBlocker();
 
@@ -22,23 +22,11 @@ export default function ShortKey() {
     if (!enabled) return undefined;
     if (configOpen) return undefined;
 
-    const activeActionTable = actionTable.filter(({ active }) => {
-      if (content.article) return active.includes(ACTIVE_ARTICLE);
-      if (content.category) return active.includes(ACTIVE_BOARD);
-      return false;
-    });
-    const keyMap = Object.fromEntries(
-      keyTable.map(({ action, key }) => [action, key]),
-    );
+    let page;
+    if (content.article) page = 'article';
+    else if (content.category) page = 'board';
 
-    const activeActionMap = Object.fromEntries(
-      activeActionTable
-        .map(({ action, defaultKey, callback }) => [
-          keyMap[action] || defaultKey,
-          callback,
-        ])
-        .filter(([key]) => !!key),
-    );
+    const keyMap = toKeyMap(keyTable);
 
     setBlocker((e) => {
       // 검색창 등 텍스트 입력칸 (막을 경우 게시물 에디터 등의 일부 동작을 방해함)
@@ -63,8 +51,15 @@ export default function ShortKey() {
       // 단축키로서 사용을 허용하지 않는 키
       if (keyFilter.test(e.code)) return;
 
-      // 단축키 기능 실행
-      activeActionMap[e.code]?.(e, { content, setSnack });
+      // 핸들러는 수시로 등록·해제되므로 키를 누른 시점에 찾는다
+      const target = findAction(
+        actionList,
+        keyMap,
+        e.code,
+        page,
+        ({ action }) => !!getHandler(action),
+      );
+      if (target) getHandler(target.action)(e);
     };
 
     document.addEventListener('keydown', eventListener);
@@ -73,7 +68,7 @@ export default function ShortKey() {
       document.removeEventListener('keydown', eventListener);
       setBlocker(false);
     };
-  }, [content, enabled, configOpen, keyTable, setBlocker, setSnack]);
+  }, [content, enabled, configOpen, keyTable, setBlocker]);
 
   return null;
 }

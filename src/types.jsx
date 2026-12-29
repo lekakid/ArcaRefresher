@@ -45,3 +45,22 @@
  * @property {Component} View         메뉴 아이템 컴포넌트
  * @property {int}       order        정렬 순서
  */
+
+/**
+ * @typedef {Object} ShortKeyInfo
+ *
+ * 기능이 등록하는 단축키 선언입니다.  
+ * 각 모듈의 ShortKey.jsx 에서 사용됩니다.
+ *
+ * @property {string}           id        기능 info의 id
+ * @property {ShortKeyAction[]} actions   단축키로 실행할 동작 목록
+ */
+
+/**
+ * @typedef {Object} ShortKeyAction
+ *
+ * @property {string}    action       기능 안에서 유일한 동작 이름. 저장에 쓰이므로 배포 후 바꾸지 않습니다.
+ * @property {string}    label        설정 화면에 보일 이름
+ * @property {string?}   defaultKey   기본 키(KeyboardEvent.code). 생략 시 미지정
+ * @property {string[]?} active       동작할 페이지('board', 'article'). 생략 시 모든 페이지
+ */
