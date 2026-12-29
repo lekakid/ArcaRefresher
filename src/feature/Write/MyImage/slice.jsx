@@ -51,6 +51,8 @@ const slice = createConfigSlice(info, {
     },
     $addFolder(state, action) {
       const folder = action.payload;
+      // 다른 탭에서 이미 만든 폴더면 비우지 않고 그대로 둠
+      if (Object.hasOwn(state.storage.imgList, folder)) return;
       state.storage.imgList[folder] = [];
     },
     $removeFolder(state, action) {
