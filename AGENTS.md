@@ -19,7 +19,7 @@
 - `src/store`: Redux 스토어, 저장과 탭 간 동기화
 - `src/constants`: 사이트 선택자(`selector.jsx`), 커스텀 이벤트(`event.jsx`)
 - `src/component`, `src/func`: 공용 컴포넌트와 함수
-- `meta.*.js`: 유저스크립트 메타데이터
+- `userscript.meta.js`: 유저스크립트 메타데이터
 
 `src` 바로 아래의 이름은 절대 경로로 import한다(`core/LoadChecker`, `func/user`). npm 패키지와 이름이 겹치면 `src`가 우선하므로 겹치는 이름을 만들지 않는다. 최상위 폴더를 추가하면 `jsconfig.json`의 `paths`도 맞춘다.
 
@@ -56,7 +56,7 @@
 - 이벤트 리스너, 옵저버, 웹소켓 구독은 effect 정리 함수에서 해제한다.
 - 이용자 식별은 `func/user`의 `ArcaUser`, 채널과 게시물 정보는 `useContent`를 쓴다.
 - GM API는 `$`에서 import한다. `@grant`는 빌드할 때 자동으로 추가된다.
-- 외부 요청은 `func/http`의 `request`를 쓰고, 새 도메인은 `meta.common.js`의 `connect`에 추가한다.
+- 외부 요청은 `func/http`의 `request`를 쓰고, 새 도메인은 `userscript.meta.js`의 `connect`에 추가한다.
 - 게시물, 댓글, 디코딩 결과 등 외부에서 온 문자열을 `innerHTML`로 넣지 않는다. 텍스트로 넣거나, HTML이 필요하면 `Article/Base64/Decoder.jsx`의 정화 방식을 따른다.
 
 ## 코드 스타일
