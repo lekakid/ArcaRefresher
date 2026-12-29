@@ -1,0 +1,583 @@
+/**
+ * dev 서버의 유저스크립트를 실제 arca.live에 넣고 일회용 확인 스크립트를 실행한다.
+ * 자동화 테스트 도구가 아니라, 코드를 고친 뒤 직접 눈으로 검수하기 위한 도구다.
+ *
+ * 준비
+ *   npm install --prefix tools/inspect     # 처음 한 번
+ *   npx vite --no-open                     # 별도 터미널에서 켜 둔다. 도구는 서버를 켜거나 끄지 않는다.
+ *
+ * 사용법
+ *   node tools/inspect/run.js [--firefox] [--timeout 초] .inspect/check.mjs
+ *   전체 시간 제한은 기본 120초. 브라우저 창이 항상 뜬다(headless는 사이트의 봇 확인에 막힌다).
+ *   기본은 Chrome이고, --firefox는 PC에 설치된 Firefox를 쓴다(내려받지 않는다).
+ *
+ * 창을 띄울 모니터(Windows 전용)
+ *   tools/inspect/.env.example을 .env로 복사하고 INSPECT_MONITOR=2 처럼 적는다.
+ *   주 모니터가 1번이고 나머지는 왼쪽부터 2번, 3번이다. 없으면 브라우저가 정한 위치에 뜬다.
+ *
+ * Firefox에서 다른 점
+ *   - 서비스 워커를 끈다(요청을 가로챌 수 없다).
+ *   - PC에 따로 등록한 인증서를 믿지 않는다. AdGuard 같은 HTTPS 필터가 Firefox를 거르면
+ *     설치본 유저스크립트가 섞이므로 오류로 끝난다. 필터에서 Firefox를 제외해야 한다.
+ *   - CORS, CSP 같은 브라우저 메시지와 iframe의 오류는 예외에서 빼고 개수만 출력한다.
+ *     호출 스택이 없고 이름이 Error/Exception으로 끝나지 않는 Promise 거부도 여기에 섞인다.
+ *
+ * 확인 스크립트(.inspect는 커밋하지 않는다)
+ *   export default async ({ open, reload, readStorage, openConfig, shot, log, browserName }) => {
+ *     const page = await open('/b/namurefresher', { storage: {} });
+ *     await openConfig(page, { group: '게시판', menu: '자동 새로고침' });
+ *     await shot(page, 'config');
+ *     log(await readStorage(page, 'AutoRefresher'));
+ *   };
+ *
+ * 제공 함수
+ *   open(path, { storage })      새 탭을 열고 상단 메뉴에 "리프레셔"가 보이면 page(puppeteer)를 돌려준다.
+ *                                storage는 { 저장 키: 값 } 형식의 GM 저장소 초깃값이다.
+ *                                첫 로드 전에 한 번만 넣으며 reload 때 다시 넣지 않는다.
+ *                                열린 탭의 상태와 어긋나지 않게 다른 탭을 닫고 넣는다.
+ *   reload(page)                 새로고침하고 앱이 뜰 때까지 기다린다.
+ *   readStorage(page, key)       GM 저장값. 없으면 undefined. 저장은 약 0.3초 늦게 기록된다.
+ *   openConfig(page, {group, menu})  설정 창을 열고, 주면 해당 화면으로 이동한다.
+ *   shot(page, name)             .inspect/output/name.png 로 저장하고 경로를 출력한다.
+ *   log(...)                     결과 출력
+ *   browserName                  'chrome' 또는 'firefox'
+ *
+ * 원칙
+ *   - 실제 사이트다. 필요한 만큼만 열고, 로그인하거나 글·댓글을 제출하지 않는다.
+ *   - arca.live로 가는 GET/HEAD/OPTIONS 이외 요청, 구독·알림·로그아웃 주소는 항상 막고
+ *     끝에 목록을 출력한다(/cdn-cgi/ 제외). 끄는 방법은 없다. WebSocket 메시지는 막지 못한다.
+ *   - 403/429/503이나 Cloudflare 확인 화면이 나오면 전체를 멈춘다(종료 코드 2). 바로 다시 실행하지 않는다.
+ *   - 모든 탭은 같은 프로필을 쓴다(탭 간 동기화 확인 가능). 프로필은 실행마다 새로 만든다.
+ *   - 페이지나 GM_openInTab이 새로 연 탭에는 유저스크립트가 들어가지 않는다.
+ *
+ * 종료 코드: 0 정상, 1 예외·실패·시간 초과, 2 사이트 거부, 130 중단
+ */
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
+
+import {
+  createFirefoxProfile,
+  explainFirefoxError,
+  findFirefox,
+  firefoxPrefs,
+  guardFirefox,
+  removeFirefoxProfile,
+  watchFirefoxLogs,
+} from './firefox.js';
+import { createInjectionSource, STORAGE_PREFIX } from './gm.js';
+import { findMonitor } from './monitor.js';
+
+const ORIGIN = 'https://arca.live';
+const DEV_URL = 'http://127.0.0.1:3000/__vite-plugin-monkey.install.user.js';
+const APP_SELECTOR = '.navbar-nav ::-p-text(리프레셔)';
+const APP_TIMEOUT = 60000;
+const ERROR_DIALOG_TEXT = '모듈을 불러오는 중 처리하지 못하는 문제가 발생';
+const STATE_CHANGING_PATH =
+  /^\/b\/[^/]+\/(un)?(subscribe|notificate)\/?$|\/logout\/?$/i;
+
+const outputDir = fileURLToPath(
+  new URL('../../.inspect/output/', import.meta.url),
+);
+
+const errors = [];
+const blocked = new Map();
+const pages = [];
+let browser;
+let browserName;
+let displayName;
+let firefoxProfile;
+let skippedMessages = 0;
+let lastPage;
+let stopReason;
+let finishing = false;
+let nextNavigation = 0;
+
+function fail(message) {
+  console.error(message);
+  process.exit(1);
+}
+
+/** 가려진 탭은 촬영이 끝나지 않을 수 있어 앞으로 가져오고 시간을 제한한다. */
+async function capture(page, name) {
+  const file = path.join(
+    outputDir,
+    `${name.replace(/[<>:"/\\|?*\p{Cc}]/gu, '_')}.png`,
+  );
+  fs.mkdirSync(outputDir, { recursive: true });
+  const timeout = new AbortController();
+  await Promise.race([
+    (async () => {
+      await page.bringToFront();
+      await page.screenshot({ path: file });
+    })(),
+    delay(10000, undefined, { signal: timeout.signal }).then(() => {
+      throw new Error('화면 저장 시간 초과');
+    }),
+  ]).finally(() => timeout.abort());
+  console.log(`화면 저장: ${file}`);
+}
+
+/** 끝난 시점에 열려 있는 탭에서 모듈 중단 대화상자를 찾는다. */
+async function findErrorDialogs() {
+  for (const page of pages) {
+    if (page.isClosed()) continue;
+    const found = await Promise.race([
+      page
+        .evaluate(
+          (text) => document.body?.textContent.includes(text),
+          ERROR_DIALOG_TEXT,
+        )
+        .catch(() => false),
+      delay(2000, false),
+    ]);
+    if (found) errors.push(`"${ERROR_DIALOG_TEXT}" 대화상자: ${page.url()}`);
+  }
+}
+
+/** 요약을 출력하고 브라우저를 닫은 뒤 종료한다. 어느 경로로 끝나든 여기를 거친다. */
+async function finish(code, message) {
+  if (finishing) return;
+  finishing = true;
+  // puppeteer가 브라우저를 강제 종료한 다음에 지우도록 종료 처리의 맨 뒤에 등록한다.
+  if (firefoxProfile) {
+    process.on('exit', () => removeFirefoxProfile(firefoxProfile));
+  }
+  // 닫기가 멈춰도 프로세스는 끝낸다. 종료 시 puppeteer가 띄운 브라우저를 강제 종료한다.
+  setTimeout(() => process.exit(code || 1), 25000).unref();
+
+  if (message) console.error(`\n${message}`);
+  let exitCode = code;
+  if (browser?.connected) {
+    if (exitCode !== 130) await findErrorDialogs();
+    if (errors.length > 0) exitCode ||= 1;
+    if (exitCode && exitCode !== 130 && lastPage && !lastPage.isClosed()) {
+      await capture(lastPage, 'failure').catch((e) => console.error(e.message));
+    }
+  }
+  if (errors.length > 0) {
+    exitCode ||= 1;
+    console.log(`\n예외 ${errors.length}건`);
+    [...new Set(errors)].forEach((error) => console.log(`- ${error}`));
+  }
+  if (blocked.size > 0) {
+    console.log('\n차단한 요청');
+    blocked.forEach((count, key) => console.log(`- ${key} (${count}회)`));
+  }
+  if (skippedMessages > 0) {
+    console.log(`\n사이트 메시지 ${skippedMessages}건 제외`);
+  }
+  console.log(`\n종료 코드 ${exitCode}`);
+
+  // puppeteer가 브라우저를 강제 종료하고 임시 프로필을 지울 시간을 준다.
+  await Promise.race([browser?.close().catch(() => {}), delay(10000)]);
+  process.exit(exitCode);
+}
+
+/** 사이트가 접근을 거부하면 재시도하지 않고 전체를 멈춘다. */
+function stopBySite(reason) {
+  stopReason ??= `사이트가 접근을 거부해 중단합니다(${reason}). 다시 시도하지 말고 상황을 확인하세요.`;
+  finish(2, stopReason);
+}
+
+function assertRunning() {
+  if (stopReason) throw new Error(stopReason);
+}
+
+function isSiteRequest(url) {
+  return (
+    (url.hostname === 'arca.live' || url.hostname.endsWith('.arca.live')) &&
+    !url.pathname.startsWith('/cdn-cgi/')
+  );
+}
+
+/** 요청을 보내도 되는지 정한다. 문서 요청은 1초 간격이 되도록 기다린다. */
+async function allowRequest({ url, method, resourceType }) {
+  if (!isSiteRequest(url)) return true;
+  if (
+    stopReason ||
+    !['GET', 'HEAD', 'OPTIONS'].includes(method) ||
+    STATE_CHANGING_PATH.test(url.pathname)
+  ) {
+    const key = `${method} ${url.host}${url.pathname}`;
+    blocked.set(key, (blocked.get(key) ?? 0) + 1);
+    return false;
+  }
+  if (resourceType === 'Document') {
+    const at = Math.max(Date.now(), nextNavigation);
+    nextNavigation = at + 1000;
+    await delay(at - Date.now());
+  }
+  return true;
+}
+
+/** 응답을 받아도 되는지 정한다. 사이트가 접근을 거부했으면 전체를 멈춘다. */
+function allowResponse({ url, resourceType, status, mitigated }) {
+  if (!isSiteRequest(url)) return true;
+  const refused =
+    status === 429 ||
+    ([403, 503].includes(status) &&
+      ['Document', 'XHR', 'Fetch'].includes(resourceType));
+  if (!mitigated && !refused) return true;
+  stopBySite(`${status} ${url.host}${url.pathname}`);
+  return false;
+}
+
+/**
+ * Chrome 전체의 arca.live 요청을 가로챈다. 팝업, 워커, 서비스 워커의 요청도 포함된다.
+ */
+async function guardChrome() {
+  const session = await browser.target().createCDPSession();
+
+  const handle = async (event) => {
+    const { requestId, request, resourceType } = event;
+    const info = {
+      url: new URL(request.url),
+      method: request.method,
+      resourceType,
+    };
+    const status = event.responseStatusCode;
+    let allowed = true;
+    // 응답 단계
+    if (status !== undefined || event.responseErrorReason) {
+      allowed = allowResponse({
+        ...info,
+        status,
+        mitigated: event.responseHeaders?.some(
+          (h) => h.name.toLowerCase() === 'cf-mitigated',
+        ),
+      });
+    } else {
+      allowed = await allowRequest(info);
+    }
+    if (allowed) {
+      await session.send('Fetch.continueRequest', { requestId });
+    } else {
+      await session.send('Fetch.failRequest', {
+        requestId,
+        errorReason: 'BlockedByClient',
+      });
+    }
+  };
+
+  // 탭이 닫혀 이미 사라진 요청은 무시한다. 처리하지 못한 요청은 멈춘 채로 남는다.
+  session.on('Fetch.requestPaused', (event) => handle(event).catch(() => {}));
+  const patterns = ['*://arca.live/*', '*://*.arca.live/*'].flatMap(
+    (urlPattern) => [
+      { urlPattern, requestStage: 'Request' },
+      { urlPattern, requestStage: 'Response' },
+    ],
+  );
+  await session.send('Fetch.enable', { patterns });
+}
+
+/** Chrome의 페이지 예외를 모은다. Firefox는 watchFirefoxLogs가 모은다. */
+function watchChromeErrors(page) {
+  page.on('pageerror', (error) => {
+    errors.push(`[pageerror] ${error?.stack ?? error}`);
+  });
+  page.on('console', (message) => {
+    // React 오류 경계가 잡은 예외는 console.error에 Error 객체로 남는다.
+    if (message.type() !== 'error') return;
+    const error = message
+      .args()
+      .map((arg) => arg.remoteObject())
+      .find((object) => object.subtype === 'error');
+    if (error) errors.push(`[console.error] ${error.description}`);
+  });
+}
+
+function watchPage(page) {
+  if (pages.includes(page)) return;
+  pages.push(page);
+  if (browserName === 'chrome') watchChromeErrors(page);
+  // dev 모듈을 받지 못하면 앱이 뜨지 않으므로 바로 알린다.
+  page.on('response', (response) => {
+    const url = new URL(response.url());
+    if (url.origin === new URL(DEV_URL).origin && response.status() >= 400) {
+      console.log(`dev 서버 응답 ${response.status()}: ${url.pathname}`);
+    }
+  });
+  page.on('dialog', (dialog) => {
+    console.log(`대화상자를 닫음: ${dialog.message()}`);
+    dialog.dismiss().catch(() => {});
+  });
+}
+
+async function waitForApp(page, response) {
+  const title = await page.title();
+  const challenged =
+    /just a moment|잠시만 기다/i.test(title) ||
+    (await page.$(
+      '#challenge-form, #challenge-running, #challenge-error-text',
+    ));
+  if (challenged) stopBySite('Cloudflare 확인 화면');
+  assertRunning();
+  if (response && !response.ok() && response.status() !== 304) {
+    console.log(`응답 ${response.status()}: ${response.url()}`);
+  }
+  await page
+    .waitForSelector(APP_SELECTOR, { timeout: APP_TIMEOUT })
+    .catch((error) => {
+      throw new Error(
+        '앱이 뜨지 않았습니다. dev 서버의 출력을 확인하세요. 서버를 막 켰다면 의존성 최적화 때문일 수 있으니 한 번 더 실행해 보세요.',
+        { cause: error },
+      );
+    });
+}
+
+function createHelpers(source) {
+  const open = async (pagePath, { storage } = {}) => {
+    assertRunning();
+    const url = new URL(pagePath, ORIGIN);
+    if (url.origin !== ORIGIN)
+      throw new Error(`arca.live만 열 수 있습니다: ${url}`);
+
+    const page = await browser.newPage();
+    watchPage(page);
+    lastPage = page;
+    page.setDefaultTimeout(15000);
+
+    // 저장 초깃값은 유저스크립트보다 먼저 등록하고 첫 로드 뒤에 해제한다.
+    let seed;
+    if (storage) {
+      seed = await page.evaluateOnNewDocument(
+        (prefix, entries) => {
+          if (window.top !== window) return;
+          if (window.location.hostname !== 'arca.live') return;
+          entries.forEach(([key, value]) => {
+            localStorage.setItem(prefix + key, value);
+          });
+        },
+        STORAGE_PREFIX,
+        Object.entries(storage).map(([k, v]) => [k, JSON.stringify(v)]),
+      );
+    }
+    await page.evaluateOnNewDocument(source);
+
+    const response = await page
+      .goto(url.href, {
+        waitUntil: 'domcontentloaded',
+        timeout: APP_TIMEOUT,
+      })
+      .catch((error) => {
+        throw browserName === 'firefox' ? explainFirefoxError(error) : error;
+      });
+    if (seed) await page.removeScriptToEvaluateOnNewDocument(seed.identifier);
+    await waitForApp(page, response);
+    return page;
+  };
+
+  const reload = async (page) => {
+    assertRunning();
+    lastPage = page;
+    const response = await page.reload({
+      waitUntil: 'domcontentloaded',
+      timeout: APP_TIMEOUT,
+    });
+    await waitForApp(page, response);
+  };
+
+  const readStorage = async (page, key) => {
+    const value = await page.evaluate(
+      (fullKey) => localStorage.getItem(fullKey),
+      STORAGE_PREFIX + key,
+    );
+    return value === null ? undefined : JSON.parse(value);
+  };
+
+  const openConfig = async (page, { group, menu } = {}) => {
+    lastPage = page;
+    await page.bringToFront();
+    await page.locator(APP_SELECTOR).click();
+    await page.waitForSelector('[role="dialog"] ::-p-text(Arca Refresher)');
+    for (const name of [group, menu]) {
+      if (!name) continue;
+      await page
+        .locator(`[role="dialog"] [role="button"] ::-p-text(${name})`)
+        .click();
+    }
+  };
+
+  const shot = async (page, name) => {
+    lastPage = page;
+    await capture(page, name);
+  };
+
+  const log = (...args) => console.log(...args);
+
+  return { open, reload, readStorage, openConfig, shot, log, browserName };
+}
+
+async function loadPuppeteer() {
+  let puppeteer;
+  try {
+    ({ default: puppeteer } = await import('puppeteer'));
+  } catch (error) {
+    if (error.code !== 'ERR_MODULE_NOT_FOUND') throw error;
+    fail(
+      'puppeteer가 없습니다. 먼저 실행하세요: npm install --prefix tools/inspect',
+    );
+  }
+  if (browserName === 'firefox') return puppeteer;
+  // npm이 설치 스크립트를 막으면 Chrome이 받아지지 않는다.
+  if (!fs.existsSync(await puppeteer.executablePath())) {
+    console.log('Chrome을 받습니다.');
+    const installer = path.join(
+      path.dirname(
+        fileURLToPath(import.meta.resolve('puppeteer/package.json')),
+      ),
+      'install.mjs',
+    );
+    const { status } = spawnSync(process.execPath, [installer], {
+      stdio: 'inherit',
+    });
+    if (status !== 0 || !fs.existsSync(await puppeteer.executablePath())) {
+      fail('Chrome을 받지 못했습니다.');
+    }
+  }
+  return puppeteer;
+}
+
+async function loadUserscript() {
+  const hint =
+    'dev 서버를 먼저 켜세요: npx vite --no-open (http://127.0.0.1:3000)';
+  let code;
+  try {
+    const response = await fetch(DEV_URL, {
+      signal: AbortSignal.timeout(30000),
+    });
+    code = response.ok ? await response.text() : '';
+  } catch (error) {
+    fail(`dev 서버에 연결할 수 없습니다(${error.message}). ${hint}`);
+  }
+  const version = code.match(/^\/\/ @version\s+(\S+)/m)?.[1];
+  if (!code.startsWith('// ==UserScript==') || !version) {
+    fail(`dev 서버의 응답이 유저스크립트가 아닙니다. ${hint}`);
+  }
+  return createInjectionSource(code, version);
+}
+
+async function main() {
+  const { values, positionals } = parseArgs({
+    options: {
+      firefox: { type: 'boolean', default: false },
+      timeout: { type: 'string', default: '120' },
+    },
+    allowPositionals: true,
+  });
+  const seconds = Number(values.timeout);
+  if (positionals.length !== 1 || !(seconds > 0)) {
+    fail(
+      '사용법: node tools/inspect/run.js [--firefox] [--timeout 초] <확인 스크립트>',
+    );
+  }
+  const { default: check } = await import(
+    pathToFileURL(path.resolve(positionals[0])).href
+  );
+  if (typeof check !== 'function') {
+    fail('확인 스크립트는 함수를 default export해야 합니다.');
+  }
+
+  browserName = values.firefox ? 'firefox' : 'chrome';
+  displayName = values.firefox ? 'Firefox' : 'Chrome';
+  const firefoxPath = values.firefox ? findFirefox() : undefined;
+  if (values.firefox && !firefoxPath) {
+    fail('설치된 Firefox가 없습니다. 정식 버전을 설치한 뒤 다시 실행하세요.');
+  }
+  const envFile = fileURLToPath(new URL('.env', import.meta.url));
+  if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
+  let monitor;
+  try {
+    monitor = findMonitor(process.env.INSPECT_MONITOR);
+  } catch (error) {
+    fail(error.message);
+  }
+  const puppeteer = await loadPuppeteer();
+  const source = await loadUserscript();
+  fs.rmSync(outputDir, { recursive: true, force: true });
+
+  ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK'].forEach((signal) => {
+    process.on(signal, () => finish(130, '중단했습니다.'));
+  });
+  const onCrash = (error) =>
+    finish(1, `확인 스크립트 실패: ${error?.stack ?? error}`);
+  process.on('uncaughtException', onCrash);
+  process.on('unhandledRejection', onCrash);
+  setTimeout(
+    () => finish(1, `전체 시간 제한 ${seconds}초를 넘었습니다.`),
+    seconds * 1000,
+  );
+
+  if (browserName === 'firefox' && monitor) {
+    firefoxProfile = createFirefoxProfile(monitor);
+  }
+  browser = await puppeteer.launch({
+    headless: false,
+    defaultViewport: { width: 1280, height: 900 },
+    handleSIGINT: false,
+    handleSIGTERM: false,
+    handleSIGHUP: false,
+    ...(browserName === 'firefox'
+      ? {
+          browser: 'firefox',
+          executablePath: firefoxPath,
+          extraPrefsFirefox: firefoxPrefs,
+          ...(firefoxProfile ? { userDataDir: firefoxProfile } : {}),
+        }
+      : {
+          args: [
+            '--disable-background-timer-throttling',
+            '--disable-backgrounding-occluded-windows',
+            '--disable-renderer-backgrounding',
+            ...(monitor ? [`--window-position=${monitor.x},${monitor.y}`] : []),
+          ],
+        }),
+  });
+  // 시작하는 도중에 중단된 경우
+  if (finishing) return;
+  browser.on('disconnected', () =>
+    finish(1, `${displayName} 창이 닫혔습니다.`),
+  );
+  browser.on('targetcreated', async (target) => {
+    if (target.type() !== 'page') return;
+    const page = await target.page().catch(() => null);
+    if (page) watchPage(page);
+  });
+
+  if (browserName === 'firefox') {
+    watchFirefoxLogs(browser, {
+      onError: (error) => errors.push(error),
+      onSkip: () => {
+        skippedMessages += 1;
+      },
+    });
+    // Chrome과 같은 이유로 이 임시 프로필의 arca.live에만 로컬 접근을 허용한다.
+    await browser.defaultBrowserContext().setPermission(ORIGIN, {
+      permission: { name: 'loopback-network' },
+      state: 'granted',
+    });
+    await guardFirefox(browser, { allowRequest, allowResponse });
+  } else {
+    // dev 서버(로컬)의 모듈을 불러올 수 있게 이 임시 Chrome의 arca.live에만 허용한다.
+    const session = await browser.target().createCDPSession();
+    for (const name of ['local-network-access', 'loopback-network']) {
+      await session.send('Browser.setPermission', {
+        permission: { name },
+        setting: 'granted',
+        origin: ORIGIN,
+      });
+    }
+    await guardChrome();
+  }
+
+  await check(createHelpers(source));
+  await finish(0);
+}
+
+main().catch((error) =>
+  finish(1, `확인 스크립트 실패: ${error?.stack ?? error}`),
+);

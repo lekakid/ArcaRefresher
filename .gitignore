@@ -8,3 +8,5 @@ node_modules
 # Project
 /dist
 /types
+/.inspect
+.env

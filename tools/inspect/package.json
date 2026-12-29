@@ -1,0 +1,8 @@
+{
+  "name": "arcarefresher-inspect",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "puppeteer": "^26.3.0"
+  }
+}
