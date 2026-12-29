@@ -31,7 +31,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import DoneIcon from '@mui/icons-material/Done';
 import EditIcon from '@mui/icons-material/Edit';
 
-import { $setArticleList, setCurrentSlot, $set } from '../slice';
+import { $removeArticles, setCurrentSlot, $set } from '../slice';
 import info from '../info';
 
 function Toolbar({
@@ -176,14 +176,10 @@ function LoadTable({ editor, open, onClose }) {
   }, []);
 
   const handleRemove = useCallback(() => {
-    const newArticleEntries = rows
-      .filter((row) => !selection.includes(row.id))
-      .map(({ date, title, content }) => [date, { title, content }]);
-
-    dispatch($setArticleList(Object.fromEntries(newArticleEntries)));
+    dispatch($removeArticles({ slots: selection }));
     setSelection([]);
     setEditMode(false);
-  }, [dispatch, rows, selection]);
+  }, [dispatch, selection]);
 
   const handleDone = useCallback(() => {
     setEditMode(false);

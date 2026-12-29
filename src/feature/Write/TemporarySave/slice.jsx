@@ -27,8 +27,12 @@ const slice = createConfigSlice(info, {
 
       delete state.storage.tempArticleList[slot];
     },
-    $setArticleList(state, action) {
-      state.storage.tempArticleList = action.payload;
+    $removeArticles(state, action) {
+      const { slots } = action.payload;
+
+      slots.forEach((slot) => {
+        delete state.storage.tempArticleList[slot];
+      });
     },
     setCurrentSlot(state, action) {
       state.currentSlot = action.payload;
@@ -42,7 +46,7 @@ const slice = createConfigSlice(info, {
 export const {
   $addArticle,
   $removeArticle,
-  $setArticleList,
+  $removeArticles,
   $set,
   setCurrentSlot,
   setLoadOpen,
