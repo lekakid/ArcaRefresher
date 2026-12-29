@@ -17,23 +17,21 @@ import CloseIcon from '@mui/icons-material/Close';
 import MenuIcon from '@mui/icons-material/Menu';
 
 import { ModuleLoadBoundary } from 'core/ModuleLoadBoundary';
-import coreGroupInfo from 'core/group';
-import menuGroupInfo from 'core/menuGroup';
+import * as coreGroups from 'core/group';
 
 import DrawerGroup from './DrawerGroup';
 import DrawerItem from './DrawerItem';
 import { setOpen, setDrawer, setSelection, setGroup } from '../slice';
 import info from '../info';
 
-// 그룹 정보 (feature/{GROUP_NAME}/group.jsx)
+// 그룹 정보 (feature/{GROUP_NAME}/group.jsx, core/group.jsx)
 const groupInfos = import.meta.glob(
   ['/src/feature/*/group.jsx', '!/src/feature/_*/**'],
   { eager: true, import: 'default' },
 );
 const groupList = [
   ...Object.values(groupInfos),
-  menuGroupInfo,
-  coreGroupInfo,
+  ...Object.values(coreGroups),
 ].sort((a, b) => a.order - b.order);
 
 // 설정 메뉴 정보 (feature/{GROUP_NAME}/{FEATURE_NAME}/ConfigMenu/index.jsx)

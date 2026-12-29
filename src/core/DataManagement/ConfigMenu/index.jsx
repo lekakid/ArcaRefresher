@@ -1,12 +1,12 @@
 import SettingsIcon from '@mui/icons-material/Settings';
 
 import DataManagement from './DataManagement';
-import group from '../../group.jsx';
+import { coreGroup } from '../../group.jsx';
 import info from '../info';
 
 export default {
   id: info.id,
-  group,
+  group: coreGroup,
   Icon: SettingsIcon,
   label: info.name,
   View: DataManagement,
