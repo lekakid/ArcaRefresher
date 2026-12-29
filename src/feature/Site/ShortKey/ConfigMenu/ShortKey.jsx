@@ -19,7 +19,7 @@ import {
 import RefreshIcon from '@mui/icons-material/Refresh';
 
 import { KeyIcon } from 'component';
-import { SwitchRow } from 'core/ConfigMenu/component';
+import { ConfigSection, SwitchRow } from 'core/ConfigMenu/component';
 
 import { $setKey, $resetKey, $resetKeyMap } from '../slice';
 import actionTable from '../actionTable';
@@ -126,46 +126,40 @@ function ShortKey() {
 
   return (
     <>
-      <Typography variant="subtitle1">{info.name}</Typography>
-      <Paper>
-        <List disablePadding>
-          <SwitchRow divider primary="사용" name="enabled" />
-        </List>
-      </Paper>
-      <Typography variant="subtitle2">키 설정</Typography>
-      <Paper>
-        <List disablePadding>
-          <ListItem
-            secondaryAction={
-              <Tooltip title="초기화">
-                <IconButton onClick={handleReset} size="large">
-                  <RefreshIcon />
-                </IconButton>
-              </Tooltip>
-            }
-          >
-            <ListItemText>단축키 목록</ListItemText>
-          </ListItem>
-          <ListItem>
-            <Paper variant="outlined" sx={{ width: '100%' }}>
-              <List disablePadding>
-                {actionTable.map(({ action, label, defaultKey }, index) => (
-                  <KeyRow
-                    key={action}
-                    divider={index !== actionTable.length - 1}
-                    inputKey={formatKey(
-                      keyMap[action] || defaultKey,
-                    ).toUpperCase()}
-                    onClick={handleClick(action)}
-                  >
-                    {label}
-                  </KeyRow>
-                ))}
-              </List>
-            </Paper>
-          </ListItem>
-        </List>
-      </Paper>
+      <ConfigSection>
+        <SwitchRow divider primary="사용" name="enabled" />
+      </ConfigSection>
+      <ConfigSection title="키 설정">
+        <ListItem
+          secondaryAction={
+            <Tooltip title="초기화">
+              <IconButton onClick={handleReset} size="large">
+                <RefreshIcon />
+              </IconButton>
+            </Tooltip>
+          }
+        >
+          <ListItemText>단축키 목록</ListItemText>
+        </ListItem>
+        <ListItem>
+          <Paper variant="outlined" sx={{ width: '100%' }}>
+            <List disablePadding>
+              {actionTable.map(({ action, label, defaultKey }, index) => (
+                <KeyRow
+                  key={action}
+                  divider={index !== actionTable.length - 1}
+                  inputKey={formatKey(
+                    keyMap[action] || defaultKey,
+                  ).toUpperCase()}
+                  onClick={handleClick(action)}
+                >
+                  {label}
+                </KeyRow>
+              ))}
+            </List>
+          </Paper>
+        </ListItem>
+      </ConfigSection>
       <Dialog open={!!shortKeyAction}>
         <DialogTitle>키 입력 대기 중...</DialogTitle>
         <DialogContent>

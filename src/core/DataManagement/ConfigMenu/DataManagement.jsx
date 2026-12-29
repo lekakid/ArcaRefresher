@@ -1,20 +1,12 @@
 import { GM_deleteValue, GM_getValue, GM_listValues } from '$';
 import { useCallback, useRef, memo } from 'react';
-import {
-  List,
-  ListItemText,
-  Paper,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { ListItemText, TextField, Typography } from '@mui/material';
 import LaunchIcon from '@mui/icons-material/Launch';
 
 import { importValues, exportValues, resetValues } from 'store/storage';
-import { BaseRow } from 'core/ConfigMenu/component';
+import { ConfigSection, BaseRow } from 'core/ConfigMenu/component';
 import { useConfirm } from 'component';
 import { saveBlob } from 'func/download';
-
-import info from '../info';
 
 const moduleInfos = import.meta.glob(
   ['/src/core/*/info.jsx', '/src/feature/*/*/info.jsx', '!/src/feature/_*/**'],
@@ -98,56 +90,49 @@ function DataManagement() {
 
   return (
     <>
-      <Typography variant="subtitle1">{info.name}</Typography>
-      <Typography variant="subtitle2">데이터 정리</Typography>
-      <Paper>
-        <List disablePadding>
-          <BaseRow
-            header={<ListItemText primary="데이터 정리" />}
-            onClick={handleCleaner}
-          >
-            <LaunchIcon />
-          </BaseRow>
-        </List>
-      </Paper>
-      <Typography variant="subtitle2">설정 관리</Typography>
-      <Paper>
-        <List disablePadding>
-          <BaseRow
-            divider
-            header={
-              <ListItemText
-                primary="설정 가져오기"
-                secondary="⚠ 페이지가 새로고침됩니다."
-              />
-            }
-            onClick={handleImport}
-          >
-            <LaunchIcon />
-            <input
-              ref={inputRef}
-              type="file"
-              accept="text/plain"
-              onChange={handleFileSelect}
-              style={{ display: 'none' }}
+      <ConfigSection title="데이터 정리">
+        <BaseRow
+          header={<ListItemText primary="데이터 정리" />}
+          onClick={handleCleaner}
+        >
+          <LaunchIcon />
+        </BaseRow>
+      </ConfigSection>
+      <ConfigSection title="설정 관리">
+        <BaseRow
+          divider
+          header={
+            <ListItemText
+              primary="설정 가져오기"
+              secondary="⚠ 페이지가 새로고침됩니다."
             />
-          </BaseRow>
-          <BaseRow
-            divider
-            header={<ListItemText primary="설정 내보내기" />}
-            onClick={handleExport}
-          >
-            <LaunchIcon />
-          </BaseRow>
-          <BaseRow
-            divider
-            header={<ListItemText primary="설정 초기화" />}
-            onClick={handleReset}
-          >
-            <LaunchIcon />
-          </BaseRow>
-        </List>
-      </Paper>
+          }
+          onClick={handleImport}
+        >
+          <LaunchIcon />
+          <input
+            ref={inputRef}
+            type="file"
+            accept="text/plain"
+            onChange={handleFileSelect}
+            style={{ display: 'none' }}
+          />
+        </BaseRow>
+        <BaseRow
+          divider
+          header={<ListItemText primary="설정 내보내기" />}
+          onClick={handleExport}
+        >
+          <LaunchIcon />
+        </BaseRow>
+        <BaseRow
+          divider
+          header={<ListItemText primary="설정 초기화" />}
+          onClick={handleReset}
+        >
+          <LaunchIcon />
+        </BaseRow>
+      </ConfigSection>
       {confirmDialog}
     </>
   );

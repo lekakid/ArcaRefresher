@@ -2,10 +2,8 @@ import { useCallback, useRef, memo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   Button,
-  List,
   ListItemText,
   MenuItem,
-  Paper,
   Stack,
   Typography,
 } from '@mui/material';
@@ -13,6 +11,7 @@ import { createSelector } from '@reduxjs/toolkit';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 
 import {
+  ConfigSection,
   BaseRow,
   SelectRow,
   DataGridRow,
@@ -182,79 +181,67 @@ function Memo() {
   );
 
   return (
-    <>
-      <Typography variant="subtitle1">{info.name}</Typography>
-      <Paper>
-        <List disablePadding>
-          <SelectRow
-            divider
-            primary="우클릭 메뉴 호출 범위"
-            name="contextRange"
-          >
-            <MenuItem value="articleItem">게시글</MenuItem>
-            <MenuItem value="nickname">닉네임</MenuItem>
-          </SelectRow>
-          <SelectRow divider primary="메모 모양" name="variant">
-            <MenuItem value="badge">둥근 뱃지</MenuItem>
-            <MenuItem value="text">텍스트</MenuItem>
-            <MenuItem value="popper">마우스 호버 아이콘</MenuItem>
-            <MenuItem value="none">없음</MenuItem>
-          </SelectRow>
-          <SwitchRow
-            divider
-            primary="메모 클릭 시 수정"
-            secondary="메모를 클릭 하면 수정 메뉴를 보여줍니다."
-            name="memoAsBtn"
+    <ConfigSection>
+      <SelectRow divider primary="우클릭 메뉴 호출 범위" name="contextRange">
+        <MenuItem value="articleItem">게시글</MenuItem>
+        <MenuItem value="nickname">닉네임</MenuItem>
+      </SelectRow>
+      <SelectRow divider primary="메모 모양" name="variant">
+        <MenuItem value="badge">둥근 뱃지</MenuItem>
+        <MenuItem value="text">텍스트</MenuItem>
+        <MenuItem value="popper">마우스 호버 아이콘</MenuItem>
+        <MenuItem value="none">없음</MenuItem>
+      </SelectRow>
+      <SwitchRow
+        divider
+        primary="메모 클릭 시 수정"
+        secondary="메모를 클릭 하면 수정 메뉴를 보여줍니다."
+        name="memoAsBtn"
+      />
+      <BaseRow
+        divider
+        column="lg"
+        header={
+          <ListItemText
+            primary="공앱 메모 데이터"
+            secondary="공앱 포맷에 맞는 파일로 내보내거나 가져옵니다."
           />
-          <BaseRow
-            divider
-            column="lg"
-            header={
-              <ListItemText
-                primary="공앱 메모 데이터"
-                secondary="공앱 포맷에 맞는 파일로 내보내거나 가져옵니다."
-              />
-            }
+        }
+      >
+        <Stack direction="row" sx={{ minWidth: 180, width: '100%', gap: 1 }}>
+          <Button
+            sx={{ width: '100%' }}
+            onClick={() => inputRef.current.click()}
           >
-            <Stack
-              direction="row"
-              sx={{ minWidth: 180, width: '100%', gap: 1 }}
-            >
-              <Button
-                sx={{ width: '100%' }}
-                onClick={() => inputRef.current.click()}
-              >
-                가져오기
-              </Button>
-              <Button
-                sx={{ width: '100%' }}
-                disabled={memoRows.length === 0}
-                onClick={handleExportMobile}
-              >
-                내보내기
-              </Button>
-            </Stack>
-            <input
-              ref={inputRef}
-              type="file"
-              accept=".json, .txt"
-              onChange={handleImportMobile}
-              style={{ display: 'none' }}
-            />
-          </BaseRow>
-          <DataGridRow
-            primary="저장된 메모"
-            textEditable
-            rows={memoRows}
-            columns={columns}
-            columnVisibilityModel={columnVisibilityModel}
-            noRowsText="저장된 메모가 없습니다."
-            onChangeRow={handleChangeMemoRow}
-            onChangeRows={handleChangeMemoRows}
-          />
-        </List>
-      </Paper>
-    </>
+            가져오기
+          </Button>
+          <Button
+            sx={{ width: '100%' }}
+            disabled={memoRows.length === 0}
+            onClick={handleExportMobile}
+          >
+            내보내기
+          </Button>
+        </Stack>
+        <input
+          ref={inputRef}
+          type="file"
+          accept=".json, .txt"
+          onChange={handleImportMobile}
+          style={{ display: 'none' }}
+        />
+      </BaseRow>
+      <DataGridRow
+        primary="저장된 메모"
+        textEditable
+        rows={memoRows}
+        columns={columns}
+        columnVisibilityModel={columnVisibilityModel}
+        noRowsText="저장된 메모가 없습니다."
+        onChangeRow={handleChangeMemoRow}
+        onChangeRows={handleChangeMemoRows}
+      />
+    </ConfigSection>
   );
 }
 

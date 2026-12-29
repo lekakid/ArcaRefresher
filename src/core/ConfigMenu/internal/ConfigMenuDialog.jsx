@@ -181,13 +181,14 @@ function ConfigMenuContentArea() {
           ({ id }, index) =>
             (selection === 'all' && index < loadCount) || selection === id,
         )
-        .map(({ id, View }) => (
+        .map(({ id, label, View }) => (
           <ModuleLoadBoundary
             key={id}
             moduleId={id}
             text={`[${id}] 설정을 불러오는 중 처리하지 못하는 오류가 발생했습니다.`}
           >
             <ConfigIdContext.Provider value={id}>
+              <Typography variant="subtitle1">{label}</Typography>
               <View />
             </ConfigIdContext.Provider>
           </ModuleLoadBoundary>

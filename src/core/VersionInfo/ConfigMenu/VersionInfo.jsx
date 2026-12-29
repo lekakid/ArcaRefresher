@@ -1,19 +1,12 @@
 import { GM_info, GM_openInTab } from '$';
 import { useCallback, memo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import {
-  Box,
-  List,
-  Paper,
-  Typography,
-  ListItemText,
-  MenuItem,
-} from '@mui/material';
+import { Box, Typography, ListItemText, MenuItem } from '@mui/material';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import HelpIcon from '@mui/icons-material/Help';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 
-import { BaseRow, SelectRow } from 'core/ConfigMenu/component';
+import { ConfigSection, BaseRow, SelectRow } from 'core/ConfigMenu/component';
 import { useConfirm } from 'component';
 
 import info from '../info';
@@ -93,65 +86,56 @@ function VersionInfo() {
 
   return (
     <>
-      <Typography variant="subtitle1">{info.name}</Typography>
-      <Paper>
-        <List disablePadding>
-          <BaseRow
-            divider
-            header={<ListItemText primary="버전" />}
-            onClick={handleChangeLog}
-          >
-            <Box sx={{ minWidth: 160, textAlign: 'right' }}>
-              <Typography>{GM_info.script.version}</Typography>
-            </Box>
-          </BaseRow>
-          <SelectRow
-            primary="업데이트 알림 수준"
-            value={notiLevel}
-            onChange={handleNotiLevel}
-          >
-            <MenuItem value={TYPE_NONE}>알리지 않음</MenuItem>
-            <MenuItem value={TYPE_MINOR}>기능 업데이트 마다</MenuItem>
-            <MenuItem value={TYPE_PATCH}>핫픽스 업데이트 마다</MenuItem>
-          </SelectRow>
-        </List>
-      </Paper>
-      <Typography variant="subtitle2">문의</Typography>
-      <Paper>
-        <List disablePadding>
-          <BaseRow
-            divider
-            header={<ListItemText primary="아카리프레셔 채널 (문의 접수)" />}
-            onClick={handleVisitChannel}
-          >
-            <HelpIcon />
-          </BaseRow>
-          <BaseRow
-            header={<ListItemText primary="Github" />}
-            onClick={handleVisitGithub}
-          >
-            <GitHubIcon />
-          </BaseRow>
-        </List>
-      </Paper>
-      <Typography variant="subtitle2">후원</Typography>
-      <Paper>
-        <List disablePadding>
-          <BaseRow
-            divider
-            header={<ListItemText primary="Buy Me a Coffee" />}
-            onClick={handleVisitCoffeeBuyMe}
-          >
-            <OpenInNewIcon />
-          </BaseRow>
-          <BaseRow
-            header={<ListItemText primary="Github Sponsors" />}
-            onClick={handleVisitGithubSponsors}
-          >
-            <OpenInNewIcon />
-          </BaseRow>
-        </List>
-      </Paper>
+      <ConfigSection>
+        <BaseRow
+          divider
+          header={<ListItemText primary="버전" />}
+          onClick={handleChangeLog}
+        >
+          <Box sx={{ minWidth: 160, textAlign: 'right' }}>
+            <Typography>{GM_info.script.version}</Typography>
+          </Box>
+        </BaseRow>
+        <SelectRow
+          primary="업데이트 알림 수준"
+          value={notiLevel}
+          onChange={handleNotiLevel}
+        >
+          <MenuItem value={TYPE_NONE}>알리지 않음</MenuItem>
+          <MenuItem value={TYPE_MINOR}>기능 업데이트 마다</MenuItem>
+          <MenuItem value={TYPE_PATCH}>핫픽스 업데이트 마다</MenuItem>
+        </SelectRow>
+      </ConfigSection>
+      <ConfigSection title="문의">
+        <BaseRow
+          divider
+          header={<ListItemText primary="아카리프레셔 채널 (문의 접수)" />}
+          onClick={handleVisitChannel}
+        >
+          <HelpIcon />
+        </BaseRow>
+        <BaseRow
+          header={<ListItemText primary="Github" />}
+          onClick={handleVisitGithub}
+        >
+          <GitHubIcon />
+        </BaseRow>
+      </ConfigSection>
+      <ConfigSection title="후원">
+        <BaseRow
+          divider
+          header={<ListItemText primary="Buy Me a Coffee" />}
+          onClick={handleVisitCoffeeBuyMe}
+        >
+          <OpenInNewIcon />
+        </BaseRow>
+        <BaseRow
+          header={<ListItemText primary="Github Sponsors" />}
+          onClick={handleVisitGithubSponsors}
+        >
+          <OpenInNewIcon />
+        </BaseRow>
+      </ConfigSection>
       {confirmDialog}
     </>
   );

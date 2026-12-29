@@ -8,11 +8,10 @@ import {
   ListItemText,
   MenuItem,
   Paper,
-  Typography,
 } from '@mui/material';
 
 import { KeyIcon } from 'component';
-import { SelectRow } from 'core/ConfigMenu/component';
+import { ConfigSection, SelectRow } from 'core/ConfigMenu/component';
 
 import info from '../info';
 
@@ -35,57 +34,50 @@ function View() {
   const { interactionType } = useSelector((state) => state[info.id].storage);
 
   return (
-    <>
-      <Typography variant="subtitle1">{info.name}</Typography>
-      <Paper>
-        <List disablePadding>
-          <SelectRow primary="메뉴 호출 방식" name="interactionType">
-            <MenuItem value="r">R Click</MenuItem>
-            <MenuItem value="sr">Shift + R Click</MenuItem>
-            <MenuItem value="cr">Ctrl + R Click</MenuItem>
-          </SelectRow>
-          <ListItem>
-            <Box sx={{ width: '100%' }}>
-              <Paper variant="outlined">
-                <List disablePadding>
-                  <ListItem
-                    divider
-                    secondaryAction={
-                      <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {label[interactionType].refresher.map(
-                          (value, index) => (
-                            <React.Fragment key={index}>
-                              {index !== 0 && '+'}
-                              <KeyIcon title={value} />
-                            </React.Fragment>
-                          ),
-                        )}
-                      </Box>
-                    }
-                  >
-                    <ListItemText primary="리프레셔 메뉴" />
-                  </ListItem>
-                  <ListItem
-                    secondaryAction={
-                      <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {label[interactionType].browser.map((value, index) => (
-                          <React.Fragment key={index}>
-                            {index !== 0 && '+'}
-                            <KeyIcon title={value} />
-                          </React.Fragment>
-                        ))}
-                      </Box>
-                    }
-                  >
-                    <ListItemText primary="브라우저 메뉴" />
-                  </ListItem>
-                </List>
-              </Paper>
-            </Box>
-          </ListItem>
-        </List>
-      </Paper>
-    </>
+    <ConfigSection>
+      <SelectRow primary="메뉴 호출 방식" name="interactionType">
+        <MenuItem value="r">R Click</MenuItem>
+        <MenuItem value="sr">Shift + R Click</MenuItem>
+        <MenuItem value="cr">Ctrl + R Click</MenuItem>
+      </SelectRow>
+      <ListItem>
+        <Box sx={{ width: '100%' }}>
+          <Paper variant="outlined">
+            <List disablePadding>
+              <ListItem
+                divider
+                secondaryAction={
+                  <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    {label[interactionType].refresher.map((value, index) => (
+                      <React.Fragment key={index}>
+                        {index !== 0 && '+'}
+                        <KeyIcon title={value} />
+                      </React.Fragment>
+                    ))}
+                  </Box>
+                }
+              >
+                <ListItemText primary="리프레셔 메뉴" />
+              </ListItem>
+              <ListItem
+                secondaryAction={
+                  <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    {label[interactionType].browser.map((value, index) => (
+                      <React.Fragment key={index}>
+                        {index !== 0 && '+'}
+                        <KeyIcon title={value} />
+                      </React.Fragment>
+                    ))}
+                  </Box>
+                }
+              >
+                <ListItemText primary="브라우저 메뉴" />
+              </ListItem>
+            </List>
+          </Paper>
+        </Box>
+      </ListItem>
+    </ConfigSection>
   );
 }
 
