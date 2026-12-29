@@ -7,6 +7,43 @@ export const modifierList = [];
 
 const OriginWebSocket = unsafeWindow.WebSocket;
 
+// 열려 있는 소켓. 재연결 때 옛 소켓의 close가 새 소켓의 open보다 늦을 수 있어
+// boolean 대신 소켓 단위로 추적한다.
+const openSockets = new Set();
+const connectionListeners = new Set();
+
+export function isConnected() {
+  return openSockets.size > 0;
+}
+
+// 연결 여부가 바뀔 때 listener를 부른다. 해제 함수를 반환한다.
+export function subscribeConnection(listener) {
+  connectionListeners.add(listener);
+  return () => {
+    connectionListeners.delete(listener);
+  };
+}
+
+function trackSocket(socket, open) {
+  const before = isConnected();
+  if (open) openSockets.add(socket);
+  else openSockets.delete(socket);
+
+  const after = isConnected();
+  if (before === after) return;
+
+  connectionListeners.forEach((listener) => {
+    try {
+      listener(after);
+    } catch (error) {
+      console.warn(
+        '[ArcaRefresher] WebSocket connection listener error',
+        error,
+      );
+    }
+  });
+}
+
 // 구독 콜백을 적용해 전달할 데이터를 반환한다. null이면 메시지를 차단한다.
 function modifyMessage(message) {
   if (modifierList.length === 0 || typeof message !== 'string') return message;
@@ -77,6 +114,10 @@ function hookSocket(socket) {
   );
   socket.addEventListener('open', () => {
     console.info('[ArcaRefresher] Arcalive Websocket connected');
+    trackSocket(socket, true);
+  });
+  socket.addEventListener('close', () => {
+    trackSocket(socket, false);
   });
   socket.addEventListener('error', (e) => {
     console.warn('[ArcaRefresher] Arcalive Websocket error', e);

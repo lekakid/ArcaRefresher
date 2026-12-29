@@ -6,26 +6,7 @@ import { ConfigSection, SelectRow, SwitchRow } from 'core/ConfigMenu/component';
 function AutoRefresher() {
   return (
     <ConfigSection>
-      <SelectRow divider primary="갱신 시간 설정" name="countdown">
-        <MenuItem value={0}>사용 안 함</MenuItem>
-        <MenuItem value={5}>5초</MenuItem>
-        <MenuItem value={10}>10초</MenuItem>
-        <MenuItem value={20}>20초</MenuItem>
-        <MenuItem value={30}>30초</MenuItem>
-        <MenuItem value={60}>1분</MenuItem>
-      </SelectRow>
-      <SelectRow
-        divider
-        primary="최대 갱신 스킵 시간"
-        secondary="이 시간만큼 게시물 갱신이 없으면 반드시 새로고침합니다."
-        name="maxTime"
-      >
-        <MenuItem value={-1}>사용 안 함</MenuItem>
-        <MenuItem value={60}>1분</MenuItem>
-        <MenuItem value={120}>2분</MenuItem>
-        <MenuItem value={300}>5분</MenuItem>
-        <MenuItem value={600}>10분</MenuItem>
-      </SelectRow>
+      <SwitchRow divider primary="사용" name="enabled" />
       <SwitchRow
         divider
         primary="게시물 조회 중에도 갱신"
