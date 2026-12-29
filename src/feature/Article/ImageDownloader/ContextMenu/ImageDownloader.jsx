@@ -5,12 +5,12 @@ import { List, ListItemIcon, MenuItem, Typography } from '@mui/material';
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import GetAppIcon from '@mui/icons-material/GetApp';
 import ImageIcon from '@mui/icons-material/Image';
-import streamSaver from 'streamsaver';
 
 import { ARTICLE_GIFS, ARTICLE_IMAGES } from 'constants/selector';
 import { useContextMenuTrigger } from 'core/ContextMenu/hooks';
 import { useSnackbarAlert } from 'core/SnackbarAlert';
 import { useContent } from 'core/ContentCollector';
+import { saveStream } from 'func/download';
 import { request } from 'func/http';
 
 import { convertToPng } from 'func/image';
@@ -83,17 +83,12 @@ function ImageDownloader({ target, closeMenu }) {
 
         const response = await fetch(orig, { cache: 'no-cache' });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const size = Number(response.headers.get('content-length'));
-        const stream = response.body;
 
         const name = format(fileName, {
           content: contentInfo,
           name: uploadName,
         });
-        const filestream = streamSaver.createWriteStream(`${name}.${ext}`, {
-          size,
-        });
-        await stream.pipeTo(filestream);
+        await saveStream(response.body, `${name}.${ext}`);
       } catch (error) {
         console.warn(`[ImageDownload] ${uploadName} 다운로드 실패`, error);
         setSnack({

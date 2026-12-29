@@ -8,11 +8,11 @@ import {
   Typography,
 } from '@mui/material';
 import LaunchIcon from '@mui/icons-material/Launch';
-import streamSaver from 'streamsaver';
 
 import { importValues, exportValues, resetValues } from 'store/storage';
 import { BaseRow } from 'core/ConfigMenu/component';
 import { useConfirm } from 'component';
+import { saveBlob } from 'func/download';
 
 import info from '../info';
 
@@ -82,9 +82,7 @@ function DataManagement() {
   const handleExport = useCallback(() => {
     const data = exportValues();
     const blob = new Blob([data], { type: 'text/plain' });
-    const rs = blob.stream();
-    const filestream = streamSaver.createWriteStream('setting.txt');
-    return rs.pipeTo(filestream);
+    saveBlob(blob, 'setting.txt');
   }, []);
 
   const handleReset = useCallback(async () => {

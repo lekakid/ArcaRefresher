@@ -2,10 +2,10 @@ import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import PropTypes from 'prop-types';
 import { downloadZip } from 'client-zip';
-import streamSaver from 'streamsaver';
 
 import { useSnackbarAlert } from 'core/SnackbarAlert';
 import { useContent } from 'core/ContentCollector';
+import { saveStream } from 'func/download';
 import { request } from 'func/http';
 
 import { format } from '../Util';
@@ -27,6 +27,9 @@ function DownloadWidget({ infoList, onDownloadStart }) {
   useEffect(() => {
     if (infoList.length === 0) return;
 
+    // 목록을 먼저 비워 effect가 다시 실행돼도 중복 다운로드되지 않게 한다.
+    onDownloadStart();
+
     const confirm = (event) => {
       event.preventDefault();
       const message =
@@ -35,73 +38,69 @@ function DownloadWidget({ infoList, onDownloadStart }) {
       return message;
     };
 
-    // 파일 저장 스트림 생성
-    const zipFileName = format(zipName, { content: contentInfo });
-    const filestream = streamSaver.createWriteStream(
-      `${zipFileName}.${zipExtension}`,
-    );
-
     // 다운로드 스트림 제너레이터 선언
     async function* entries() {
+      // 파일명 중복 시 끝에 숫자 붙이는 용도
+      const dupCount = {};
+
+      // 다운로드 시작
+      for (let i = 0; i < infoList.length; i += 1) {
+        const info = infoList[i];
+        const { url, orig, ext, name } = info;
+
+        let imageName = format(zipImageName, {
+          content: contentInfo,
+          index: startWithZero ? i : i + 1,
+          name,
+        });
+        imageName =
+          dupCount[imageName] > 0
+            ? `${imageName}(${dupCount[imageName]})`
+            : imageName;
+        dupCount[imageName] = (dupCount[imageName] || 0) + 1;
+        const isGif = ext === 'gif';
+
+        let blob;
+        try {
+          const targetUrl = downloadOrigin || isGif ? orig : url;
+          blob = await request(targetUrl, {
+            responseType: 'blob',
+          }).then(({ status, response }) => {
+            if (status >= 400) {
+              throw new Error(`HTTP ${status}`, response);
+            }
+
+            return response;
+          });
+        } catch (error) {
+          console.warn('[ImageDownloader] 이미지를 받지 못했습니다.', error);
+          continue;
+        }
+
+        yield { name: `${imageName}.${ext}`, input: blob };
+      }
+    }
+
+    (async () => {
       // 페이지 이탈 방지
       window.addEventListener('beforeunload', confirm);
+      setSnack({ msg: '이미지를 모으는 중입니다...' });
 
       try {
-        onDownloadStart();
-        setSnack({ msg: '다운로드 준비 중' });
-
-        // 파일명 중복 시 끝에 숫자 붙이는 용도
-        const dupCount = {};
-
-        // 다운로드 시작
-        for (let i = 0; i < infoList.length; i += 1) {
-          const info = infoList[i];
-          const { url, orig, ext, name } = info;
-
-          let imageName = format(zipImageName, {
-            content: contentInfo,
-            index: startWithZero ? i : i + 1,
-            name,
-          });
-          imageName =
-            dupCount[imageName] > 0
-              ? `${imageName}(${dupCount[imageName]})`
-              : imageName;
-          dupCount[imageName] = (dupCount[imageName] || 0) + 1;
-          const isGif = ext === 'gif';
-
-          let blob;
-          try {
-            const targetUrl = downloadOrigin || isGif ? orig : url;
-            blob = await request(targetUrl, {
-              responseType: 'blob',
-            }).then(({ status, response }) => {
-              if (status >= 400) {
-                throw new Error(`HTTP ${status}`, response);
-              }
-
-              return response;
-            });
-          } catch (error) {
-            console.warn('[ImageDownloader] 이미지를 받지 못했습니다.', error);
-            continue;
-          } finally {
-            if (i === 0) setSnack();
-          }
-
-          yield { name: `${imageName}.${ext}`, input: blob };
-        }
+        const zipFileName = format(zipName, { content: contentInfo });
+        await saveStream(
+          downloadZip(entries()).body,
+          `${zipFileName}.${zipExtension}`,
+        );
+        setSnack();
+      } catch (error) {
+        console.warn('[ImageDownloader] 다운로드가 중단되었습니다.', error);
+        setSnack({ msg: '이미지 다운로드에 실패했습니다.', time: 3000 });
       } finally {
         // 페이지 이탈 방지 해제
         window.removeEventListener('beforeunload', confirm);
       }
-    }
-
-    // 다운로드 스트림 생성 후 연결
-    const zipstream = downloadZip(entries());
-    zipstream.body.pipeTo(filestream).catch((error) => {
-      console.warn('[ImageDownloader] 다운로드가 중단되었습니다.', error);
-    });
+    })();
   }, [
     infoList,
     downloadOrigin,
