@@ -85,16 +85,51 @@ function parseRetryAfter(value) {
 /**
  * 파일을 조각으로 나누어 차례로 받는다. 끊기면 받지 못한 조각부터 이어받는다.
  * @param {string|URL} url 받을 파일의 주소
+ * @param {object} [options]
+ * @param {(progress: {loaded: number, total: number|null, retrying: boolean}) => void} [options.onProgress]
+ *   진행 상황을 알린다. loaded는 파일 전체에서 지금까지 받은 바이트, total은 전체 바이트(모르면 null),
+ *   retrying은 재시도를 기다리는 동안 true다. 처음부터 다시 받으면 loaded는 0으로 돌아간다.
  * @returns {Promise<Blob>} 전체 파일
  * @throws {Error} 재시도할 수 없거나 재시도 횟수를 넘긴 경우
  */
-export async function downloadBlob(url) {
+export async function downloadBlob(url, { onProgress } = {}) {
   let parts = [];
   let received = 0;
   let total = null;
   let etag = null;
   let retryCount = 0;
   let restartCount = 0;
+
+  const notify = (loaded, size, retrying = false) =>
+    onProgress?.({ loaded, total: size, retrying });
+
+  // 조각을 받는 도중의 이벤트에서 현재까지 받은 양과 전체 크기를 알아낸다.
+  const handleProgress = (event) => {
+    const { status, loaded } = event;
+    // 오류 응답의 본문은 진행률이 아니다.
+    if (status && status !== 200 && status !== 206) return;
+    if (!(loaded > 0)) return;
+
+    // 200 응답은 처음부터 전체를 보낸다.
+    if (status === 200) {
+      notify(loaded, event.total > 0 ? event.total : total);
+      return;
+    }
+
+    let size = total;
+    if (size === null) {
+      const range = /^bytes \d+-\d+\/(\d+)$/.exec(
+        parseHeaders(event.responseHeaders)['content-range'],
+      );
+      if (range) {
+        size = Number(range[1]);
+      } else if (event.total > 0 && event.total < CHUNK_SIZE) {
+        // 요청한 조각보다 작으면 마지막 조각이다.
+        size = received + event.total;
+      }
+    }
+    notify(received + loaded, size);
+  };
 
   while (total === null || received < total) {
     const end = received + CHUNK_SIZE - 1;
@@ -103,15 +138,23 @@ export async function downloadBlob(url) {
 
     let response = null;
     let cause;
+    // 끝난 요청에서 늦게 온 진행 이벤트는 버린다.
+    let active = true;
     try {
       response = await request(url, {
         responseType: 'blob',
         timeout: CHUNK_TIMEOUT,
         headers: requestHeaders,
+        ...(onProgress && {
+          onprogress: (event) => {
+            if (active) handleProgress(event);
+          },
+        }),
       });
     } catch (error) {
       cause = error;
     }
+    active = false;
 
     const status = response?.status ?? 0;
     const headers = parseHeaders(response?.responseHeaders);
@@ -125,7 +168,10 @@ export async function downloadBlob(url) {
       const length = headers['content-length'];
       const encoding = headers['content-encoding'] ?? 'identity';
       const comparable = length !== undefined && encoding === 'identity';
-      if (blob && (!comparable || blob.size === Number(length))) return blob;
+      if (blob && (!comparable || blob.size === Number(length))) {
+        notify(blob.size, blob.size);
+        return blob;
+      }
       reason = 'HTTP 200 응답의 길이 부족';
     } else if (status === 206) {
       const match = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(headers['content-range']);
@@ -154,6 +200,7 @@ export async function downloadBlob(url) {
         parts.push(blob);
         received += blob.size;
         retryCount = 0;
+        notify(received, total);
         continue;
       }
     } else if (status === 416) {
@@ -182,11 +229,13 @@ export async function downloadBlob(url) {
       received = 0;
       total = null;
       etag = null;
+      notify(received, total);
       continue;
     }
 
     if (retryCount >= MAX_RETRY) throw new Error(reason, { cause });
     const wait = delay ?? 1000 * 2 ** retryCount;
+    notify(received, total, true);
     await new Promise((resolve) => setTimeout(resolve, wait));
     retryCount += 1;
   }

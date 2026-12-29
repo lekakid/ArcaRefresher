@@ -8,7 +8,8 @@ import { useLoadChecker } from 'core/LoadChecker';
 
 import ImageSelector from './internal/ImageSelector';
 import DownloadWidget from './internal/DownloadWidget';
-import { setOpen } from './slice';
+import DownloadPopup from './internal/DownloadPopup';
+import { selectDownloadBusy, setOpen } from './slice';
 import info from './info';
 
 const hideButtonStyles = (
@@ -26,7 +27,8 @@ export default function ImageDownloader() {
   const articleLoaded = useLoadChecker(ARTICLE_LOADED);
 
   const { enabled } = useSelector((state) => state[info.id].storage);
-  const { open } = useSelector((state) => state[info.id]);
+  const open = useSelector((state) => state[info.id].open);
+  const busy = useSelector(selectDownloadBusy);
   const [container] = useState(() => document.createElement('div'));
   const [downloadInfoList, setDownloadInfoList] = useState([]);
 
@@ -53,32 +55,37 @@ export default function ImageDownloader() {
     };
   }, [articleLoaded, container, enabled]);
 
-  if (!enabled) return null;
+  // 기능을 꺼도 진행 중인 다운로드와 결과 팝업은 유지한다.
   return (
     <>
-      {hideButtonStyles}
-      <Portal container={container}>
-        <Button
-          sx={{
-            borderColor: 'var(--color-border-outer)',
-            color: 'var(--color-text-color)',
-          }}
-          size="small"
-          startIcon={<PhotoLibraryIcon />}
-          disabled={open}
-          onClick={() => dispatch(setOpen(true))}
-        >
-          리프레셔 다운로더
-        </Button>
-      </Portal>
-      <ImageSelector
-        open={open}
-        onConfirm={(list) => setDownloadInfoList(list)}
-      />
+      {enabled && (
+        <>
+          {hideButtonStyles}
+          <Portal container={container}>
+            <Button
+              sx={{
+                borderColor: 'var(--color-border-outer)',
+                color: 'var(--color-text-color)',
+              }}
+              size="small"
+              startIcon={<PhotoLibraryIcon />}
+              disabled={open || busy}
+              onClick={() => dispatch(setOpen(true))}
+            >
+              리프레셔 다운로더
+            </Button>
+          </Portal>
+          <ImageSelector
+            open={open}
+            onConfirm={(list) => setDownloadInfoList(list)}
+          />
+        </>
+      )}
       <DownloadWidget
         infoList={downloadInfoList}
         onDownloadStart={() => setDownloadInfoList([])}
       />
+      <DownloadPopup />
     </>
   );
 }

@@ -3,12 +3,13 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Button } from '@mui/material';
 import GetAppIcon from '@mui/icons-material/GetApp';
 
-import { setOpen } from './slice';
+import { selectDownloadBusy, setOpen } from './slice';
 import info from './info';
 
 export default function ArticleMenu() {
   const dispatch = useDispatch();
-  const { open } = useSelector((state) => state[info.id]);
+  const open = useSelector((state) => state[info.id].open);
+  const busy = useSelector(selectDownloadBusy);
   const { enabled } = useSelector((state) => state[info.id].storage);
 
   const handleOpen = useCallback(() => {
@@ -22,7 +23,7 @@ export default function ArticleMenu() {
       variant="text"
       startIcon={<GetAppIcon />}
       onClick={handleOpen}
-      disabled={open}
+      disabled={open || busy}
     >
       이미지 다운로더
     </Button>
