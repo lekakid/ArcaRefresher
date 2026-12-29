@@ -7,8 +7,7 @@ import react from '@vitejs/plugin-react';
 import monkey from 'vite-plugin-monkey';
 import { visualizer } from 'rollup-plugin-visualizer';
 
-import nightlyMeta from './meta.nightly.js';
-import releaseMeta from './meta.release.js';
+import { nightly, release } from './userscript.meta.js';
 import pkg from './package.json' with { type: 'json' };
 
 const srcDir = fileURLToPath(new URL('./src', import.meta.url));
@@ -53,7 +52,7 @@ export default defineConfig(({ mode }) => {
       isDebug &&
         monkey({
           entry: 'src/index.jsx',
-          userscript: releaseMeta,
+          userscript: release,
           build: {
             autoGrant: true,
           },
@@ -62,7 +61,7 @@ export default defineConfig(({ mode }) => {
         monkey({
           entry: 'src/index.jsx',
           userscript: {
-            ...nightlyMeta,
+            ...nightly,
             version: `${pkg.version}.nightly.${Date.now()}`,
           },
           build: {
@@ -74,7 +73,7 @@ export default defineConfig(({ mode }) => {
       (isRelease || isAnalyze) &&
         monkey({
           entry: 'src/index.jsx',
-          userscript: releaseMeta,
+          userscript: release,
           build: {
             fileName: 'ArcaRefresher.user.js',
             metaFileName: 'ArcaRefresher.meta.js',

@@ -1,0 +1,29 @@
+const REPO = 'https://github.com/lekakid/ArcaRefresher';
+
+const common = {
+  namespace: 'LeKAKiD',
+  author: 'LeKAKiD',
+  description: 'Arca Live Extension',
+  icon: `${REPO}/blob/develop/icon.png?raw=true`,
+  homepageURL: REPO,
+  supportURL: 'https://arca.live/b/namurefresher',
+  match: ['https://*.arca.live/*'],
+  exclude: ['https://*.arca.live/api/*', 'https://ic.arca.live/*'],
+  connect: ['namu.la', 'arca.live', 'saucenao.com', 'iqdb.org', 'ascii2d.net'],
+  noframes: true,
+  'run-at': 'document-body',
+};
+
+export const release = {
+  ...common,
+  name: 'Arca Refresher',
+  downloadURL: `${REPO}/releases/latest/download/ArcaRefresher.user.js`,
+  updateURL: `${REPO}/releases/latest/download/ArcaRefresher.meta.js`,
+};
+
+export const nightly = {
+  ...common,
+  name: 'Arca Refresher (Nightly)',
+  downloadURL: `${REPO}/releases/download/nightly/ArcaRefresher.nightly.user.js`,
+  updateURL: `${REPO}/releases/download/nightly/ArcaRefresher.nightly.meta.js`,
+};
