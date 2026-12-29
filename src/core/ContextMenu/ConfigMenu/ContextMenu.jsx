@@ -11,7 +11,7 @@ import {
 } from '@mui/material';
 
 import { KeyIcon } from 'component';
-import { ConfigSection, SelectRow } from 'core/ConfigMenu/component';
+import { ConfigSection, CustomRow, SelectRow } from 'core/ConfigMenu/component';
 
 import info from '../info';
 
@@ -40,7 +40,7 @@ function View() {
         <MenuItem value="sr">Shift + R Click</MenuItem>
         <MenuItem value="cr">Ctrl + R Click</MenuItem>
       </SelectRow>
-      <ListItem>
+      <CustomRow keywords={['리프레셔 메뉴', '브라우저 메뉴']}>
         <Box sx={{ width: '100%' }}>
           <Paper variant="outlined">
             <List disablePadding>
@@ -76,7 +76,7 @@ function View() {
             </List>
           </Paper>
         </Box>
-      </ListItem>
+      </CustomRow>
     </ConfigSection>
   );
 }

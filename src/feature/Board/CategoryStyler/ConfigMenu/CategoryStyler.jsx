@@ -1,8 +1,8 @@
 import { useCallback, memo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Grid, ListItem, Paper, Typography } from '@mui/material';
+import { Grid, Paper, Typography } from '@mui/material';
 
-import { ConfigSection } from 'core/ConfigMenu/component';
+import { ConfigSection, CustomRow } from 'core/ConfigMenu/component';
 import { useContent } from 'core/ContentCollector';
 
 import CategoryRow from './CategoryRow';
@@ -25,7 +25,7 @@ function CategoryStyler() {
 
   return (
     <ConfigSection>
-      <ListItem>
+      <CustomRow keywords={Object.values(category?.id2NameMap ?? {})}>
         <Paper sx={{ width: '100%' }} variant="outlined">
           <Grid container>
             {category?.id2NameMap ? (
@@ -48,7 +48,7 @@ function CategoryStyler() {
             )}
           </Grid>
         </Paper>
-      </ListItem>
+      </CustomRow>
     </ConfigSection>
   );
 }

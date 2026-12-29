@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { List, Paper, Box, ListItem, ListItemText, Stack } from '@mui/material';
 
 import { KeyIcon } from 'component';
-import { ConfigSection, SwitchRow } from 'core/ConfigMenu/component';
+import { ConfigSection, CustomRow, SwitchRow } from 'core/ConfigMenu/component';
 
 function Base64() {
   return (
@@ -24,7 +24,7 @@ function Base64() {
         />
       </ConfigSection>
       <ConfigSection title="인코딩">
-        <ListItem>
+        <CustomRow keywords={['인코딩']}>
           <Box sx={{ width: '100%' }}>
             <Paper variant="outlined">
               <List disablePadding>
@@ -42,7 +42,7 @@ function Base64() {
               </List>
             </Paper>
           </Box>
-        </ListItem>
+        </CustomRow>
       </ConfigSection>
     </>
   );

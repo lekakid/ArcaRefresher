@@ -2,9 +2,7 @@ import { useCallback, memo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   Box,
-  Collapse,
   Grid,
-  ListItem,
   ListItemText,
   MenuItem,
   Paper,
@@ -12,7 +10,9 @@ import {
 } from '@mui/material';
 
 import {
+  ConfigCollapse,
   ConfigSection,
+  CustomRow,
   DataGridRow,
   SelectRow,
   SwitchRow,
@@ -75,6 +75,12 @@ function Mute() {
     },
     [channel, dispatch],
   );
+
+  // 카테고리 설정의 제목 행과 목록 행은 함께 검색된다
+  const categoryKeywords = [
+    '카테고리 설정',
+    ...Object.values(category?.id2NameMap ?? {}),
+  ];
 
   return (
     <>
@@ -158,7 +164,7 @@ function Mute() {
           saveFormat={handleSaveFormat}
         />
         <SwitchRow divider primary="모든 아카콘 뮤트" name="muteAllEmot" />
-        <Collapse in={!muteAllEmot}>
+        <ConfigCollapse in={!muteAllEmot}>
           <DataGridRow
             divider
             primary="뮤트한 아카콘"
@@ -167,11 +173,11 @@ function Mute() {
             noRowsText="뮤트된 아카콘이 없습니다."
             onChangeRows={handleMutedEmotChange}
           />
-        </Collapse>
-        <ListItem>
+        </ConfigCollapse>
+        <CustomRow keywords={categoryKeywords}>
           <ListItemText>카테고리 설정</ListItemText>
-        </ListItem>
-        <ListItem>
+        </CustomRow>
+        <CustomRow keywords={categoryKeywords}>
           <Box sx={{ width: '100%' }}>
             <Paper variant="outlined">
               <Grid container>
@@ -203,7 +209,7 @@ function Mute() {
               </Grid>
             </Paper>
           </Box>
-        </ListItem>
+        </CustomRow>
       </ConfigSection>
     </>
   );

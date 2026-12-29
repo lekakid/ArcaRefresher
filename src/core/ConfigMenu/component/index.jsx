@@ -1,5 +1,7 @@
 import BaseRow from './BaseRow';
+import ConfigCollapse from './ConfigCollapse';
 import ConfigSection from './ConfigSection';
+import CustomRow from './CustomRow';
 import DataGridRow from './DataGridRow';
 import SelectRow from './SelectRow';
 import SliderRow from './SliderRow';
@@ -8,7 +10,9 @@ import TextFieldRow from './TextFieldRow';
 
 export {
   BaseRow,
+  ConfigCollapse,
   ConfigSection,
+  CustomRow,
   DataGridRow,
   SelectRow,
   SliderRow,

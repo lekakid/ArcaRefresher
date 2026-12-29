@@ -19,7 +19,7 @@ import {
 import RefreshIcon from '@mui/icons-material/Refresh';
 
 import { KeyIcon } from 'component';
-import { ConfigSection, SwitchRow } from 'core/ConfigMenu/component';
+import { ConfigSection, CustomRow, SwitchRow } from 'core/ConfigMenu/component';
 
 import { $setKey, $resetKey, $resetKeyMap } from '../slice';
 import { actionList, sectionList } from '../actionList';
@@ -55,6 +55,15 @@ KeyRow.propTypes = {
   children: PropTypes.node,
   onClick: PropTypes.func,
 };
+
+const getSectionKeywords = (section) => [
+  '단축키 목록',
+  section.title,
+  ...section.actions.map(({ label }) => label),
+];
+
+// 제목 행은 어느 구역이 검색되어도 함께 보인다
+const allKeywords = sectionList.flatMap(getSectionKeywords);
 
 function formatKey(keyStr) {
   return keyStr
@@ -142,7 +151,8 @@ function ShortKey() {
         <SwitchRow divider primary="사용" name="enabled" />
       </ConfigSection>
       <ConfigSection title="키 설정">
-        <ListItem
+        <CustomRow
+          keywords={allKeywords}
           divider
           secondaryAction={
             <Tooltip title="초기화">
@@ -153,9 +163,13 @@ function ShortKey() {
           }
         >
           <ListItemText>단축키 목록</ListItemText>
-        </ListItem>
+        </CustomRow>
         {sectionList.map((section) => (
-          <ListItem key={section.id} sx={{ display: 'block' }}>
+          <CustomRow
+            key={section.id}
+            keywords={getSectionKeywords(section)}
+            sx={{ display: 'block' }}
+          >
             <Typography variant="subtitle2" gutterBottom>
               {section.title}
             </Typography>
@@ -178,7 +192,7 @@ function ShortKey() {
                 })}
               </List>
             </Paper>
-          </ListItem>
+          </CustomRow>
         ))}
       </ConfigSection>
       <Dialog open={!!shortKeyAction}>

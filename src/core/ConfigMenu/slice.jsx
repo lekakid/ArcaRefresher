@@ -7,6 +7,7 @@ const initialState = {
   drawer: true,
   selection: '__VersionInfo__',
   group: null,
+  query: '',
 };
 
 export const slice = createSlice({
@@ -15,6 +16,7 @@ export const slice = createSlice({
   reducers: {
     setOpen(state, action) {
       state.open = action.payload;
+      if (!action.payload) state.query = '';
     },
     setOpacity(state, action) {
       state.opacity = action.payload;
@@ -24,14 +26,24 @@ export const slice = createSlice({
     },
     setSelection(state, action) {
       state.selection = action.payload;
+      state.query = '';
     },
     setGroup(state, action) {
       state.group = action.payload;
     },
+    setQuery(state, action) {
+      state.query = action.payload;
+    },
   },
 });
 
-export const { setOpen, setOpacity, setDrawer, setSelection, setGroup } =
-  slice.actions;
+export const {
+  setOpen,
+  setOpacity,
+  setDrawer,
+  setSelection,
+  setGroup,
+  setQuery,
+} = slice.actions;
 
 export default [info.id, slice.reducer];

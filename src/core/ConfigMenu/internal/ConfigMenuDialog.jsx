@@ -1,28 +1,48 @@
 import { GM_info } from '$';
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Fragment,
+  memo,
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   AppBar,
+  Box,
   Dialog,
   Divider,
   Drawer,
   IconButton,
+  InputAdornment,
   List,
   Stack,
+  TextField,
   Toolbar,
   Typography,
   useMediaQuery,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import MenuIcon from '@mui/icons-material/Menu';
+import ClearIcon from '@mui/icons-material/Clear';
+import SearchIcon from '@mui/icons-material/Search';
 
 import { ModuleLoadBoundary } from 'core/ModuleLoadBoundary';
 import { coreGroup, menuGroup } from 'core/group';
 
 import DrawerGroup from './DrawerGroup';
 import DrawerItem from './DrawerItem';
-import { setOpen, setDrawer, setSelection, setGroup } from '../slice';
-import { ConfigIdContext } from '../hooks';
+import { setOpen, setDrawer, setSelection, setGroup, setQuery } from '../slice';
+import {
+  ConfigIdContext,
+  SearchContext,
+  tokenize,
+  useSearchScope,
+} from '../hooks';
 import info from '../info';
 
 // 그룹 정보 (feature/{GROUP_NAME}/group.jsx, core/group.jsx)
@@ -139,60 +159,166 @@ function ConfigMenuSideNavigation() {
   );
 }
 
+function ConfigMenuSearchField() {
+  const dispatch = useDispatch();
+  const query = useSelector((state) => state[info.id].query);
+  const input = useRef(null);
+
+  const handleClear = useCallback(() => {
+    dispatch(setQuery(''));
+    input.current.focus();
+  }, [dispatch]);
+
+  return (
+    <TextField
+      fullWidth
+      size="small"
+      placeholder="설정 검색"
+      inputRef={input}
+      value={query}
+      onChange={(e) => dispatch(setQuery(e.target.value))}
+      slotProps={{
+        htmlInput: { 'aria-label': '설정 검색' },
+        input: {
+          startAdornment: (
+            <InputAdornment position="start">
+              <SearchIcon />
+            </InputAdornment>
+          ),
+          endAdornment: query && (
+            <InputAdornment position="end">
+              <IconButton
+                size="small"
+                edge="end"
+                aria-label="검색어 지우기"
+                onClick={handleClear}
+              >
+                <ClearIcon fontSize="small" />
+              </IconButton>
+            </InputAdornment>
+          ),
+        },
+      }}
+    />
+  );
+}
+
+const ConfigMenuUnit = memo(function ConfigMenuUnit({ label, View }) {
+  const scope = useSearchScope(label);
+  const searching = scope.tokens.length > 0;
+
+  // 검색을 시작하거나 지울 때 View가 다시 마운트되지 않도록 항상 감싼다
+  return (
+    <Stack
+      sx={[
+        { gap: 1 },
+        searching && {
+          '&:not(:has([data-config-match]))': { display: 'none' },
+        },
+      ]}
+    >
+      <Typography variant="subtitle1">{label}</Typography>
+      <SearchContext.Provider value={scope}>
+        <View />
+      </SearchContext.Provider>
+    </Stack>
+  );
+});
+
+ConfigMenuUnit.propTypes = {
+  label: PropTypes.string,
+  View: PropTypes.elementType,
+};
+
 function ConfigMenuContentArea() {
   const open = useSelector((state) => state[info.id].open);
   const selection = useSelector((state) => state[info.id].selection);
 
+  const query = useSelector((state) => state[info.id].query);
+
   const root = useRef(null);
   const [loadCount, setLoadCount] = useState(2);
 
-  // 전체 메뉴를 보는게 아닐 때 렌더 상태 초기화
-  if (selection !== 'all' && loadCount !== 2) {
+  // 입력이 밀리지 않도록 검색 결과는 늦게 갱신한다
+  const deferredQuery = useDeferredValue(query);
+  const searchScope = useMemo(
+    () => ({ tokens: tokenize(deferredQuery), labels: [] }),
+    [deferredQuery],
+  );
+  const searching = searchScope.tokens.length > 0;
+  const renderAll = selection === 'all' || searching;
+
+  // 전체 메뉴를 그리는게 아닐 때 렌더 상태 초기화
+  if (!renderAll && loadCount !== 2) {
     setLoadCount(2);
   }
 
-  // 설정 메뉴 변경 시 스크롤 초기화
+  // 설정 메뉴나 검색어 변경 시 스크롤 초기화
   useEffect(() => {
     root.current.scrollTo(0, 0);
-  }, [selection]);
+  }, [selection, deferredQuery]);
 
   // 전체 설정 렌더 조절
   useEffect(() => {
     if (!open) return;
-    if (selection !== 'all') return;
+    if (!renderAll) return;
     if (loadCount >= menuList.length) return;
 
     const id = requestAnimationFrame(() => setLoadCount((c) => c + 4));
     return () => cancelAnimationFrame(id);
-  }, [open, loadCount, selection]);
+  }, [open, loadCount, renderAll]);
 
   return (
-    <Stack
-      ref={root}
-      sx={{
-        width: '100%',
-        padding: 3,
-        overflowY: 'auto',
-        gap: 1,
-      }}
-    >
-      {menuList
-        .filter(
-          ({ id }, index) =>
-            (selection === 'all' && index < loadCount) || selection === id,
-        )
-        .map(({ id, label, View }) => (
-          <ModuleLoadBoundary
-            key={id}
-            moduleId={id}
-            text={`[${id}] 설정을 불러오는 중 처리하지 못하는 오류가 발생했습니다.`}
+    <Stack sx={{ width: '100%', minWidth: 0, minHeight: 0 }}>
+      <Box sx={{ paddingX: 3, paddingY: 2 }}>
+        <ConfigMenuSearchField />
+      </Box>
+      <Divider />
+      <Stack
+        ref={root}
+        sx={[
+          {
+            flexGrow: 1,
+            minHeight: 0,
+            padding: 3,
+            overflowY: 'auto',
+            gap: 1,
+          },
+          searching && {
+            '&:has([data-config-match]) > [data-config-empty]': {
+              display: 'none',
+            },
+          },
+        ]}
+      >
+        <SearchContext.Provider value={searchScope}>
+          {menuList
+            .filter(
+              ({ id }, index) =>
+                (renderAll && index < loadCount) || selection === id,
+            )
+            .map(({ id, label, View }) => (
+              <ModuleLoadBoundary
+                key={id}
+                moduleId={id}
+                text={`[${id}] 설정을 불러오는 중 처리하지 못하는 오류가 발생했습니다.`}
+              >
+                <ConfigIdContext.Provider value={id}>
+                  <ConfigMenuUnit label={label} View={View} />
+                </ConfigIdContext.Provider>
+              </ModuleLoadBoundary>
+            ))}
+        </SearchContext.Provider>
+        {searching && loadCount >= menuList.length && (
+          <Typography
+            data-config-empty
+            align="center"
+            sx={{ color: 'text.secondary' }}
           >
-            <ConfigIdContext.Provider value={id}>
-              <Typography variant="subtitle1">{label}</Typography>
-              <View />
-            </ConfigIdContext.Provider>
-          </ModuleLoadBoundary>
-        ))}
+            검색 결과가 없습니다.
+          </Typography>
+        )}
+      </Stack>
     </Stack>
   );
 }
@@ -203,6 +329,7 @@ function ConfigMenuDialog() {
   const open = useSelector((state) => state[info.id].open);
   const drawer = useSelector((state) => state[info.id].drawer);
   const opacity = useSelector((state) => state[info.id].opacity);
+  const query = useSelector((state) => state[info.id].query);
 
   // 모바일 환경
   useEffect(() => {
@@ -213,6 +340,22 @@ function ConfigMenuDialog() {
     if (mobile) dispatch(setDrawer(false));
     dispatch(setOpen(false));
   }, [dispatch, mobile]);
+
+  // Esc는 검색어가 있으면 창을 닫지 않고 검색어만 지운다
+  const handleDialogClose = useCallback(
+    (e, reason) => {
+      if (reason === 'escapeKeyDown') {
+        // 한글 조합 중의 Esc는 무시한다
+        if (e.nativeEvent.isComposing) return;
+        if (query) {
+          dispatch(setQuery(''));
+          return;
+        }
+      }
+      handleConfigClose();
+    },
+    [dispatch, query, handleConfigClose],
+  );
 
   const handleDrawerToggle = useCallback(() => {
     dispatch(setDrawer(!drawer));
@@ -241,7 +384,7 @@ function ConfigMenuDialog() {
         },
       }}
       open={open}
-      onClose={handleConfigClose}
+      onClose={handleDialogClose}
     >
       <AppBar color="primary" position="relative">
         <Toolbar>

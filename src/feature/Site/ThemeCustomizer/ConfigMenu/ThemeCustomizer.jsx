@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useRef, useState, memo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
-  ListItem,
   Paper,
   Typography,
   MenuItem,
@@ -18,7 +17,12 @@ import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import LabelIcon from '@mui/icons-material/Label';
 
-import { ConfigSection, SelectRow, SwitchRow } from 'core/ConfigMenu/component';
+import {
+  ConfigSection,
+  CustomRow,
+  SelectRow,
+  SwitchRow,
+} from 'core/ConfigMenu/component';
 
 import { useConfirm } from 'component';
 import info from '../info';
@@ -77,6 +81,18 @@ const groups = [
       createRow('text-color-reverse', '텍스트(반전)'),
     ],
   },
+];
+
+// 프리셋 선택 행과 편집기 행은 함께 검색된다
+const presetKeywords = [
+  '프리셋 선택',
+  '프리셋 추가',
+  '프리셋 이름 변경',
+  '프리셋 삭제',
+  ...groups.flatMap(({ text, rows }) => [
+    text,
+    ...rows.flatMap(({ primary, secondary }) => [primary, secondary]),
+  ]),
 ];
 
 const defaultPreset = {
@@ -231,7 +247,7 @@ function ThemeCustomizer() {
             </MenuItem>
           ))}
         </SelectRow>
-        <ListItem>
+        <CustomRow keywords={presetKeywords}>
           <Stack
             direction={mobile ? 'column' : 'row'}
             sx={{ width: '100%', gap: 2 }}
@@ -273,8 +289,8 @@ function ThemeCustomizer() {
               </Tooltip>
             </ButtonGroup>
           </Stack>
-        </ListItem>
-        <ListItem>
+        </CustomRow>
+        <CustomRow keywords={presetKeywords}>
           <Box sx={{ width: '100%' }}>
             <Paper variant="outlined">
               <PresetEditor
@@ -286,7 +302,7 @@ function ThemeCustomizer() {
               />
             </Paper>
           </Box>
-        </ListItem>
+        </CustomRow>
       </ConfigSection>
       {confirmDialog}
     </>

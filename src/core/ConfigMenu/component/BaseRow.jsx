@@ -1,6 +1,20 @@
-import { forwardRef } from 'react';
+import { forwardRef, isValidElement } from 'react';
 import PropTypes from 'prop-types';
 import { ListItem, ListItemButton, Stack, useMediaQuery } from '@mui/material';
+
+import { useSearchRow } from '../hooks';
+
+// header 요소에서 검색 대상 문구를 모은다
+function collectText(node) {
+  if (typeof node === 'string' || typeof node === 'number') {
+    return [String(node)];
+  }
+  if (Array.isArray(node)) return node.flatMap(collectText);
+  if (!isValidElement(node)) return [];
+
+  const { primary, secondary, children } = node.props;
+  return collectText([primary, secondary, children]);
+}
 
 const BaseRow = forwardRef(
   ({ divider, nested, column, header, children, onClick }, ref) => {
@@ -10,6 +24,7 @@ const BaseRow = forwardRef(
       if (column === 'always') value = 99999;
       return theme.breakpoints.down(value);
     });
+    const { searchSx, matchProps } = useSearchRow(collectText(header), divider);
 
     const content = (
       <Stack
@@ -38,13 +53,14 @@ const BaseRow = forwardRef(
         ref={ref}
         disablePadding={!!onClick}
         divider={divider}
-        sx={
-          !onClick && nested
-            ? {
-                paddingLeft: 4,
-              }
-            : undefined
-        }
+        sx={[
+          !onClick &&
+            nested && {
+              paddingLeft: 4,
+            },
+          searchSx,
+        ]}
+        {...matchProps}
       >
         {onClick ? (
           <ListItemButton

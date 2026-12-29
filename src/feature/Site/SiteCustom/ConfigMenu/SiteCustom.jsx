@@ -1,9 +1,10 @@
 import { memo } from 'react';
 import { unsafeWindow } from '$';
 import { useSelector } from 'react-redux';
-import { Collapse, List, MenuItem, useMediaQuery } from '@mui/material';
+import { List, MenuItem, useMediaQuery } from '@mui/material';
 
 import {
+  ConfigCollapse,
   ConfigSection,
   SelectRow,
   SliderRow,
@@ -82,7 +83,7 @@ function SiteCustom() {
               primary="우측 사이드 메뉴 표시"
               name="sideMenu"
             />
-            <Collapse in={sideMenu}>
+            <ConfigCollapse in={sideMenu}>
               <List disablePadding>
                 <SwitchRow
                   divider
@@ -97,7 +98,7 @@ function SiteCustom() {
                   name="sideBests"
                 />
               </List>
-            </Collapse>
+            </ConfigCollapse>
           </>
         )}
         <SwitchRow
@@ -106,7 +107,7 @@ function SiteCustom() {
           secondary="⚠ 사이트의 표시 설정을 무시합니다."
           name="fontSizeEnabled"
         />
-        <Collapse in={fontSizeEnabled}>
+        <ConfigCollapse in={fontSizeEnabled}>
           <SliderRow
             divider
             primary="폰트 크기"
@@ -120,7 +121,7 @@ function SiteCustom() {
             name="fontSize"
             opacityOnChange={0.6}
           />
-        </Collapse>
+        </ConfigCollapse>
       </ConfigSection>
       <ConfigSection title="동작 설정">
         <TextFieldRow
@@ -148,13 +149,13 @@ function SiteCustom() {
           <MenuItem value="naver">네이버</MenuItem>
           <MenuItem value="custom">커스텀</MenuItem>
         </SelectRow>
-        <Collapse in={presetFavicon === 'custom'}>
+        <ConfigCollapse in={presetFavicon === 'custom'}>
           <TextFieldRow
             primary="커스텀 파비콘 URL"
             manualSave
             name="spoofFavicon"
           />
-        </Collapse>
+        </ConfigCollapse>
       </ConfigSection>
     </>
   );
