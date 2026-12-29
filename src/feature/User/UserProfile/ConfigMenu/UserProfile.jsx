@@ -11,19 +11,12 @@ import {
   $toggleIndicateMyComment,
   $setContextRange,
   $setOpenType,
-  $toggleCheckSpamAccount,
 } from '../slice';
 import info from '../info';
 
 function UserProfile() {
-  const {
-    avatar,
-    showId,
-    indicateMyComment,
-    contextRange,
-    openType,
-    checkSpamAccount,
-  } = useSelector((state) => state[info.id].storage);
+  const { avatar, showId, indicateMyComment, contextRange, openType } =
+    useSelector((state) => state[info.id].storage);
 
   return (
     <>
@@ -65,7 +58,6 @@ function UserProfile() {
             <MenuItem value="nickname">닉네임</MenuItem>
           </SelectRow>
           <SelectRow
-            divider
             primary="프로필 및 검색 창을 여는 방식"
             value={openType}
             action={$setOpenType}
@@ -74,11 +66,6 @@ function UserProfile() {
             <MenuItem value={FOREGROUND}>새 창으로</MenuItem>
             <MenuItem value={BACKGROUND}>백그라운드 창으로</MenuItem>
           </SelectRow>
-          <SwitchRow
-            primary="글, 댓글 갯수 표시"
-            value={checkSpamAccount}
-            action={$toggleCheckSpamAccount}
-          />
         </List>
       </Paper>
     </>

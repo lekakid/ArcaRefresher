@@ -12,7 +12,6 @@ const defaultStorage = {
   // 우클릭
   contextRange: 'nickname',
   openType: FOREGROUND,
-  checkSpamAccount: false,
 };
 
 const initialState = {
@@ -38,9 +37,6 @@ export const slice = createSlice({
     $setOpenType(state, action) {
       state.storage.openType = action.payload;
     },
-    $toggleCheckSpamAccount(state) {
-      state.storage.checkSpamAccount = !state.storage.checkSpamAccount;
-    },
   },
 });
 
@@ -50,7 +46,6 @@ export const {
   $toggleIndicateMyComment,
   $setContextRange,
   $setOpenType,
-  $toggleCheckSpamAccount,
 } = slice.actions;
 
 export default [info.id, slice.reducer];

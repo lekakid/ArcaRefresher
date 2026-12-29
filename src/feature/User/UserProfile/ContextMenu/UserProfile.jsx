@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import PropTypes from 'prop-types';
 import { List, ListItemIcon, MenuItem, Typography } from '@mui/material';
@@ -17,7 +17,6 @@ import { useContent } from 'core/ContentCollector';
 import { ArcaUser } from 'func/user';
 
 import { open } from 'func/window';
-import { getDocument } from 'func/http';
 import info from '../info';
 
 const profileUrl = 'https://arca.live/u/@';
@@ -26,11 +25,9 @@ function UserProfile({ target, closeMenu }) {
   const setSnack = useSnackbarAlert();
 
   const { channel } = useContent();
-  const { contextRange, openType, checkSpamAccount } = useSelector(
+  const { contextRange, openType } = useSelector(
     (store) => store[info.id].storage,
   );
-
-  const [profileData, setProfileData] = useState(null);
 
   let contextSelector;
   switch (contextRange) {
@@ -68,38 +65,6 @@ function UserProfile({ target, closeMenu }) {
     return user;
   }, [target]);
 
-  useEffect(() => {
-    if (!checkSpamAccount) return;
-    if (!data) return;
-
-    (async () => {
-      const userPath = data.toString().replace('#', '/');
-
-      try {
-        const profileDocument = await fetch(`${profileUrl}${userPath}`)
-          .then((response) => {
-            if (!response.ok && response.status === 404) {
-              throw new Error('없는 이용자');
-            }
-
-            return response.text();
-          })
-          .then((text) => getDocument(text));
-
-        const list = [
-          ...profileDocument.querySelectorAll(
-            '.card-block .user-recent, .card-block .clearfix',
-          ),
-        ];
-        const article = list.findIndex((l) => l.matches('.clearfix'));
-
-        setProfileData({ article, comment: list.length - article - 1 });
-      } catch (_) {
-        setProfileData({ error: true });
-      }
-    })();
-  }, [data, checkSpamAccount]);
-
   const handleProfile = useCallback(() => {
     open(`${profileUrl}${data.toString().replace('#', '/')}`, openType);
     closeMenu();
@@ -135,25 +100,9 @@ function UserProfile({ target, closeMenu }) {
     closeMenu();
   }, [channel, closeMenu, data, openType]);
 
-  const profileArticleCount =
-    profileData?.article === 15 ? '15 ↑' : profileData?.article;
-  const profileCommentCount =
-    profileData?.comment === 15 ? '15 ↑' : profileData?.comment;
-
   if (!data) return null;
   return (
     <List>
-      {checkSpamAccount && (
-        <MenuItem disabled>
-          {!profileData && <Typography>글, 댓글 수 조회 중...</Typography>}
-          {profileData && profileData.error && (
-            <Typography>조회 실패</Typography>
-          )}
-          {profileData && !profileData.error && (
-            <Typography>{`글: ${profileArticleCount} / 댓글: ${profileCommentCount}`}</Typography>
-          )}
-        </MenuItem>
-      )}
       <MenuItem onClick={handleProfile}>
         <ListItemIcon>
           <PersonIcon />
