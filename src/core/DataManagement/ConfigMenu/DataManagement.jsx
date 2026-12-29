@@ -16,11 +16,11 @@ import { useConfirm } from 'component';
 
 import info from '../info';
 
-const featureInfos = import.meta.glob(
-  ['/src/feature/*/*/info.jsx', '!/src/feature/_*/**'],
+const moduleInfos = import.meta.glob(
+  ['/src/core/*/info.jsx', '/src/feature/*/*/info.jsx', '!/src/feature/_*/**'],
   { eager: true, import: 'default' },
 );
-const idList = Object.values(featureInfos).map(({ id }) => id);
+const idList = Object.values(moduleInfos).map(({ id }) => id);
 
 function DataManagement() {
   const inputRef = useRef();
