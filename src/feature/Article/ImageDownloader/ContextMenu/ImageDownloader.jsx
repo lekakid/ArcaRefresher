@@ -10,8 +10,8 @@ import { ARTICLE_GIFS, ARTICLE_IMAGES } from 'constants/selector';
 import { useContextMenuTrigger } from 'core/ContextMenu/hooks';
 import { useSnackbarAlert } from 'core/SnackbarAlert';
 import { useContent } from 'core/ContentCollector';
-import { saveStream } from 'func/download';
-import { request } from 'func/http';
+import { saveBlob } from 'func/download';
+import { downloadBlob } from 'func/http';
 
 import { convertToPng } from 'func/image';
 import { ImageInfo } from '../Model';
@@ -50,9 +50,7 @@ function ImageDownloader({ target, closeMenu }) {
 
         const isGif = ext === 'gif';
         const url = originToClipboard && !isGif ? orig : thumb;
-        const response = await request(url, {
-          responseType: 'blob',
-        }).then((r) => r.response);
+        const response = await downloadBlob(url);
         const blob = await convertToPng(response);
 
         await navigator.clipboard.write([
@@ -80,15 +78,16 @@ function ImageDownloader({ target, closeMenu }) {
 
       try {
         closeMenu();
+        setSnack({ msg: '이미지를 다운로드 중...' });
 
-        const response = await fetch(orig, { cache: 'no-cache' });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const blob = await downloadBlob(orig);
 
         const name = format(fileName, {
           content: contentInfo,
           name: uploadName,
         });
-        await saveStream(response.body, `${name}.${ext}`);
+        saveBlob(blob, `${name}.${ext}`);
+        setSnack();
       } catch (error) {
         console.warn(`[ImageDownload] ${uploadName} 다운로드 실패`, error);
         setSnack({

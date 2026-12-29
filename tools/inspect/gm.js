@@ -5,6 +5,7 @@
  * - 격리 환경이 없다. 유저스크립트와 페이지가 같은 window를 쓴다.
  * - 저장은 페이지의 localStorage에 접두사를 붙여 한다.
  * - GM_xmlhttpRequest는 fetch 기반이라 CORS 제한을 받고 진행률을 알리지 않는다.
+ *   responseHeaders에도 CORS가 노출하는 헤더만 담긴다.
  * - GM_openInTab으로 연 탭에는 유저스크립트가 주입되지 않는다.
  */
 export const STORAGE_PREFIX = '__gm:';
@@ -34,10 +35,18 @@ function bootstrap(prefix, version, userscript) {
   };
   // 페이지의 fetch를 쓰므로 도구의 쓰기 차단을 똑같이 받는다.
   const GM_xmlhttpRequest = (details) => {
-    const { url, method = 'GET', data, timeout, responseType } = details;
+    const {
+      url,
+      method = 'GET',
+      headers,
+      data,
+      timeout,
+      responseType,
+    } = details;
     (async () => {
       const response = await fetch(url, {
         method,
+        headers,
         body: data,
         signal: timeout ? AbortSignal.timeout(timeout) : undefined,
       });
@@ -50,6 +59,9 @@ function bootstrap(prefix, version, userscript) {
         status: response.status,
         statusText: response.statusText,
         finalUrl: response.url,
+        responseHeaders: [...response.headers]
+          .map(([name, value]) => `${name}: ${value}\r\n`)
+          .join(''),
         response: body,
         responseText: text,
       });

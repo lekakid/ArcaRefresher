@@ -6,7 +6,7 @@ import { downloadZip } from 'client-zip';
 import { useSnackbarAlert } from 'core/SnackbarAlert';
 import { useContent } from 'core/ContentCollector';
 import { saveStream } from 'func/download';
-import { request } from 'func/http';
+import { downloadBlob } from 'func/http';
 
 import { format } from '../Util';
 import info from '../info';
@@ -38,6 +38,9 @@ function DownloadWidget({ infoList, onDownloadStart }) {
       return message;
     };
 
+    // 받지 못한 이미지 수
+    let failCount = 0;
+
     // 다운로드 스트림 제너레이터 선언
     async function* entries() {
       // 파일명 중복 시 끝에 숫자 붙이는 용도
@@ -63,21 +66,19 @@ function DownloadWidget({ infoList, onDownloadStart }) {
         let blob;
         try {
           const targetUrl = downloadOrigin || isGif ? orig : url;
-          blob = await request(targetUrl, {
-            responseType: 'blob',
-          }).then(({ status, response }) => {
-            if (status >= 400) {
-              throw new Error(`HTTP ${status}`, response);
-            }
-
-            return response;
-          });
+          blob = await downloadBlob(targetUrl);
         } catch (error) {
           console.warn('[ImageDownloader] 이미지를 받지 못했습니다.', error);
+          failCount += 1;
           continue;
         }
 
         yield { name: `${imageName}.${ext}`, input: blob };
+      }
+
+      // 빈 ZIP이 저장되지 않도록 스트림을 중단한다.
+      if (failCount === infoList.length) {
+        throw new Error('받은 이미지가 없습니다.');
       }
     }
 
@@ -92,7 +93,14 @@ function DownloadWidget({ infoList, onDownloadStart }) {
           downloadZip(entries()).body,
           `${zipFileName}.${zipExtension}`,
         );
-        setSnack();
+        if (failCount > 0) {
+          setSnack({
+            msg: `이미지 ${failCount}장을 받지 못했습니다.`,
+            time: 5000,
+          });
+        } else {
+          setSnack();
+        }
       } catch (error) {
         console.warn('[ImageDownloader] 다운로드가 중단되었습니다.', error);
         setSnack({ msg: '이미지 다운로드에 실패했습니다.', time: 3000 });
