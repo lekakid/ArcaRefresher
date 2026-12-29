@@ -6,117 +6,91 @@ const ARCA_PATHNAME = '/arcalive';
 export const modifierList = [];
 
 const OriginWebSocket = unsafeWindow.WebSocket;
-function WrappedWebSocket(url, protocols) {
-  const { host, pathname } = new URL(url);
-  if (host !== ARCA_HOST || pathname !== ARCA_PATHNAME) {
-    // 아카라이브 이외의 경우 일반 소켓 제공
-    return new OriginWebSocket(url, protocols);
+
+// 구독 콜백을 적용해 전달할 데이터를 반환한다. null이면 메시지를 차단한다.
+function modifyMessage(message) {
+  if (modifierList.length === 0 || typeof message !== 'string') return message;
+
+  const sep = message.indexOf('|');
+  const type = sep < 0 ? message : message.slice(0, sep);
+  const raw = sep < 0 ? '' : message.slice(sep + 1);
+  let originalData;
+  try {
+    originalData = raw ? JSON.parse(raw) : undefined;
+  } catch (_) {
+    return message;
   }
 
-  const wrappedSocket = {
-    ws: new OriginWebSocket(url, protocols),
-    eventHistory: [],
-    eventHistoryRecording: true,
-    set onmessage(callback) {
-      this.addEventListener.apply(this, ['message', callback, false]);
-    },
-    set onopen(callback) {
-      this.addEventListener.apply(this, ['open', callback, false]);
-    },
-    set onclose(_) {
-      // 사이트 기본 이벤트 무력화
-    },
-    addEventListener(event, eventCallback, options) {
-      if (this.eventHistoryRecording) {
-        this.eventHistory.push([event, eventCallback, options]);
+  // 사이트 이벤트 전 처리
+  let data = originalData;
+  modifierList.forEach((callback) => {
+    try {
+      data = callback(type, data, originalData);
+    } catch (error) {
+      console.warn('[ArcaRefresher] WebSocket subscriber error', error);
+    }
+  });
+
+  if (data === originalData) return message;
+  if (data === null) return null;
+  if (data === undefined) {
+    console.warn('[WebSocket] return 잘못함');
+    return null;
+  }
+
+  return `${type}|${JSON.stringify(data)}`;
+}
+
+// 사이트에 원본 소켓을 그대로 넘기고 들어오는 메시지만 가공한다.
+// 재연결은 사이트가 처리하며, 이때 만드는 새 소켓도 여기를 거친다.
+function hookSocket(socket) {
+  let forwarding = false;
+
+  // 사이트가 소켓을 받기 전에 등록하므로 항상 가장 먼저 실행된다
+  socket.addEventListener(
+    'message',
+    (e) => {
+      // 아래에서 다시 발생시킨 메시지
+      if (forwarding) return;
+
+      const data = modifyMessage(e.data);
+      if (data === e.data) return;
+
+      e.stopImmediatePropagation();
+      if (data === null) return;
+
+      const { origin, lastEventId } = e;
+      forwarding = true;
+      try {
+        socket.dispatchEvent(
+          new unsafeWindow.MessageEvent('message', {
+            data,
+            origin,
+            lastEventId,
+          }),
+        );
+      } finally {
+        forwarding = false;
       }
-
-      if (event === 'message') {
-        const wrappedCallback = (e) => {
-          if (modifierList.length === 0) {
-            eventCallback.apply(this.ws, [e]);
-            return;
-          }
-
-          const sep = e.data.indexOf('|');
-          const type = sep < 0 ? e.data : e.data.slice(0, sep);
-          const raw = sep < 0 ? '' : e.data.slice(sep + 1);
-          let originalData;
-          try {
-            originalData = raw ? JSON.parse(raw) : undefined;
-          } catch (_) {
-            eventCallback.apply(this.ws, [e]);
-            return;
-          }
-
-          // 사이트 이벤트 전 처리
-          let data = originalData;
-          modifierList.forEach((callback) => {
-            try {
-              data = callback(type, data, originalData);
-            } catch (error) {
-              console.warn('[ArcaRefresher] WebSocket subscriber error', error);
-            }
-          });
-
-          if (data === originalData) {
-            eventCallback.apply(this.ws, [e]);
-            return;
-          }
-
-          if (data === undefined) {
-            console.warn('[WebSocket] return 잘못함');
-          }
-
-          // 원본 데이터가 비워졌으면 이벤트 무시
-          if (!!originalData && !data) return;
-
-          // 이벤트 데이터 패치
-          Object.defineProperty(e, 'data', {
-            value: type.concat(data ? `|${JSON.stringify(data)}` : ''),
-          });
-          eventCallback.apply(this.ws, [e]);
-        };
-        this.ws.addEventListener.apply(this.ws, [
-          event,
-          wrappedCallback,
-          options,
-        ]);
-        return;
-      }
-      this.ws.addEventListener.apply(this.ws, [event, eventCallback]);
     },
-    send(data) {
-      this.ws.send(data);
-    },
-    reconnect() {
-      // 기존 소켓 종료 처리
-      this.ws.close();
-
-      // 소켓 교체
-      this.ws = new OriginWebSocket(url, protocols);
-
-      // 이벤트 재등록
-      this.eventHistoryRecording = false;
-      this.eventHistory.forEach((args) => this.addEventListener(...args));
-      this.eventHistoryRecording = true;
-    },
-  };
-  wrappedSocket.addEventListener('open', () => {
+    { capture: true },
+  );
+  socket.addEventListener('open', () => {
     console.info('[ArcaRefresher] Arcalive Websocket connected');
   });
-  wrappedSocket.addEventListener('error', (e) => {
+  socket.addEventListener('error', (e) => {
     console.warn('[ArcaRefresher] Arcalive Websocket error', e);
-  });
-  wrappedSocket.addEventListener('close', (e) => {
-    if (e.target !== wrappedSocket.ws) return;
-
-    setTimeout(() => {
-      wrappedSocket.reconnect();
-    }, 5000);
   });
 
   console.info('[ArcaRefresher] WebSocket Hooked');
-  return wrappedSocket;
 }
-unsafeWindow.WebSocket = WrappedWebSocket;
+
+unsafeWindow.WebSocket = new Proxy(OriginWebSocket, {
+  construct(target, args, newTarget) {
+    const socket = Reflect.construct(target, args, newTarget);
+    const { host, pathname } = new URL(socket.url);
+    if (host === ARCA_HOST && pathname === ARCA_PATHNAME) hookSocket(socket);
+
+    return socket;
+  },
+});
