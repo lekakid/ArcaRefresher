@@ -35,11 +35,12 @@
 | `slice.jsx` | `[info.id, slice.reducer]` |
 | `ConfigMenu/index.jsx` | 설정 메뉴 정보(`ConfigMenuInfo`) |
 | `ContextMenu/index.jsx` | 우클릭 메뉴 정보(`ContextMenuInfo`) |
+| `ShortKey.jsx` | 단축키 정보(`ShortKeyInfo`). 동작은 `useShortKey`로 연결 |
 | `ArticleMenu.jsx` | 게시물 상단 메뉴 컴포넌트 |
 
 - `info.id`는 폴더 이름과 같고 전체에서 유일해야 한다. 저장소 키로도 쓰이므로 배포된 id를 바꾸면 사용자 설정을 잃는다.
 - `createSlice`의 `name`은 반드시 `info.id`로 한다. 저장과 동기화가 액션 이름의 앞부분으로 slice를 찾는다.
-- 기능에서 `core/ConfigMenu`, `core/ContextMenu`를 쓸 때는 `index.jsx` 대신 `component`, `hooks` 하위 경로를 import한다. 두 모듈은 glob으로 모든 기능의 메뉴를 수집하므로 `index.jsx`를 import하면 순환 참조가 생겨 HMR이 깨진다.
+- 기능에서 `core/ConfigMenu`, `core/ContextMenu`, `core/ShortKey`를 쓸 때는 `index.jsx` 대신 `component`, `hooks` 하위 경로를 import한다. 세 모듈은 glob으로 모든 기능의 메뉴나 단축키를 수집하므로 `index.jsx`를 import하면 순환 참조가 생겨 HMR이 깨진다. 같은 이유로 기능의 `ShortKey.jsx`에서는 `info`만 import한다.
 
 ## 상태와 저장
 
