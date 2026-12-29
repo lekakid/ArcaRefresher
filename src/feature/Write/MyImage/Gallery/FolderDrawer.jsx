@@ -24,10 +24,11 @@ import EditIcon from '@mui/icons-material/Edit';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 
+import { folderSortSx, useFolderSort } from 'component';
+
 import { FolderAvatar, useFolderLabel } from '../FolderLabel';
 import info from '../info';
 import FolderNameInput from './FolderNameInput';
-import useFolderSort from './useFolderSort';
 
 const SHARED = '_shared_';
 // '새 폴더' 버튼의 포커스 표시. 폴더 이름에는 쓸 수 없는 문자를 사용
@@ -46,20 +47,7 @@ const listSx = {
   flex: 1,
   minHeight: 0,
   overflowY: 'auto',
-  '&[data-sorting] *': { cursor: 'grabbing !important' },
-  '&[data-sorting]': { userSelect: 'none' },
-  '&[data-sorting] [data-folder]': {
-    transition: 'transform .2s cubic-bezier(.2,0,0,1)',
-  },
-  '& [data-folder][data-dragging]': {
-    zIndex: 2,
-    bgcolor: 'background.paper',
-    boxShadow: '0 2px 8px #0006',
-    transition: 'none',
-  },
-  '@media (prefers-reduced-motion: reduce)': {
-    '&[data-sorting] [data-folder]': { transition: 'none' },
-  },
+  ...folderSortSx,
 };
 
 /**

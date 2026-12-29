@@ -7,6 +7,9 @@ const defaultStorage = {
   channelInfoTable: {},
 };
 
+/** 저장된 정보가 없는 채널의 기본값 */
+export const defaultChannelInfo = { memo: '', groups: [], best: false, cut: 0 };
+
 const slice = createConfigSlice(info, {
   defaultStorage,
   initialState: {
@@ -21,7 +24,6 @@ const slice = createConfigSlice(info, {
       if (state.storage.groupList.includes(name)) return;
 
       state.storage.groupList.push(name);
-      state.storage.groupList = state.storage.groupList.sort();
     },
     $renameGroup(state, action) {
       const { prev, next } = action.payload;
@@ -58,9 +60,44 @@ const slice = createConfigSlice(info, {
         ),
       );
     },
-    $setChannelInfo(state, action) {
-      const { id, info } = action.payload;
-      state.storage.channelInfoTable[id] = info;
+    $setGroupOrder(state, action) {
+      const { order } = action.payload;
+      const { groupList } = state.storage;
+      // 다른 탭에서 추가하거나 지운 그룹이 있어도 목록 자체는 바뀌지 않게 함
+      const known = order.filter((name) => groupList.includes(name));
+      const rest = groupList.filter((name) => !known.includes(name));
+      state.storage.groupList = [...known, ...rest];
+    },
+    $addChannelsToGroup(state, action) {
+      const { ids, name } = action.payload;
+      if (!state.storage.groupList.includes(name)) return;
+
+      const { channelInfoTable } = state.storage;
+      ids.forEach((id) => {
+        const data = { ...defaultChannelInfo, ...channelInfoTable[id] };
+        if (data.groups.includes(name)) return;
+        channelInfoTable[id] = { ...data, groups: [...data.groups, name] };
+      });
+    },
+    // name이 없으면 모든 그룹에서 뺌
+    $removeChannelsFromGroup(state, action) {
+      const { ids, name } = action.payload;
+      const { channelInfoTable } = state.storage;
+      ids.forEach((id) => {
+        const data = channelInfoTable[id];
+        if (!data) return;
+        data.groups = name ? data.groups.filter((g) => g !== name) : [];
+      });
+    },
+    // 바꿀 값만 받음 (memo, best, cut)
+    $updateChannelInfo(state, action) {
+      const { id, changes } = action.payload;
+      const { channelInfoTable } = state.storage;
+      channelInfoTable[id] = {
+        ...defaultChannelInfo,
+        ...channelInfoTable[id],
+        ...changes,
+      };
     },
     setNavChannelInfo(state, action) {
       state.navChannelInfo = action.payload;
@@ -72,7 +109,10 @@ export const {
   $addGroup,
   $renameGroup,
   $removeGroup,
-  $setChannelInfo,
+  $setGroupOrder,
+  $addChannelsToGroup,
+  $removeChannelsFromGroup,
+  $updateChannelInfo,
   setNavChannelInfo,
 } = slice.actions;
 

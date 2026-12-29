@@ -4,14 +4,32 @@ import { flushSync } from 'react-dom';
 const EDGE = 40;
 const TIMING = { duration: 200, easing: 'cubic-bezier(.2,0,0,1)' };
 
+/** 정렬할 목록에 적용하는 스타일 */
+export const folderSortSx = {
+  '&[data-sorting] *': { cursor: 'grabbing !important' },
+  '&[data-sorting]': { userSelect: 'none' },
+  '&[data-sorting] [data-folder]': {
+    transition: 'transform .2s cubic-bezier(.2,0,0,1)',
+  },
+  '& [data-folder][data-dragging]': {
+    zIndex: 2,
+    bgcolor: 'background.paper',
+    boxShadow: '0 2px 8px #0006',
+    transition: 'none',
+  },
+  '@media (prefers-reduced-motion: reduce)': {
+    '&[data-sorting] [data-folder]': { transition: 'none' },
+  },
+};
+
 const rowsOf = (list) => [...list.querySelectorAll('[data-folder]')];
 
 const reducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// 끄는 줄이 다른 줄을 가리도록 서랍과 같은 배경을 씌움
+// 끄는 줄이 다른 줄을 가리도록 목록이 놓인 창과 같은 배경을 씌움
 const liftedStyle = (list) => {
-  const style = getComputedStyle(list.closest('.MuiDrawer-paper'));
+  const style = getComputedStyle(list.closest('.MuiPaper-root'));
   return {
     zIndex: 2,
     backgroundColor: style.backgroundColor,
@@ -63,6 +81,9 @@ function moveItem(list, from, to) {
 /**
  * 폴더 순서를 끌기와 위/아래 화살표로 바꾼다.
  * 끄는 동안에는 다시 렌더링하지 않고 style만 바꾼다.
+ *
+ * 줄에는 `data-folder={이름}`, 손잡이에는 `data-grip`이 있어야 하고,
+ * 목록에는 `folderSortSx`를 적용한다. 목록은 `position: relative`인 스크롤 영역이어야 한다.
  */
 export default function useFolderSort({
   listRef,
