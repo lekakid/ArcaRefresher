@@ -1,14 +1,18 @@
-import { memo } from 'react';
-import { useSelector } from 'react-redux';
+import { memo, useCallback } from 'react';
+import { useDispatch } from 'react-redux';
 import { ListItemText } from '@mui/material';
+import LaunchIcon from '@mui/icons-material/Launch';
 
 import { ConfigSection, BaseRow, SwitchRow } from 'core/ConfigMenu/component';
 
-import info from '../info';
-import GalleryManager from './GalleryManager';
+import { setGalleryOpen } from '../slice';
 
 function MyImage() {
-  const { imgList } = useSelector((state) => state[info.id].storage);
+  const dispatch = useDispatch();
+
+  const handleGalleryOpen = useCallback(() => {
+    dispatch(setGalleryOpen(true));
+  }, [dispatch]);
 
   return (
     <ConfigSection>
@@ -25,15 +29,15 @@ function MyImage() {
         name="forceLoad"
       />
       <BaseRow
-        column="always"
         header={
           <ListItemText
-            primary="자짤 목록"
-            secondary="채널 slug와 같은 이름을 가진 폴더는 글 작성 시 이미지가 자동으로 첨부됩니다."
+            primary="자짤 갤러리"
+            secondary="저장한 자짤과 폴더를 관리합니다."
           />
         }
+        onClick={handleGalleryOpen}
       >
-        <GalleryManager gallery={imgList} />
+        <LaunchIcon />
       </BaseRow>
     </ConfigSection>
   );

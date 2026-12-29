@@ -14,6 +14,7 @@ function MyImage() {
 
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState('');
+  const [src, setSrc] = useState('');
 
   const target = useContextMenu(
     enabled ? `${ARTICLE_IMAGES}, ${ARTICLE_GIFS}` : null,
@@ -23,11 +24,12 @@ function MyImage() {
     if (!target) return null;
 
     const url = target.src.split('?')[0];
-    return { url };
+    return { url, src: target.src };
   }, [target]);
 
   const showDialog = () => {
     setUrl(data.url);
+    setSrc(data.src);
     setOpen(true);
   };
 
@@ -40,7 +42,12 @@ function MyImage() {
           onClick={showDialog}
         />
       )}
-      <FolderCheckList open={open} url={url} onClose={() => setOpen(false)} />
+      <FolderCheckList
+        open={open}
+        url={url}
+        src={src}
+        onClose={() => setOpen(false)}
+      />
     </>
   );
 }

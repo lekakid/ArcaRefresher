@@ -21,22 +21,32 @@ import { useContent } from 'core/ContentCollector';
 
 import { $addFolder, $addImage, $removeImage } from '../slice';
 import info from '../info';
+import sortFolders from '../sortFolders';
+import { createFromSrc } from '../thumbnail';
 
-function FolderCheckList({ open, url, onClose }) {
+function FolderCheckList({ open, url, src, onClose }) {
   const dispatch = useDispatch();
   const { channel, article } = useContent();
-  const { imgList } = useSelector((state) => state[info.id].storage);
+  const { imgList, folderOrder } = useSelector(
+    (state) => state[info.id].storage,
+  );
   const [openFolderInput, setOpenFolderInput] = useState(false);
   const [folderInput, setFolderInput] = useState('');
 
   const handleSelectFolder = useCallback(
     (e) => {
-      const action = e.target.checked ? $addImage : $removeImage;
-      dispatch(
-        action({ folder: e.target.name, image: { url, memo: article.url } }),
-      );
+      const { checked, name: folder } = e.target;
+      const action = checked ? $addImage : $removeImage;
+      const image = {
+        url,
+        memo: article?.url ?? '',
+        ...(article && { source: article.url }),
+      };
+      dispatch(action({ folder, image }));
+      // 지금 화면의 서명된 주소로 미리보기를 만들어 둔다.
+      if (checked) createFromSrc(url, src);
     },
-    [article, dispatch, url],
+    [article, dispatch, url, src],
   );
 
   const handleFolderInput = useCallback((e) => {
@@ -70,7 +80,10 @@ function FolderCheckList({ open, url, onClose }) {
     [createFolder, folderInput, imgList],
   );
 
-  const folderList = Object.entries(imgList);
+  const folderList = sortFolders(imgList, folderOrder).map((folder) => [
+    folder,
+    imgList[folder],
+  ]);
   return (
     <Dialog fullWidth maxWidth="xs" open={open} onClose={onClose}>
       <DialogTitle>자짤 추가/제거</DialogTitle>
@@ -155,6 +168,7 @@ function FolderCheckList({ open, url, onClose }) {
 FolderCheckList.propTypes = {
   open: PropTypes.bool,
   url: PropTypes.string,
+  src: PropTypes.string,
   onClose: PropTypes.func,
 };
 

@@ -1,65 +1,15 @@
-import { getDocument } from 'func/http';
+import {
+  createTable,
+  getSignature,
+  isSame,
+  readArticleAddresses,
+  sign,
+  toUrl,
+} from 'func/imageUrl';
 
 // 서명을 다시 받을 때의 시간 제한과 재시도 간격
 const REQUEST_TIMEOUT = 30 * 1000;
 const RETRY_DELAYS = [1000, 2000];
-
-const URL_ATTRIBUTES = ['src', 'data-src', 'data-originalurl', 'poster'];
-
-const toUrl = (url) => new URL(url, window.location.origin);
-
-// expires와 key는 항상 한 쌍으로 다룬다. 하나라도 없으면 null이다.
-function getSignature(url) {
-  const expires = url.searchParams.get('expires');
-  const key = url.searchParams.get('key');
-  return expires && key ? { expires, key } : null;
-}
-
-const isSame = (a, b) => a.expires === b.expires && a.key === b.key;
-
-// 주어진 주소는 두고 서명만 바꾼 새 주소를 만든다.
-function sign(url, { expires, key }) {
-  const next = toUrl(url);
-  next.searchParams.set('expires', expires);
-  next.searchParams.set('key', key);
-  return next;
-}
-
-// 주소 목록을 pathname -> 서명 표로 바꾼다.
-function createTable(addresses) {
-  const table = new Map();
-  addresses.forEach((address) => {
-    if (!address) return;
-
-    let url;
-    try {
-      url = toUrl(address);
-    } catch (_) {
-      return;
-    }
-
-    const signature = getSignature(url);
-    if (!signature) return;
-
-    const stored = table.get(url.pathname);
-    if (!stored || Number(signature.expires) > Number(stored.expires)) {
-      table.set(url.pathname, signature);
-    }
-  });
-  return table;
-}
-
-// 게시물 HTML에서 주소만 읽는다. 파싱한 문서는 현재 문서에 넣지 않는다.
-async function readArticle(response) {
-  const page = getDocument(await response.text());
-  const selector = URL_ATTRIBUTES.map(
-    (name) => `.article-content [${name}]`,
-  ).join(', ');
-
-  return [...page.querySelectorAll(selector)].flatMap((element) =>
-    URL_ATTRIBUTES.map((name) => element.getAttribute(name)),
-  );
-}
 
 async function readEmoticon(response) {
   const list = await response.json();
@@ -97,7 +47,7 @@ export default function createUrlRefresher() {
         const { status } = response;
 
         if (response.ok) {
-          const read = isEmoticon ? readEmoticon : readArticle;
+          const read = isEmoticon ? readEmoticon : readArticleAddresses;
           const next = createTable(await read(response));
           if (next.size === 0) dead = true;
           else table = next;

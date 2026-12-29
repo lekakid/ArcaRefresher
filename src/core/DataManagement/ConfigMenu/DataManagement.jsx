@@ -4,6 +4,7 @@ import { ListItemText, TextField, Typography } from '@mui/material';
 import LaunchIcon from '@mui/icons-material/Launch';
 
 import { importValues, exportValues, resetValues } from 'store/storage';
+import { clearAllCache } from 'store/cache';
 import { ConfigSection, BaseRow } from 'core/ConfigMenu/component';
 import { useConfirm } from 'component';
 import { saveBlob } from 'func/download';
@@ -85,6 +86,7 @@ function DataManagement() {
     if (!result) return;
 
     resetValues();
+    await clearAllCache();
     window.location.reload();
   }, [confirm]);
 

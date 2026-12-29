@@ -1,5 +1,6 @@
 import createConfigSlice from 'store/createConfigSlice';
 import info from './info';
+import sortFolders from './sortFolders';
 
 const defaultStorage = {
   version: 1,
@@ -7,6 +8,8 @@ const defaultStorage = {
   forceLoad: false,
   firstLoad: true,
   imgList: { _shared_: [] },
+  // 폴더 순서. 객체 키는 숫자 이름이 앞으로 정렬되어 따로 저장
+  folderOrder: [],
 };
 
 function formatUpdater(storage, defaultValue) {
@@ -38,10 +41,27 @@ function formatUpdater(storage, defaultValue) {
 const slice = createConfigSlice(info, {
   defaultStorage,
   updater: formatUpdater,
+  initialState: { galleryOpen: false },
   reducers: {
+    setGalleryOpen(state, action) {
+      state.galleryOpen = action.payload;
+    },
     $addImage(state, action) {
       const { folder, image } = action.payload;
-      state.storage.imgList[folder].push(image);
+      const list = state.storage.imgList[folder];
+      // 다른 탭에서 삭제한 폴더이거나 이미 있는 자짤이면 무시
+      if (!list || list.some((i) => i.url === image.url)) return;
+      list.push(image);
+    },
+    // 출처 게시물을 모르는 항목만 채움. replace면 있던 출처도 바꿈
+    $setSource(state, action) {
+      const { url, source, replace = false } = action.payload;
+      Object.values(state.storage.imgList)
+        .flat()
+        .filter((item) => item.url === url && (replace || !item.source))
+        .forEach((item) => {
+          item.source = source;
+        });
     },
     $removeImage(state, action) {
       const { folder, image } = action.payload;
@@ -51,13 +71,42 @@ const slice = createConfigSlice(info, {
     },
     $addFolder(state, action) {
       const folder = action.payload;
+      const { imgList, folderOrder } = state.storage;
       // 다른 탭에서 이미 만든 폴더면 비우지 않고 그대로 둠
-      if (Object.hasOwn(state.storage.imgList, folder)) return;
-      state.storage.imgList[folder] = [];
+      if (Object.hasOwn(imgList, folder)) return;
+      // 숫자 이름이어도 맨 뒤에 추가
+      state.storage.folderOrder = [
+        ...sortFolders(imgList, folderOrder),
+        folder,
+      ];
+      imgList[folder] = [];
+    },
+    // 자짤과 폴더 순서는 두고 이름만 바꿈
+    $renameFolder(state, action) {
+      const { folder, name } = action.payload;
+      const { imgList, folderOrder } = state.storage;
+      // 다른 탭에서 지웠거나 이미 있는 이름이면 무시
+      if (folder === '_shared_' || !Object.hasOwn(imgList, folder)) return;
+      if (Object.hasOwn(imgList, name)) return;
+      state.storage.folderOrder = sortFolders(imgList, folderOrder).map(
+        (key) => (key === folder ? name : key),
+      );
+      state.storage.imgList = Object.fromEntries(
+        Object.entries(imgList).map(([key, list]) => [
+          key === folder ? name : key,
+          list,
+        ]),
+      );
     },
     $removeFolder(state, action) {
       const folder = action.payload;
       delete state.storage.imgList[folder];
+      state.storage.folderOrder = state.storage.folderOrder.filter(
+        (name) => name !== folder,
+      );
+    },
+    $setFolderOrder(state, action) {
+      state.storage.folderOrder = action.payload;
     },
     $setFolderData(state, action) {
       const { folder, list } = action.payload;
@@ -68,10 +117,14 @@ const slice = createConfigSlice(info, {
 
 export const {
   $set,
+  setGalleryOpen,
   $addImage,
+  $setSource,
   $removeImage,
   $addFolder,
+  $renameFolder,
   $removeFolder,
+  $setFolderOrder,
   $setFolderData,
 } = slice.actions;
 
