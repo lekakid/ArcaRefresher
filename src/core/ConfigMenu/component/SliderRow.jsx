@@ -4,7 +4,7 @@ import { useDispatch } from 'react-redux';
 import { ListItemText, Slider } from '@mui/material';
 
 import BaseRow from './BaseRow';
-import { useBackdropOpacity } from '../hooks';
+import { useBackdropOpacity, useConfigValue } from '../hooks';
 
 const SliderRow = forwardRef(
   (
@@ -15,13 +15,13 @@ const SliderRow = forwardRef(
       secondary,
       opacityOnChange,
       sliderProps,
-      value,
-      action,
       onChange,
+      ...config
     },
     ref,
   ) => {
     const dispatch = useDispatch();
+    const [value, action] = useConfigValue(config);
     const setOpacity = useBackdropOpacity();
 
     const handleChange = useCallback(
@@ -59,6 +59,7 @@ const RowPropTypes = {
   secondary: PropTypes.node,
   opacityOnChange: PropTypes.number,
   sliderProps: PropTypes.object,
+  name: PropTypes.string,
   value: PropTypes.number,
   action: PropTypes.func,
   onChange: PropTypes.func,

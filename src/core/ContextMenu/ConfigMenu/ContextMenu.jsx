@@ -13,7 +13,6 @@ import {
 
 import { KeyIcon } from 'component';
 import { SelectRow } from 'core/ConfigMenu/component';
-import { $setInteraction } from '../slice';
 
 import info from '../info';
 
@@ -40,11 +39,7 @@ function View() {
       <Typography variant="subtitle1">{info.name}</Typography>
       <Paper>
         <List disablePadding>
-          <SelectRow
-            primary="메뉴 호출 방식"
-            value={interactionType}
-            action={$setInteraction}
-          >
+          <SelectRow primary="메뉴 호출 방식" name="interactionType">
             <MenuItem value="r">R Click</MenuItem>
             <MenuItem value="sr">Shift + R Click</MenuItem>
             <MenuItem value="cr">Ctrl + R Click</MenuItem>

@@ -1,5 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
-
+import createConfigSlice from 'store/createConfigSlice';
 import { getValue } from 'store/storage';
 import info from './info';
 
@@ -52,63 +51,9 @@ function updater(storage, defaultValue) {
   }
 }
 
-const initialState = {
-  storage: getValue(info.id, defaultStorage, updater),
-};
-
-export const slice = createSlice({
-  name: info.id,
-  initialState,
-  reducers: {
-    // 모양
-    $toggleDefaultImage(state) {
-      state.storage.hideDefaultImage = !state.storage.hideDefaultImage;
-    },
-    $setResizeImage(state, action) {
-      state.storage.resizeImage = action.payload;
-    },
-    $setResizeVideo(state, action) {
-      state.storage.resizeVideo = action.payload;
-    },
-    $toggleUnvote(state) {
-      state.storage.hideUnvote = !state.storage.hideUnvote;
-    },
-    // 동작
-    $toggleBlockMediaNewWindow(state) {
-      state.storage.blockMediaNewWindow = !state.storage.blockMediaNewWindow;
-    },
-    $toggleUnmuteVideo(state) {
-      state.storage.unmuteVideo = !state.storage.unmuteVideo;
-    },
-    $toggleIgnoreSpoilerFilter(state) {
-      state.storage.ignoreSpoilerFilter = !state.storage.ignoreSpoilerFilter;
-    },
-    $toggleRemoveBlur(state) {
-      state.storage.removeBlur = !state.storage.removeBlur;
-    },
-    $toggleIgnoreExternalLinkWarning(state) {
-      state.storage.ignoreExternalLinkWarning =
-        !state.storage.ignoreExternalLinkWarning;
-    },
-    $toggleRateDownGuard(state) {
-      state.storage.ratedownGuard = !state.storage.ratedownGuard;
-    },
-  },
+const slice = createConfigSlice(info, {
+  defaultStorage,
+  updater,
 });
 
-export const {
-  // 모양
-  $toggleDefaultImage,
-  $setResizeImage,
-  $setResizeVideo,
-  $toggleUnvote,
-  // 동작
-  $toggleBlockMediaNewWindow,
-  $toggleUnmuteVideo,
-  $toggleIgnoreSpoilerFilter,
-  $toggleRemoveBlur,
-  $toggleIgnoreExternalLinkWarning,
-  $toggleRateDownGuard,
-} = slice.actions;
-
-export default [info.id, slice.reducer];
+export default slice.entry;

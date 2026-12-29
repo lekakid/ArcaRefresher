@@ -22,6 +22,7 @@ import { coreGroup, menuGroup } from 'core/group';
 import DrawerGroup from './DrawerGroup';
 import DrawerItem from './DrawerItem';
 import { setOpen, setDrawer, setSelection, setGroup } from '../slice';
+import { ConfigIdContext } from '../hooks';
 import info from '../info';
 
 // 그룹 정보 (feature/{GROUP_NAME}/group.jsx, core/group.jsx)
@@ -186,7 +187,9 @@ function ConfigMenuContentArea() {
             moduleId={id}
             text={`[${id}] 설정을 불러오는 중 처리하지 못하는 오류가 발생했습니다.`}
           >
-            <View />
+            <ConfigIdContext.Provider value={id}>
+              <View />
+            </ConfigIdContext.Provider>
           </ModuleLoadBoundary>
         ))}
     </Stack>

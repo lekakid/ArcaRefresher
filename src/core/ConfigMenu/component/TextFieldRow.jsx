@@ -6,6 +6,7 @@ import CheckIcon from '@mui/icons-material/Check';
 import SaveIcon from '@mui/icons-material/Save';
 
 import BaseRow from './BaseRow';
+import { useConfigValue } from '../hooks';
 
 const TextFieldRow = forwardRef(
   (
@@ -16,15 +17,15 @@ const TextFieldRow = forwardRef(
       secondary,
       multiline,
       manualSave,
-      value,
       errorText,
-      action,
       saveFormat,
       onChange,
+      ...config
     },
     ref,
   ) => {
     const dispatch = useDispatch();
+    const [value, action] = useConfigValue(config);
     const [baseValue, setBaseValue] = useState('');
     const [showError, setShowError] = useState(false);
 
@@ -89,6 +90,7 @@ const RowPropTypes = {
   secondary: PropTypes.node,
   multiline: PropTypes.bool,
   manualSave: PropTypes.bool,
+  name: PropTypes.string,
   value: PropTypes.string,
   errorText: PropTypes.string,
   action: PropTypes.func,

@@ -1,5 +1,5 @@
-import { createSlice, original } from '@reduxjs/toolkit';
-import { getValue } from 'store/storage';
+import { original } from '@reduxjs/toolkit';
+import createConfigSlice from 'store/createConfigSlice';
 import info from './info';
 
 const defaultStorage = {
@@ -9,19 +9,13 @@ const defaultStorage = {
   interactionType: 'r',
 };
 
-const initialState = {
-  storage: getValue(info.id, defaultStorage),
-  mousePos: null,
-  triggerList: [],
-};
-
-export const slice = createSlice({
-  name: info.id,
-  initialState,
+const slice = createConfigSlice(info, {
+  defaultStorage,
+  initialState: {
+    mousePos: null,
+    triggerList: [],
+  },
   reducers: {
-    $setInteraction(state, action) {
-      state.storage.interactionType = action.payload;
-    },
     setOpen(state, action) {
       state.mousePos = action.payload;
     },
@@ -35,7 +29,6 @@ export const slice = createSlice({
   },
 });
 
-export const { $setInteraction, setOpen, addTrigger, removeTrigger } =
-  slice.actions;
+export const { setOpen, addTrigger, removeTrigger } = slice.actions;
 
-export default [info.id, slice.reducer];
+export default slice.entry;

@@ -1,6 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
-
-import { getValue } from 'store/storage';
+import createConfigSlice from 'store/createConfigSlice';
 import info from './info';
 
 const defaultStorage = {
@@ -9,27 +7,8 @@ const defaultStorage = {
   blockReported: true,
 };
 
-const initialState = {
-  storage: getValue(info.id, defaultStorage),
-};
-
-export const slice = createSlice({
-  name: info.id,
-  initialState,
-  reducers: {
-    $toggleBlockAll(state) {
-      state.storage.blockAll = !state.storage.blockAll;
-    },
-    $toggleBlockDeleted(state) {
-      state.storage.blockDeleted = !state.storage.blockDeleted;
-    },
-    $toggleBlockReported(state) {
-      state.storage.blockReported = !state.storage.blockReported;
-    },
-  },
+const slice = createConfigSlice(info, {
+  defaultStorage,
 });
 
-export const { $toggleBlockAll, $toggleBlockDeleted, $toggleBlockReported } =
-  slice.actions;
-
-export default [info.id, slice.reducer];
+export default slice.entry;

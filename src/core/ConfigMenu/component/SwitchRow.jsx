@@ -4,14 +4,16 @@ import { useDispatch } from 'react-redux';
 import { ListItemText, Switch } from '@mui/material';
 
 import BaseRow from './BaseRow';
+import { useConfigValue } from '../hooks';
 
 const SwitchRow = forwardRef(
-  ({ divider, nested, primary, secondary, value, action, onChange }, ref) => {
+  ({ divider, nested, primary, secondary, onChange, ...config }, ref) => {
     const dispatch = useDispatch();
+    const [value, action] = useConfigValue(config);
 
     const handleClick = useCallback(() => {
-      dispatch(action());
-    }, [dispatch, action]);
+      dispatch(action(!value));
+    }, [dispatch, action, value]);
 
     return (
       <BaseRow
@@ -32,6 +34,7 @@ const RowPropTypes = {
   nested: PropTypes.bool,
   primary: PropTypes.node,
   secondary: PropTypes.node,
+  name: PropTypes.string,
   value: PropTypes.bool,
   action: PropTypes.func,
   onChange: PropTypes.func,

@@ -21,7 +21,7 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import { KeyIcon } from 'component';
 import { SwitchRow } from 'core/ConfigMenu/component';
 
-import { $setKey, $resetKey, $resetKeyMap, $toggleEnabled } from '../slice';
+import { $setKey, $resetKey, $resetKeyMap } from '../slice';
 import actionTable from '../actionTable';
 import keyFilter from '../keyFilter';
 import info from '../info';
@@ -75,7 +75,6 @@ const keyMapSelector = createSelector(
 
 function ShortKey() {
   const dispatch = useDispatch();
-  const { enabled } = useSelector((state) => state[info.id].storage);
   const keyMap = useSelector(keyMapSelector);
   const [shortKeyAction, setShortKeyAction] = useState(undefined);
   const [error, setError] = useState(undefined);
@@ -130,12 +129,7 @@ function ShortKey() {
       <Typography variant="subtitle1">{info.name}</Typography>
       <Paper>
         <List disablePadding>
-          <SwitchRow
-            divider
-            primary="사용"
-            value={enabled}
-            action={$toggleEnabled}
-          />
+          <SwitchRow divider primary="사용" name="enabled" />
         </List>
       </Paper>
       <Typography variant="subtitle2">키 설정</Typography>

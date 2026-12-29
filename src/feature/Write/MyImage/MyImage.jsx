@@ -15,7 +15,7 @@ import { useLoadChecker } from 'core/LoadChecker';
 import { WRITE_LOADED } from 'constants/selector';
 
 import info from './info';
-import { $toggleFirstLoad } from './slice';
+import { $set } from './slice';
 
 const SHARED = '_shared_';
 
@@ -82,7 +82,7 @@ export default function MyImage() {
   };
 
   const handleTutorialClose = () => {
-    dispatch($toggleFirstLoad());
+    dispatch($set({ key: 'firstLoad', value: false }));
   };
 
   return (

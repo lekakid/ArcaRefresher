@@ -23,12 +23,7 @@ import { SelectRow, SwitchRow } from 'core/ConfigMenu/component';
 
 import { useConfirm } from 'component';
 import info from '../info';
-import {
-  $toggleEnable,
-  $setCurrent,
-  $setPreset,
-  $renamePreset,
-} from '../slice';
+import { $setCurrent, $setPreset, $renamePreset } from '../slice';
 import PresetEditor from './PresetEditor';
 
 const createRow = (key, primary, secondary = '') => ({
@@ -120,11 +115,9 @@ function ThemeCustomizer() {
   const [confirm, confirmDialog] = useConfirm();
   const mobile = useMediaQuery((theme) => theme.breakpoints.down('lg'));
 
-  const {
-    enabled,
-    current: currentPresetKey,
-    theme,
-  } = useSelector((state) => state[info.id].storage);
+  const { current: currentPresetKey, theme } = useSelector(
+    (state) => state[info.id].storage,
+  );
   const [editingPresetKey, setEditingPresetKey] = useState('');
   const confirmInputRef = useRef('');
   const editingPreset = useMemo(
@@ -226,12 +219,7 @@ function ThemeCustomizer() {
       <Typography variant="subtitle1">{info.name}</Typography>
       <Paper>
         <List disablePadding>
-          <SwitchRow
-            divider
-            primary="사용"
-            value={enabled}
-            action={$toggleEnable}
-          />
+          <SwitchRow divider primary="사용" name="enabled" />
           <SelectRow
             divider
             primary="전체 적용 테마"

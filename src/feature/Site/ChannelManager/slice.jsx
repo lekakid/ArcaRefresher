@@ -1,6 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
-
-import { getValue } from 'store/storage';
+import createConfigSlice from 'store/createConfigSlice';
 import info from './info';
 
 const defaultStorage = {
@@ -9,21 +7,15 @@ const defaultStorage = {
   channelInfoTable: {},
 };
 
-const initialState = {
-  storage: getValue(info.id, defaultStorage),
-  navChannelInfo: {
-    subs: [],
-    main: [],
-  },
-};
-
-export const slice = createSlice({
-  name: info.id,
-  initialState,
-  reducers: {
-    $toggleEnabled(state) {
-      state.storage.enabled = !state.storage.enabled;
+const slice = createConfigSlice(info, {
+  defaultStorage,
+  initialState: {
+    navChannelInfo: {
+      subs: [],
+      main: [],
     },
+  },
+  reducers: {
     $addGroup(state, action) {
       const { name } = action.payload;
       if (state.storage.groupList.includes(name)) return;
@@ -77,7 +69,6 @@ export const slice = createSlice({
 });
 
 export const {
-  $toggleEnabled,
   $addGroup,
   $renameGroup,
   $removeGroup,
@@ -85,4 +76,4 @@ export const {
   setNavChannelInfo,
 } = slice.actions;
 
-export default [info.id, slice.reducer];
+export default slice.entry;

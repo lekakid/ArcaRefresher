@@ -1,6 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
-
-import { getValue } from 'store/storage';
+import createConfigSlice from 'store/createConfigSlice';
 
 import { trimEmotURL } from './func';
 import info from './info';
@@ -55,41 +53,10 @@ function updater(storage, defaultValue) {
   }
 }
 
-const initialState = {
-  storage: getValue(info.id, defaultStorage, updater),
-};
-
-export const slice = createSlice({
-  name: info.id,
-  initialState,
+const slice = createConfigSlice(info, {
+  defaultStorage,
+  updater,
   reducers: {
-    $setContextRange(state, action) {
-      state.storage.contextRange = action.payload;
-    },
-    $setBoardBarPos(state, action) {
-      state.storage.boardBarPos = action.payload;
-    },
-    $toggleCountBar(state) {
-      state.storage.hideCountBar = !state.storage.hideCountBar;
-    },
-    $toggleMutedMark(state) {
-      state.storage.hideMutedMark = !state.storage.hideMutedMark;
-    },
-    $toggleIncludeReply(state) {
-      state.storage.muteIncludeReply = !state.storage.muteIncludeReply;
-    },
-    $toggleHideUserAd(state) {
-      state.storage.hideUserAd = !state.storage.hideUserAd;
-    },
-    $toggleHideNoticeService(state) {
-      state.storage.hideServiceNotice = !state.storage.hideServiceNotice;
-    },
-    $toggleHideNoPermission(state) {
-      state.storage.hideNoPermission = !state.storage.hideNoPermission;
-    },
-    $toggleHideClosedDeal(state) {
-      state.storage.hideClosedDeal = !state.storage.hideClosedDeal;
-    },
     $addUser(state, action) {
       state.storage.user.push(action.payload);
     },
@@ -108,9 +75,6 @@ export const slice = createSlice({
     },
     $setChannel(state, action) {
       state.storage.channel = action.payload;
-    },
-    $toggleMuteAllEmot(state) {
-      state.storage.muteAllEmot = !state.storage.muteAllEmot;
     },
     $addEmoticon(state, action) {
       const { id, emoticon } = action.payload;
@@ -177,26 +141,17 @@ export const slice = createSlice({
 });
 
 export const {
-  $setContextRange,
-  $setBoardBarPos,
-  $toggleCountBar,
-  $toggleMutedMark,
-  $toggleIncludeReply,
-  $toggleHideUserAd,
-  $toggleHideNoticeService,
-  $toggleHideNoPermission,
-  $toggleHideClosedDeal,
+  $set,
   $addUser,
   $removeUser,
   $setUser,
   $addKeyword,
   $setKeyword,
   $setChannel,
-  $toggleMuteAllEmot,
   $addEmoticon,
   $removeEmoticon,
   $setEmoticonList,
   $setCategoryConfig,
 } = slice.actions;
 
-export default [info.id, slice.reducer];
+export default slice.entry;

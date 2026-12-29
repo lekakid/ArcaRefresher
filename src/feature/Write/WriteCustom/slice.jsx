@@ -1,6 +1,5 @@
-import { createSlice } from '@reduxjs/toolkit';
-
 import { getValue } from 'store/storage';
+import createConfigSlice from 'store/createConfigSlice';
 import info from './info';
 
 const defaultStorage = {
@@ -43,28 +42,9 @@ function updater(storage, defaultValue) {
   }
 }
 
-const initialState = {
-  storage: getValue(info.id, defaultStorage, updater),
-};
-
-export const slice = createSlice({
-  name: info.id,
-  initialState,
-  reducers: {
-    // 모양
-    $toggleCategoryAlign(state) {
-      state.storage.categoryAlign = !state.storage.categoryAlign;
-    },
-    $toggleDarkModeWriteForm(state) {
-      state.storage.fixDarkModeWriteForm = !state.storage.fixDarkModeWriteForm;
-    },
-  },
+const slice = createConfigSlice(info, {
+  defaultStorage,
+  updater,
 });
 
-export const {
-  // 모양
-  $toggleCategoryAlign,
-  $toggleDarkModeWriteForm,
-} = slice.actions;
-
-export default [info.id, slice.reducer];
+export default slice.entry;

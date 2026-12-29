@@ -1,6 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
-
-import { getValue } from 'store/storage';
+import createConfigSlice from 'store/createConfigSlice';
 import info from './info';
 
 const defaultStorage = {
@@ -10,35 +8,18 @@ const defaultStorage = {
   clipboardDecode: true,
 };
 
-const initialState = {
-  storage: getValue(info.id, defaultStorage),
-  temporaryDisabled: false,
-};
-
-export const slice = createSlice({
-  name: info.id,
-  initialState,
+const slice = createConfigSlice(info, {
+  defaultStorage,
+  initialState: {
+    temporaryDisabled: false,
+  },
   reducers: {
-    $toggleEnabled(state) {
-      state.storage.enabled = !state.storage.enabled;
-    },
-    $toggleAutoDecode(state) {
-      state.storage.autoDecode = !state.storage.autoDecode;
-    },
-    $toggleClipboardDecode(state) {
-      state.storage.clipboardDecode = !state.storage.clipboardDecode;
-    },
     toggleTemporaryDisabled(state) {
       state.temporaryDisabled = !state.temporaryDisabled;
     },
   },
 });
 
-export const {
-  $toggleEnabled,
-  $toggleAutoDecode,
-  $toggleClipboardDecode,
-  toggleTemporaryDisabled,
-} = slice.actions;
+export const { toggleTemporaryDisabled } = slice.actions;
 
-export default [info.id, slice.reducer];
+export default slice.entry;

@@ -24,19 +24,9 @@ import info from '../info';
 import {
   $setKeyword,
   $setUser,
-  $toggleHideNoPermission,
-  $toggleCountBar,
-  $toggleMutedMark,
-  $toggleIncludeReply,
   $setCategoryConfig,
-  $setBoardBarPos,
-  $toggleHideUserAd,
-  $toggleHideNoticeService,
-  $toggleHideClosedDeal,
-  $setContextRange,
   $setChannel,
   $setEmoticonList,
-  $toggleMuteAllEmot,
 } from '../slice';
 import { emoticonTableSelector } from '../selector';
 import CategoryRow from './CategoryRow';
@@ -48,15 +38,6 @@ function Mute() {
   const { channel, category } = useContent();
 
   const {
-    contextRange,
-    boardBarPos,
-    hideCountBar,
-    hideMutedMark,
-    muteIncludeReply,
-    hideUserAd,
-    hideServiceNotice,
-    hideNoPermission,
-    hideClosedDeal,
     user: userList,
     keyword: keywordList,
     channel: channelList,
@@ -100,11 +81,7 @@ function Mute() {
       <Typography variant="subtitle1">{info.name}</Typography>
       <Paper>
         <List disablePadding>
-          <SelectRow
-            primary="우클릭 메뉴 호출 범위"
-            value={contextRange}
-            action={$setContextRange}
-          >
+          <SelectRow primary="우클릭 메뉴 호출 범위" name="contextRange">
             <MenuItem value="articleItem">게시글</MenuItem>
             <MenuItem value="nickname">닉네임</MenuItem>
           </SelectRow>
@@ -117,29 +94,25 @@ function Mute() {
             divider
             primary="[공통] 뮤트 카운트 바 숨김"
             secondary="뮤트된 게시물이 몇개인지 표시되는 바를 제거합니다."
-            value={hideCountBar}
-            action={$toggleCountBar}
+            name="hideCountBar"
           />
           <SwitchRow
             divider
             primary="[공통] 뮤트 표시 숨김"
             secondary="댓글, 알림의 뮤트 처리 표시를 숨깁니다."
-            value={hideMutedMark}
-            action={$toggleMutedMark}
+            name="hideMutedMark"
           />
           <SelectRow
             divider
             primary="[게시판] 뮤트 카운트 바 위치"
-            value={boardBarPos}
-            action={$setBoardBarPos}
+            name="boardBarPos"
           >
             <MenuItem value="beforebegin">게시판 위</MenuItem>
             <MenuItem value="afterend">게시판 아래</MenuItem>
           </SelectRow>
           <SwitchRow
             primary="[댓글] 답글도 같이 뮤트"
-            value={muteIncludeReply}
-            action={$toggleIncludeReply}
+            name="muteIncludeReply"
           />
         </List>
       </Paper>
@@ -149,26 +122,19 @@ function Mute() {
           <SwitchRow
             divider
             primary="[모든 채널] 이용자 광고 숨김"
-            value={hideUserAd}
-            action={$toggleHideUserAd}
+            name="hideUserAd"
           />
           <SwitchRow
             divider
             primary="[모든 채널] 서비스 공지사항 숨김"
-            value={hideServiceNotice}
-            action={$toggleHideNoticeService}
+            name="hideServiceNotice"
           />
           <SwitchRow
             divider
             primary="[모든 채널] 운영 관련(권한 없음) 숨김"
-            value={hideNoPermission}
-            action={$toggleHideNoPermission}
+            name="hideNoPermission"
           />
-          <SwitchRow
-            primary="[핫딜 채널] 식은딜 숨김"
-            value={hideClosedDeal}
-            action={$toggleHideClosedDeal}
-          />
+          <SwitchRow primary="[핫딜 채널] 식은딜 숨김" name="hideClosedDeal" />
         </List>
       </Paper>
       <Typography variant="subtitle2">뮤트 조건</Typography>
@@ -205,12 +171,7 @@ function Mute() {
             action={$setChannel}
             saveFormat={handleSaveFormat}
           />
-          <SwitchRow
-            divider
-            primary="모든 아카콘 뮤트"
-            value={muteAllEmot}
-            action={$toggleMuteAllEmot}
-          />
+          <SwitchRow divider primary="모든 아카콘 뮤트" name="muteAllEmot" />
           <Collapse in={!muteAllEmot}>
             <DataGridRow
               divider

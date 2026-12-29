@@ -1,36 +1,12 @@
 import { memo } from 'react';
-import { useSelector } from 'react-redux';
 import { List, Paper, Typography, MenuItem } from '@mui/material';
 
 import { SelectRow, SwitchRow } from 'core/ConfigMenu/component';
 
 import info from '../info';
-import {
-  $toggleEnable,
-  $toggleContextMenu,
-  $toggleDownloadOrigin,
-  $toggleOriginToClipboard,
-  $toggleStartWithZero,
-  $setFileName,
-  $setZipName,
-  $setZipImageName,
-  $setZipExtension,
-} from '../slice';
 import FormatTextFieldRow from './FormatTextFieldRow';
 
 function ImageDownloader() {
-  const {
-    enabled,
-    contextMenuEnabled,
-    downloadOrigin,
-    originToClipboard,
-    startWithZero,
-    fileName,
-    zipName,
-    zipExtension,
-    zipImageName,
-  } = useSelector((state) => state[info.id].storage);
-
   return (
     <>
       <Typography variant="subtitle1">{info.name}</Typography>
@@ -41,26 +17,22 @@ function ImageDownloader() {
             divider
             primary="다운로더 사용"
             secondary="사이트에서 제공하는 다운로드 기능을 대체합니다."
-            value={enabled}
-            action={$toggleEnable}
+            name="enabled"
           />
           <SwitchRow
             divider
             primary="우클릭 메뉴 사용"
-            value={contextMenuEnabled}
-            action={$toggleContextMenu}
+            name="contextMenuEnabled"
           />
           <SwitchRow
             divider
             primary="다운로드 시 원본 이미지 다운로드"
-            value={downloadOrigin}
-            action={$toggleDownloadOrigin}
+            name="downloadOrigin"
           />
           <SwitchRow
             divider
             primary="클립보드 복사 시 원본이미지 사용"
-            value={originToClipboard}
-            action={$toggleOriginToClipboard}
+            name="originToClipboard"
           />
         </List>
       </Paper>
@@ -71,8 +43,7 @@ function ImageDownloader() {
             divider
             primary="숫자 0부터 사용"
             secondary="%num% 변수 사용 시 0부터 카운트 됩니다"
-            value={startWithZero}
-            action={$toggleStartWithZero}
+            name="startWithZero"
           />
           <FormatTextFieldRow
             divider
@@ -89,8 +60,7 @@ function ImageDownloader() {
               'URL',
               'ORIG',
             ]}
-            value={fileName}
-            action={$setFileName}
+            name="fileName"
           />
           <FormatTextFieldRow
             divider
@@ -106,14 +76,12 @@ function ImageDownloader() {
               'TIME',
               'URL',
             ]}
-            value={zipName}
-            action={$setZipName}
+            name="zipName"
           />
           <SelectRow
             divider
             primary="일괄 다운로드 시 압축파일 확장자"
-            value={zipExtension}
-            action={$setZipExtension}
+            name="zipExtension"
           >
             <MenuItem value="zip">zip</MenuItem>
             <MenuItem value="cbz">cbz</MenuItem>
@@ -133,8 +101,7 @@ function ImageDownloader() {
               'ORIG',
               'NUMBER',
             ]}
-            value={zipImageName}
-            action={$setZipImageName}
+            name="zipImageName"
           />
         </List>
       </Paper>

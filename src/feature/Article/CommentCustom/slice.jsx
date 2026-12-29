@@ -1,5 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
-
+import createConfigSlice from 'store/createConfigSlice';
 import { getValue } from 'store/storage';
 import info from './info';
 
@@ -49,50 +48,9 @@ function updater(storage, defaultValue) {
   }
 }
 
-const initialState = {
-  storage: getValue(info.id, defaultStorage, updater),
-};
-
-export const slice = createSlice({
-  name: info.id,
-  initialState,
-  reducers: {
-    // 모양
-    $toggleLongComment(state) {
-      state.storage.unfoldLongComment = !state.storage.unfoldLongComment;
-    },
-    $toggleModifiedIndicator(state) {
-      state.storage.modifiedIndicator = !state.storage.modifiedIndicator;
-    },
-    $toggleReverseComment(state) {
-      state.storage.reverseComment = !state.storage.reverseComment;
-    },
-    $toggleHideVoiceComment(state) {
-      state.storage.hideVoiceComment = !state.storage.hideVoiceComment;
-    },
-    // 동작
-    $toggleFold(state) {
-      state.storage.foldComment = !state.storage.foldComment;
-    },
-    $toggleWideArea(state) {
-      state.storage.wideClickArea = !state.storage.wideClickArea;
-    },
-    $setAlternativeSubmitKey(state, action) {
-      state.storage.alternativeSubmitKey = action.payload;
-    },
-  },
+const slice = createConfigSlice(info, {
+  defaultStorage,
+  updater,
 });
 
-export const {
-  // 모양
-  $toggleLongComment,
-  $toggleModifiedIndicator,
-  $toggleReverseComment,
-  $toggleHideVoiceComment,
-  // 동작
-  $toggleFold,
-  $toggleWideArea,
-  $setAlternativeSubmitKey,
-} = slice.actions;
-
-export default [info.id, slice.reducer];
+export default slice.entry;

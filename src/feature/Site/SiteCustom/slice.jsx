@@ -1,6 +1,5 @@
-import { createSlice } from '@reduxjs/toolkit';
-
 import { getValue } from 'store/storage';
+import createConfigSlice from 'store/createConfigSlice';
 import info from './info';
 
 const defaultFavicon = {
@@ -64,58 +63,18 @@ function updater(storage, defaultValue) {
   }
 }
 
-const initialState = {
-  storage: getValue(info.id, defaultStorage, updater),
-};
-
-export const slice = createSlice({
-  name: info.id,
-  initialState,
+const slice = createConfigSlice(info, {
+  defaultStorage,
+  updater,
   reducers: {
     // 모양
     $setNotifyPosition(state, action) {
       state.storage.notifyPosition = action.payload;
     },
-    $setNavControlPosition(state, action) {
-      state.storage.navControlPosition = action.payload;
-    },
-    $setNavControlItemDirection(state, action) {
-      state.storage.navControlItemDirection = action.payload;
-    },
-    $toggleSearchBar(state) {
-      state.storage.searchBar = !state.storage.searchBar;
-    },
-    $toggleUserName(state) {
-      state.storage.userName = !state.storage.userName;
-    },
-    $setRecentVisit(state, action) {
-      state.storage.recentVisit = action.payload;
-    },
-    $toggleSideMenu(state) {
-      state.storage.sideMenu = !state.storage.sideMenu;
-    },
-    $toggleSideContents(state) {
-      state.storage.sideContents = !state.storage.sideContents;
-    },
-    $toggleSideBests(state) {
-      state.storage.sideBests = !state.storage.sideBests;
-    },
-    $toggleFontSizeEnabled(state) {
-      state.storage.fontSizeEnabled = !state.storage.fontSizeEnabled;
-    },
-    $setFontSize(state, action) {
-      state.storage.fontSize = action.payload;
-    },
     // 동작
-    $setSpoofTitle(state, action) {
-      state.storage.spoofTitle = action.payload;
-    },
     $setPresetFavicon(state, action) {
       state.storage.presetFavicon = action.payload;
       state.storage.spoofFavicon = defaultFavicon[action.payload];
-    },
-    $setSpoofFavicon(state, action) {
-      state.storage.spoofFavicon = action.payload;
     },
   },
 });
@@ -123,20 +82,8 @@ export const slice = createSlice({
 export const {
   // 모양
   $setNotifyPosition,
-  $setNavControlPosition,
-  $setNavControlItemDirection,
-  $toggleSearchBar,
-  $toggleUserName,
-  $setRecentVisit,
-  $toggleSideMenu,
-  $toggleSideContents,
-  $toggleSideBests,
-  $toggleFontSizeEnabled,
-  $setFontSize,
   // 동작
-  $setSpoofTitle,
   $setPresetFavicon,
-  $setSpoofFavicon,
 } = slice.actions;
 
-export default [info.id, slice.reducer];
+export default slice.entry;

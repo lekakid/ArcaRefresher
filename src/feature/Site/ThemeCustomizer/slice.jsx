@@ -1,6 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
-
-import { getValue } from 'store/storage';
+import createConfigSlice from 'store/createConfigSlice';
 import info from './info';
 
 const defaultStorage = {
@@ -55,17 +53,10 @@ function updater(storage, defaultValue) {
   }
 }
 
-const initialState = {
-  storage: getValue(info.id, defaultStorage, updater),
-};
-
-export const slice = createSlice({
-  name: info.id,
-  initialState,
+const slice = createConfigSlice(info, {
+  defaultStorage,
+  updater,
   reducers: {
-    $toggleEnable(state) {
-      state.storage.enabled = !state.storage.enabled;
-    },
     $setCurrent(state, action) {
       state.storage.current = action.payload;
     },
@@ -84,7 +75,6 @@ export const slice = createSlice({
   },
 });
 
-export const { $toggleEnable, $setCurrent, $setPreset, $renamePreset } =
-  slice.actions;
+export const { $setCurrent, $setPreset, $renamePreset } = slice.actions;
 
-export default [info.id, slice.reducer];
+export default slice.entry;

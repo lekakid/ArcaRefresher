@@ -1,6 +1,5 @@
-import { createSlice } from '@reduxjs/toolkit';
-
 import { deleteValue, getValue } from 'store/storage';
+import createConfigSlice from 'store/createConfigSlice';
 import info from './info';
 
 const defaultStorage = {
@@ -39,24 +38,13 @@ function formatUpdater(storage, defaultValue) {
   }
 }
 
-const initialState = {
-  storage: getValue(info.id, defaultStorage, formatUpdater),
-  inputUser: null,
-};
-
-export const slice = createSlice({
-  name: info.id,
-  initialState,
+const slice = createConfigSlice(info, {
+  defaultStorage,
+  updater: formatUpdater,
+  initialState: {
+    inputUser: null,
+  },
   reducers: {
-    $setContextRange(state, action) {
-      state.storage.contextRange = action.payload;
-    },
-    $setVariant(state, action) {
-      state.storage.variant = action.payload;
-    },
-    $toggleMemoAsBtn(state) {
-      state.storage.memoAsBtn = !state.storage.memoAsBtn;
-    },
     $setMemo(state, action) {
       const { user, memo } = action.payload;
       if (memo.msg === '' && memo.color === '') {
@@ -79,14 +67,7 @@ export const slice = createSlice({
   },
 });
 
-export const {
-  $setContextRange,
-  $setVariant,
-  $toggleMemoAsBtn,
-  $setMemo,
-  $updateMemoNick,
-  $setMemoList,
-  setInputUser,
-} = slice.actions;
+export const { $setMemo, $updateMemoNick, $setMemoList, setInputUser } =
+  slice.actions;
 
-export default [info.id, slice.reducer];
+export default slice.entry;

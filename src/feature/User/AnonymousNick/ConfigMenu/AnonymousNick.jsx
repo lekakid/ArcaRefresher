@@ -5,10 +5,10 @@ import { List, Paper, Typography } from '@mui/material';
 import { TextFieldRow } from 'core/ConfigMenu/component';
 
 import info from '../info';
-import { $setExtraPrefix, $setPrefixList, $setSuffixList } from '../slice';
+import { $setPrefixList, $setSuffixList } from '../slice';
 
 function AnonymousNick() {
-  const { prefixList, suffixList, extraPrefix } = useSelector(
+  const { prefixList, suffixList } = useSelector(
     (state) => state[info.id].storage,
   );
 
@@ -43,8 +43,7 @@ function AnonymousNick() {
           <TextFieldRow
             primary="익명화 보조단어"
             secondary="단어 조합보다 댓글이 더 많을 경우 사용됩니다."
-            value={extraPrefix}
-            action={$setExtraPrefix}
+            name="extraPrefix"
           />
         </List>
       </Paper>

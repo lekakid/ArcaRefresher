@@ -31,12 +31,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import DoneIcon from '@mui/icons-material/Done';
 import EditIcon from '@mui/icons-material/Edit';
 
-import {
-  $setArticleList,
-  setCurrentSlot,
-  $toggleImportTitle,
-  $toggleTemplateMode,
-} from '../slice';
+import { $setArticleList, setCurrentSlot, $set } from '../slice';
 import info from '../info';
 
 function Toolbar({
@@ -169,12 +164,12 @@ function LoadTable({ editor, open, onClose }) {
   }, [onClose]);
 
   const handleTemplateMode = useCallback(() => {
-    dispatch($toggleTemplateMode());
-  }, [dispatch]);
+    dispatch($set({ key: 'templateMode', value: !templateMode }));
+  }, [dispatch, templateMode]);
 
   const handleImportTitle = useCallback(() => {
-    dispatch($toggleImportTitle());
-  }, [dispatch]);
+    dispatch($set({ key: 'importTitle', value: !importTitle }));
+  }, [dispatch, importTitle]);
 
   const handleEdit = useCallback(() => {
     setEditMode(true);

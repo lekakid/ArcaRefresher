@@ -1,6 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
-
-import { getValue } from 'store/storage';
+import createConfigSlice from 'store/createConfigSlice';
 import info from './info';
 
 const defaultStorage = {
@@ -17,50 +15,18 @@ const defaultStorage = {
   zipImageName: '%num%',
 };
 
-const initialState = {
-  storage: getValue(info.id, defaultStorage),
-  open: false,
-  // 진행 중이거나 마지막으로 끝난 ZIP 다운로드
-  download: null,
-  popupOpen: false,
-};
-
 const isBusy = (download) =>
   download?.status === 'running' || download?.status === 'saving';
 
-export const slice = createSlice({
-  name: info.id,
-  initialState,
+const slice = createConfigSlice(info, {
+  defaultStorage,
+  initialState: {
+    open: false,
+    // 진행 중이거나 마지막으로 끝난 ZIP 다운로드
+    download: null,
+    popupOpen: false,
+  },
   reducers: {
-    // 동작 설정
-    $toggleEnable(state) {
-      state.storage.enabled = !state.storage.enabled;
-    },
-    $toggleContextMenu(state) {
-      state.storage.contextMenuEnabled = !state.storage.contextMenuEnabled;
-    },
-    $toggleDownloadOrigin(state) {
-      state.storage.downloadOrigin = !state.storage.downloadOrigin;
-    },
-    $toggleOriginToClipboard(state) {
-      state.storage.originToClipboard = !state.storage.originToClipboard;
-    },
-    // 파일 포멧
-    $toggleStartWithZero(state) {
-      state.storage.startWithZero = !state.storage.startWithZero;
-    },
-    $setFileName(state, action) {
-      state.storage.fileName = action.payload;
-    },
-    $setZipName(state, action) {
-      state.storage.zipName = action.payload;
-    },
-    $setZipExtension(state, action) {
-      state.storage.zipExtension = action.payload;
-    },
-    $setZipImageName(state, action) {
-      state.storage.zipImageName = action.payload;
-    },
     // 상태
     setOpen(state, action) {
       // 다운로드 중에는 새 다운로드를 시작할 수 없다.
@@ -115,16 +81,7 @@ export const slice = createSlice({
 
 export const {
   // 동작 설정
-  $toggleEnable,
-  $toggleContextMenu,
-  $toggleDownloadOrigin,
-  $toggleOriginToClipboard,
-  // 파일 포맷
-  $toggleStartWithZero,
-  $setFileName,
-  $setZipName,
-  $setZipExtension,
-  $setZipImageName,
+  $set,
   // 상태
   setOpen,
   startDownload,
@@ -136,4 +93,4 @@ export const {
 
 export const selectDownloadBusy = (state) => isBusy(state[info.id].download);
 
-export default [info.id, slice.reducer];
+export default slice.entry;

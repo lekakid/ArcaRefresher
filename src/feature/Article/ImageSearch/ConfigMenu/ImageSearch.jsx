@@ -1,44 +1,12 @@
 import { memo } from 'react';
-import { useSelector } from 'react-redux';
 import { List, MenuItem, Paper, Typography } from '@mui/material';
 
 import { SelectRow, SwitchRow } from 'core/ConfigMenu/component';
 import { BACKGROUND, FOREGROUND } from 'func/window';
 
-import {
-  $setOpenType,
-  $setSearchGoogleMethod,
-  $toggleContextMenu,
-  $toggleSearchBySource,
-  $toggleShowAscii2D,
-  $toggleShowGoogle,
-  $toggleShowImgOps,
-  $toggleShowIqdb,
-  $toggleShowSauceNao,
-  $toggleShowTinEye,
-  $toggleShowTraceMoe,
-  $toggleShowYandex,
-} from '../slice';
 import info from '../info';
 
 function ImageSearch() {
-  const {
-    // 동작
-    contextMenuEnabled,
-    openType,
-    searchBySource,
-    searchGoogleMethod,
-    // 사이트
-    showGoogle,
-    showYandex,
-    showSauceNao,
-    showIqdb,
-    showAscii2D,
-    showTraceMoe,
-    showImgOps,
-    showTinEye,
-  } = useSelector((state) => state[info.id].storage);
-
   return (
     <>
       <Typography variant="subtitle1">{info.name}</Typography>
@@ -49,15 +17,9 @@ function ImageSearch() {
             divider
             primary="사용"
             secondary="이미지에서 우클릭 메뉴가 활성화됩니다."
-            value={contextMenuEnabled}
-            action={$toggleContextMenu}
+            name="contextMenuEnabled"
           />
-          <SelectRow
-            divider
-            primary="검색 결과 창을 여는 방식"
-            value={openType}
-            action={$setOpenType}
-          >
+          <SelectRow divider primary="검색 결과 창을 여는 방식" name="openType">
             <MenuItem value={FOREGROUND}>새 창으로</MenuItem>
             <MenuItem value={BACKGROUND}>백그라운드 창으로</MenuItem>
           </SelectRow>
@@ -65,14 +27,12 @@ function ImageSearch() {
             divider
             primary="원본 이미지로 검색"
             secondary="검색 속도가 하락하지만 좀 더 정확한 이미지를 찾을 수도 있습니다."
-            value={searchBySource}
-            action={$toggleSearchBySource}
+            name="searchBySource"
           />
           <SelectRow
             divider
             primary="구글 이미지 검색 방식"
-            value={searchGoogleMethod}
-            action={$setSearchGoogleMethod}
+            name="searchGoogleMethod"
           >
             <MenuItem value="lens">구글 렌즈</MenuItem>
             <MenuItem value="source">소스 검색</MenuItem>
@@ -82,54 +42,14 @@ function ImageSearch() {
       <Typography variant="subtitle2">사용할 검색 사이트</Typography>
       <Paper>
         <List disablePadding>
-          <SwitchRow
-            divider
-            primary="Google"
-            value={showGoogle}
-            action={$toggleShowGoogle}
-          />
-          <SwitchRow
-            divider
-            primary="Yandex"
-            value={showYandex}
-            action={$toggleShowYandex}
-          />
-          <SwitchRow
-            divider
-            primary="SauceNao"
-            value={showSauceNao}
-            action={$toggleShowSauceNao}
-          />
-          <SwitchRow
-            divider
-            primary="IQDB"
-            value={showIqdb}
-            action={$toggleShowIqdb}
-          />
-          <SwitchRow
-            divider
-            primary="Ascii2D"
-            value={showAscii2D}
-            action={$toggleShowAscii2D}
-          />
-          <SwitchRow
-            divider
-            primary="TraceMoe"
-            value={showTraceMoe}
-            action={$toggleShowTraceMoe}
-          />
-          <SwitchRow
-            divider
-            primary="ImgOps"
-            value={showImgOps}
-            action={$toggleShowImgOps}
-          />
-          <SwitchRow
-            divider
-            primary="TinEye"
-            value={showTinEye}
-            action={$toggleShowTinEye}
-          />
+          <SwitchRow divider primary="Google" name="showGoogle" />
+          <SwitchRow divider primary="Yandex" name="showYandex" />
+          <SwitchRow divider primary="SauceNao" name="showSauceNao" />
+          <SwitchRow divider primary="IQDB" name="showIqdb" />
+          <SwitchRow divider primary="Ascii2D" name="showAscii2D" />
+          <SwitchRow divider primary="TraceMoe" name="showTraceMoe" />
+          <SwitchRow divider primary="ImgOps" name="showImgOps" />
+          <SwitchRow divider primary="TinEye" name="showTinEye" />
         </List>
       </Paper>
     </>

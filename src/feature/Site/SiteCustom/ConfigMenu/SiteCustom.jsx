@@ -20,19 +20,7 @@ import info from '../info';
 import {
   // 모양
   $setNotifyPosition,
-  $setNavControlPosition,
-  $setNavControlItemDirection,
-  $toggleSearchBar,
-  $toggleUserName,
-  $setRecentVisit,
-  $toggleSideMenu,
-  $toggleSideContents,
-  $toggleSideBests,
-  $toggleFontSizeEnabled,
-  $setFontSize,
   // 동작
-  $setSpoofTitle,
-  $setSpoofFavicon,
   $setPresetFavicon,
 } from '../slice';
 
@@ -43,24 +31,8 @@ function labelFormat(x) {
 function SiteCustom() {
   const mobile = useMediaQuery((theme) => theme.breakpoints.down('lg'));
 
-  const {
-    // 모양
-    notifyPosition,
-    navControlPosition,
-    navControlItemDirection,
-    searchBar,
-    userName,
-    recentVisit,
-    sideMenu,
-    sideContents,
-    sideBests,
-    fontSizeEnabled,
-    fontSize,
-    // 동작
-    spoofTitle,
-    presetFavicon,
-    spoofFavicon,
-  } = useSelector((state) => state[info.id].storage);
+  const { notifyPosition, sideMenu, fontSizeEnabled, presetFavicon } =
+    useSelector((state) => state[info.id].storage);
 
   return (
     <>
@@ -88,8 +60,7 @@ function SiteCustom() {
             divider
             primary="네비게이션 컨트롤러 위치"
             secondary="화면 우측 하단의 둥근 조작 버튼의 위치를 변경합니다."
-            value={navControlPosition}
-            action={$setNavControlPosition}
+            name="navControlPosition"
           >
             <MenuItem value="bottom left">왼쪽 아래</MenuItem>
             <MenuItem value="bottom right">오른쪽 아래</MenuItem>
@@ -99,32 +70,16 @@ function SiteCustom() {
           <SelectRow
             divider
             primary="네비게이션 컨트롤러 버튼 방향"
-            value={navControlItemDirection}
-            action={$setNavControlItemDirection}
+            name="navControlItemDirection"
           >
             <MenuItem value="row">가로</MenuItem>
             <MenuItem value="row-reverse">가로(역순)</MenuItem>
             <MenuItem value="column">세로</MenuItem>
             <MenuItem value="column-reverse">세로(역순)</MenuItem>
           </SelectRow>
-          <SwitchRow
-            divider
-            primary="검색창 표시"
-            value={searchBar}
-            action={$toggleSearchBar}
-          />
-          <SwitchRow
-            divider
-            primary="로그인한 계정의 닉네임"
-            value={userName}
-            action={$toggleUserName}
-          />
-          <SelectRow
-            divider
-            primary="최근 방문 채널 위치"
-            value={recentVisit}
-            action={$setRecentVisit}
-          >
+          <SwitchRow divider primary="검색창 표시" name="searchBar" />
+          <SwitchRow divider primary="로그인한 계정의 닉네임" name="userName" />
+          <SelectRow divider primary="최근 방문 채널 위치" name="recentVisit">
             <MenuItem value="beforeAd">광고 위</MenuItem>
             <MenuItem value="afterAd">광고 아래</MenuItem>
             <MenuItem value="none">숨김</MenuItem>
@@ -134,8 +89,7 @@ function SiteCustom() {
               <SwitchRow
                 divider
                 primary="우측 사이드 메뉴 표시"
-                value={sideMenu}
-                action={$toggleSideMenu}
+                name="sideMenu"
               />
               <Collapse in={sideMenu}>
                 <List disablePadding>
@@ -143,15 +97,13 @@ function SiteCustom() {
                     divider
                     nested
                     primary="핫딜 패널 표시"
-                    value={sideContents}
-                    action={$toggleSideContents}
+                    name="sideContents"
                   />
                   <SwitchRow
                     divider
                     nested
                     primary="개념글 패널 표시"
-                    value={sideBests}
-                    action={$toggleSideBests}
+                    name="sideBests"
                   />
                 </List>
               </Collapse>
@@ -161,8 +113,7 @@ function SiteCustom() {
             divider={fontSizeEnabled}
             primary="사이트 전체 폰트 크기 설정"
             secondary="⚠ 사이트의 표시 설정을 무시합니다."
-            value={fontSizeEnabled}
-            action={$toggleFontSizeEnabled}
+            name="fontSizeEnabled"
           />
           <Collapse in={fontSizeEnabled}>
             <SliderRow
@@ -175,8 +126,7 @@ function SiteCustom() {
                 valueLabelFormat: labelFormat,
                 valueLabelDisplay: 'auto',
               }}
-              value={fontSize}
-              action={$setFontSize}
+              name="fontSize"
               opacityOnChange={0.6}
             />
           </Collapse>
@@ -189,8 +139,7 @@ function SiteCustom() {
             divider
             primary="사이트 표시 제목 변경"
             secondary="공란일 시 변경하지 않습니다."
-            value={spoofTitle}
-            action={$setSpoofTitle}
+            name="spoofTitle"
           />
           <SelectRow
             divider
@@ -215,8 +164,7 @@ function SiteCustom() {
             <TextFieldRow
               primary="커스텀 파비콘 URL"
               manualSave
-              value={spoofFavicon}
-              action={$setSpoofFavicon}
+              name="spoofFavicon"
             />
           </Collapse>
         </List>

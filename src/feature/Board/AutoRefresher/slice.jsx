@@ -1,6 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
-
-import { getValue } from 'store/storage';
+import createConfigSlice from 'store/createConfigSlice';
 import info from './info';
 
 const defaultStorage = {
@@ -10,34 +8,8 @@ const defaultStorage = {
   progressPos: 'bottom left',
 };
 
-const initialState = {
-  storage: getValue(info.id, defaultStorage),
-};
-
-export const slice = createSlice({
-  name: info.id,
-  initialState,
-  reducers: {
-    $setTimeLimit(state, action) {
-      state.storage.countdown = action.payload;
-    },
-    $setMaxTime(state, action) {
-      state.storage.maxTime = action.payload;
-    },
-    $toggleRefreshOnArticle(state) {
-      state.storage.refreshOnArticle = !state.storage.refreshOnArticle;
-    },
-    $setProgressPos(state, action) {
-      state.storage.progressPos = action.payload;
-    },
-  },
+const slice = createConfigSlice(info, {
+  defaultStorage,
 });
 
-export const {
-  $setTimeLimit,
-  $setMaxTime,
-  $toggleRefreshOnArticle,
-  $setProgressPos,
-} = slice.actions;
-
-export default [info.id, slice.reducer];
+export default slice.entry;

@@ -1,6 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
-
-import { getValue } from 'store/storage';
+import createConfigSlice from 'store/createConfigSlice';
 import info from './info';
 
 const defaultStorage = {
@@ -37,23 +35,10 @@ function formatUpdater(storage, defaultValue) {
   }
 }
 
-const initialState = {
-  storage: getValue(info.id, defaultStorage, formatUpdater),
-};
-
-export const slice = createSlice({
-  name: info.id,
-  initialState,
+const slice = createConfigSlice(info, {
+  defaultStorage,
+  updater: formatUpdater,
   reducers: {
-    $toggleEnabled(state) {
-      state.storage.enabled = !state.storage.enabled;
-    },
-    $toggleForceLoad(state) {
-      state.storage.forceLoad = !state.storage.forceLoad;
-    },
-    $toggleFirstLoad(state) {
-      state.storage.firstLoad = !state.storage.firstLoad;
-    },
     $addImage(state, action) {
       const { folder, image } = action.payload;
       state.storage.imgList[folder].push(image);
@@ -80,9 +65,7 @@ export const slice = createSlice({
 });
 
 export const {
-  $toggleEnabled,
-  $toggleForceLoad,
-  $toggleFirstLoad,
+  $set,
   $addImage,
   $removeImage,
   $addFolder,
@@ -90,4 +73,4 @@ export const {
   $setFolderData,
 } = slice.actions;
 
-export default [info.id, slice.reducer];
+export default slice.entry;

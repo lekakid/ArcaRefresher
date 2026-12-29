@@ -1,25 +1,12 @@
-import { createSlice } from '@reduxjs/toolkit';
-import { getValue } from 'store/storage';
+import createConfigSlice from 'store/createConfigSlice';
 import info from './info';
 
 const defaultStorage = {
   position: 'beforeHead',
 };
 
-const initialState = {
-  storage: getValue(info.id, defaultStorage),
-};
-
-export const slice = createSlice({
-  name: info.id,
-  initialState,
-  reducers: {
-    $setPosition(state, action) {
-      state.storage.position = action.payload;
-    },
-  },
+const slice = createConfigSlice(info, {
+  defaultStorage,
 });
 
-export const { $setPosition } = slice.actions;
-
-export default [info.id, slice.reducer];
+export default slice.entry;

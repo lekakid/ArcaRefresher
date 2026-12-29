@@ -1,41 +1,11 @@
 import { memo } from 'react';
-import { useSelector } from 'react-redux';
 import { List, Paper, Typography } from '@mui/material';
 
 import { SliderRow, SwitchRow } from 'core/ConfigMenu/component';
 
-import {
-  // 모양
-  $toggleDefaultImage,
-  $setResizeImage,
-  $setResizeVideo,
-  $toggleUnvote,
-  // 동작
-  $toggleBlockMediaNewWindow,
-  $toggleIgnoreSpoilerFilter,
-  $toggleIgnoreExternalLinkWarning,
-  $toggleRateDownGuard,
-  $toggleRemoveBlur,
-  $toggleUnmuteVideo,
-} from '../slice';
 import info from '../info';
 
 function ArticleCustom() {
-  const {
-    // 모양
-    hideDefaultImage,
-    resizeImage,
-    resizeVideo,
-    hideUnvote,
-    // 동작
-    blockMediaNewWindow,
-    unmuteVideo,
-    ignoreSpoilerFilter,
-    removeBlur,
-    ignoreExternalLinkWarning,
-    ratedownGuard,
-  } = useSelector((state) => state[info.id].storage);
-
   return (
     <>
       <Typography variant="subtitle1">{info.name}</Typography>
@@ -45,29 +15,21 @@ function ArticleCustom() {
           <SwitchRow
             divider
             primary="대문 이미지 숨김"
-            value={hideDefaultImage}
-            action={$toggleDefaultImage}
+            name="hideDefaultImage"
           />
           <SliderRow
             divider
             primary="이미지 크기"
             opacityOnChange={0.6}
-            value={resizeImage}
-            action={$setResizeImage}
+            name="resizeImage"
           />
           <SliderRow
             divider
             primary="동영상 크기"
             opacityOnChange={0.6}
-            value={resizeVideo}
-            action={$setResizeVideo}
+            name="resizeVideo"
           />
-          <SwitchRow
-            divider
-            primary="비추천 버튼 숨김"
-            value={hideUnvote}
-            action={$toggleUnvote}
-          />
+          <SwitchRow divider primary="비추천 버튼 숨김" name="hideUnvote" />
         </List>
       </Paper>
       <Typography variant="subtitle2">동작 설정</Typography>
@@ -77,41 +39,31 @@ function ArticleCustom() {
             divider
             primary="이미지, 동영상 새 창 열기 방지"
             secondary="새로고침 후에 적용됩니다."
-            value={blockMediaNewWindow}
-            action={$toggleBlockMediaNewWindow}
+            name="blockMediaNewWindow"
           />
           <SwitchRow
             divider
             primary="모든 동영상 뮤트 해제"
             secondary="첫 영상을 직접 재생해야 합니다."
-            value={unmuteVideo}
-            action={$toggleUnmuteVideo}
+            name="unmuteVideo"
           />
           <SwitchRow
             divider
             primary="스포일러 경고 무시"
-            value={ignoreSpoilerFilter}
-            action={$toggleIgnoreSpoilerFilter}
+            name="ignoreSpoilerFilter"
           />
-          <SwitchRow
-            divider
-            primary="블러 제거"
-            value={removeBlur}
-            action={$toggleRemoveBlur}
-          />
+          <SwitchRow divider primary="블러 제거" name="removeBlur" />
           <SwitchRow
             divider
             primary="외부 링크 오픈 시 경고 무시"
             secondary="새로고침 후에 적용됩니다."
-            value={ignoreExternalLinkWarning}
-            action={$toggleIgnoreExternalLinkWarning}
+            name="ignoreExternalLinkWarning"
           />
           <SwitchRow
             divider
             primary="비추천 방지"
             secondary="비추천 버튼을 클릭하면 재확인 창이 표시됩니다."
-            value={ratedownGuard}
-            action={$toggleRateDownGuard}
+            name="ratedownGuard"
           />
         </List>
       </Paper>

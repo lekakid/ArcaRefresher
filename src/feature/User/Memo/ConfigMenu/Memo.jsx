@@ -22,13 +22,7 @@ import { saveBlob } from 'func/download';
 import { FOREGROUND, open } from 'func/window';
 
 import info from '../info';
-import {
-  $setContextRange,
-  $setMemo,
-  $setMemoList,
-  $setVariant,
-  $toggleMemoAsBtn,
-} from '../slice';
+import { $setMemo, $setMemoList } from '../slice';
 
 function userRenderer(params) {
   let uid = params.row.id;
@@ -105,9 +99,6 @@ const memoRowsSelector = createSelector(
 function Memo() {
   const dispatch = useDispatch();
 
-  const { variant, contextRange, memoAsBtn } = useSelector(
-    (state) => state[info.id].storage,
-  );
   const memoData = useSelector((state) => state[info.id].storage.memo);
   const memoRows = useSelector(memoRowsSelector);
   const inputRef = useRef();
@@ -198,18 +189,12 @@ function Memo() {
           <SelectRow
             divider
             primary="우클릭 메뉴 호출 범위"
-            value={contextRange}
-            action={$setContextRange}
+            name="contextRange"
           >
             <MenuItem value="articleItem">게시글</MenuItem>
             <MenuItem value="nickname">닉네임</MenuItem>
           </SelectRow>
-          <SelectRow
-            divider
-            primary="메모 모양"
-            value={variant}
-            action={$setVariant}
-          >
+          <SelectRow divider primary="메모 모양" name="variant">
             <MenuItem value="badge">둥근 뱃지</MenuItem>
             <MenuItem value="text">텍스트</MenuItem>
             <MenuItem value="popper">마우스 호버 아이콘</MenuItem>
@@ -219,8 +204,7 @@ function Memo() {
             divider
             primary="메모 클릭 시 수정"
             secondary="메모를 클릭 하면 수정 메뉴를 보여줍니다."
-            value={memoAsBtn}
-            action={$toggleMemoAsBtn}
+            name="memoAsBtn"
           />
           <BaseRow
             divider

@@ -25,7 +25,7 @@ import {
 } from 'constants/selector';
 
 import { EmoticonInfo, ImageInfo } from '../Model';
-import { $toggleDownloadOrigin, setOpen } from '../slice';
+import { $set, setOpen } from '../slice';
 import info from '../info';
 import QueuedImageListItem from './QueuedImageListItem';
 
@@ -194,7 +194,11 @@ function ImageSelector({ open, onConfirm }) {
           control={
             <Switch
               checked={downloadOrigin}
-              onChange={() => dispatch($toggleDownloadOrigin())}
+              onChange={() =>
+                dispatch(
+                  $set({ key: 'downloadOrigin', value: !downloadOrigin }),
+                )
+              }
             />
           }
         />

@@ -4,13 +4,15 @@ import { useDispatch } from 'react-redux';
 import { ListItemText, Select } from '@mui/material';
 
 import BaseRow from './BaseRow';
+import { useConfigValue } from '../hooks';
 
 const SelectRow = forwardRef(
   (
-    { divider, nested, primary, secondary, children, value, action, onChange },
+    { divider, nested, primary, secondary, children, onChange, ...config },
     ref,
   ) => {
     const dispatch = useDispatch();
+    const [value, action] = useConfigValue(config);
 
     const handleChange = useCallback(
       (e) => {
@@ -45,6 +47,7 @@ const RowPropTypes = {
   nested: PropTypes.bool,
   primary: PropTypes.node,
   secondary: PropTypes.node,
+  name: PropTypes.string,
   value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   action: PropTypes.func,
   onChange: PropTypes.func,

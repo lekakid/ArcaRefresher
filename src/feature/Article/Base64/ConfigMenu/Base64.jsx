@@ -1,5 +1,4 @@
 import { memo } from 'react';
-import { useSelector } from 'react-redux';
 import {
   List,
   Paper,
@@ -13,24 +12,15 @@ import {
 import { KeyIcon } from 'component';
 import { SwitchRow } from 'core/ConfigMenu/component';
 
-import {
-  $toggleAutoDecode,
-  $toggleClipboardDecode,
-  $toggleEnabled,
-} from '../slice';
 import info from '../info';
 
 function Base64() {
-  const { enabled, autoDecode, clipboardDecode } = useSelector(
-    (state) => state[info.id].storage,
-  );
-
   return (
     <>
       <Typography variant="subtitle1">{info.name}</Typography>
       <Paper>
         <List disablePadding>
-          <SwitchRow primary="사용" value={enabled} action={$toggleEnabled} />
+          <SwitchRow primary="사용" name="enabled" />
         </List>
       </Paper>
       <Typography variant="subtitle2">디코딩</Typography>
@@ -40,14 +30,12 @@ function Base64() {
             divider
             primary="자동 복호화"
             secondary="원문이 링크인 코드를 자동으로 복호화합니다."
-            value={autoDecode}
-            action={$toggleAutoDecode}
+            name="autoDecode"
           />
           <SwitchRow
             primary="복사된 텍스트 복호화"
             secondary="복사한 텍스트가 복호화 될 것 같으면 맞는 메뉴를 보여줍니다."
-            value={clipboardDecode}
-            action={$toggleClipboardDecode}
+            name="clipboardDecode"
           />
         </List>
       </Paper>

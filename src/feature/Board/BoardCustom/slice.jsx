@@ -1,6 +1,5 @@
-import { createSlice } from '@reduxjs/toolkit';
-
 import { getValue } from 'store/storage';
+import createConfigSlice from 'store/createConfigSlice';
 import info from './info';
 
 const defaultStorage = {
@@ -48,45 +47,9 @@ function updater(storage, defaultValue) {
   }
 }
 
-const initialState = {
-  storage: getValue(info.id, defaultStorage, updater),
-};
-
-export const slice = createSlice({
-  name: info.id,
-  initialState,
-  reducers: {
-    // 모양
-    $setUserInfoWith(state, action) {
-      state.storage.userinfoWidth = action.payload;
-    },
-    $toggleRateCount(state) {
-      state.storage.rateCount = !state.storage.rateCount;
-    },
-    // 동작
-    $toggleArticleNewWindow(state) {
-      state.storage.openArticleNewWindow = !state.storage.openArticleNewWindow;
-    },
-    $toggleEnhancedArticleManage(state) {
-      state.storage.enhancedArticleManage =
-        !state.storage.enhancedArticleManage;
-    },
-    // 우클릭
-    $toggleContextMenu(state) {
-      state.storage.contextMenuEnabled = !state.storage.contextMenuEnabled;
-    },
-  },
+const slice = createConfigSlice(info, {
+  defaultStorage,
+  updater,
 });
 
-export const {
-  // 모양
-  $setUserInfoWith,
-  $toggleRateCount,
-  // 동작
-  $toggleArticleNewWindow,
-  $toggleEnhancedArticleManage,
-  // 우클릭 메뉴
-  $toggleContextMenu,
-} = slice.actions;
-
-export default [info.id, slice.reducer];
+export default slice.entry;
