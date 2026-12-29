@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 
-import { useOpenState } from 'feature/Menu/ConfigMenu/hooks';
-import { useSnackbarAlert } from 'feature/Menu/SnackbarAlert';
+import { useOpenState } from 'core/ConfigMenu/hooks';
+import { useSnackbarAlert } from 'core/SnackbarAlert';
 import { useContent } from 'core/ContentCollector';
 
 import useArcaShortKeyBlocker from './useArcaShortKeyBlocker';

@@ -12,7 +12,7 @@ import {
 } from '@mui/material';
 
 import { KeyIcon } from 'component';
-import { SelectRow } from 'feature/Menu/ConfigMenu/component';
+import { SelectRow } from 'core/ConfigMenu/component';
 import { $setInteraction } from '../slice';
 
 import info from '../info';

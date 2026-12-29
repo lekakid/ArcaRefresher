@@ -4,7 +4,7 @@ import PropTypes from 'prop-types';
 import { downloadZip } from 'client-zip';
 import streamSaver from 'streamsaver';
 
-import { useSnackbarAlert } from 'feature/Menu/SnackbarAlert';
+import { useSnackbarAlert } from 'core/SnackbarAlert';
 import { useContent } from 'core/ContentCollector';
 import { request } from 'func/http';
 

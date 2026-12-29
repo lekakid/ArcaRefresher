@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { useSelector } from 'react-redux';
 import { Collapse, List, Paper, Typography } from '@mui/material';
 
-import { SwitchRow } from 'feature/Menu/ConfigMenu/component';
+import { SwitchRow } from 'core/ConfigMenu/component';
 
 import {
   $toggleBlockAll,

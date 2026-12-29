@@ -18,7 +18,7 @@ import {
   SelectRow,
   DataGridRow,
   SwitchRow,
-} from 'feature/Menu/ConfigMenu/component';
+} from 'core/ConfigMenu/component';
 import { FOREGROUND, open } from 'func/window';
 
 import info from '../info';

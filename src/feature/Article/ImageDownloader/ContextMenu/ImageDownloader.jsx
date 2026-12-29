@@ -8,8 +8,8 @@ import ImageIcon from '@mui/icons-material/Image';
 import streamSaver from 'streamsaver';
 
 import { ARTICLE_GIFS, ARTICLE_IMAGES } from 'constants/selector';
-import { useContextMenuTrigger } from 'feature/Menu/ContextMenu/hooks';
-import { useSnackbarAlert } from 'feature/Menu/SnackbarAlert';
+import { useContextMenuTrigger } from 'core/ContextMenu/hooks';
+import { useSnackbarAlert } from 'core/SnackbarAlert';
 import { useContent } from 'core/ContentCollector';
 import { request } from 'func/http';
 

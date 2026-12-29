@@ -15,7 +15,7 @@ import {
   SliderRow,
   SwitchRow,
   TextFieldRow,
-} from 'feature/Menu/ConfigMenu/component';
+} from 'core/ConfigMenu/component';
 import info from '../info';
 import {
   // 모양

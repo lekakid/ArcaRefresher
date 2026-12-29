@@ -1,7 +1,7 @@
 import ArticleIcon from '@mui/icons-material/Article';
 
 import ArticleMenu from './ArticleMenu';
-import group from '../../group.jsx';
+import group from '../../menuGroup.jsx';
 import info from '../info';
 
 export default {

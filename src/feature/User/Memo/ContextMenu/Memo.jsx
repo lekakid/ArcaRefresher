@@ -8,7 +8,7 @@ import {
   USER_INFO,
   USER_MENTION,
 } from 'constants/selector';
-import { useContextMenuTrigger } from 'feature/Menu/ContextMenu/hooks';
+import { useContextMenuTrigger } from 'core/ContextMenu/hooks';
 import { ArcaUser } from 'func/user';
 
 import { setInputUser } from '../slice';

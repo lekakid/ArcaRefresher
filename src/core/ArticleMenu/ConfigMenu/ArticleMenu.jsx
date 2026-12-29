@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { useSelector } from 'react-redux';
 import { List, MenuItem, Paper, Typography } from '@mui/material';
 
-import { SelectRow } from 'feature/Menu/ConfigMenu/component';
+import { SelectRow } from 'core/ConfigMenu/component';
 
 import { $setPosition } from '../slice';
 

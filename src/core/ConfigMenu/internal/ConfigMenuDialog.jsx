@@ -18,6 +18,7 @@ import MenuIcon from '@mui/icons-material/Menu';
 
 import { ModuleLoadBoundary } from 'core/ModuleLoadBoundary';
 import coreGroupInfo from 'core/group';
+import menuGroupInfo from 'core/menuGroup';
 
 import DrawerGroup from './DrawerGroup';
 import DrawerItem from './DrawerItem';
@@ -29,9 +30,11 @@ const groupInfos = import.meta.glob(
   ['/src/feature/*/group.jsx', '!/src/feature/_*/**'],
   { eager: true, import: 'default' },
 );
-const groupList = [...Object.values(groupInfos), coreGroupInfo].sort(
-  (a, b) => a.order - b.order,
-);
+const groupList = [
+  ...Object.values(groupInfos),
+  menuGroupInfo,
+  coreGroupInfo,
+].sort((a, b) => a.order - b.order);
 
 // 설정 메뉴 정보 (feature/{GROUP_NAME}/{FEATURE_NAME}/ConfigMenu/index.jsx)
 const menuInfos = import.meta.glob(

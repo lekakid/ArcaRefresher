@@ -19,7 +19,7 @@ import {
 import RefreshIcon from '@mui/icons-material/Refresh';
 
 import { KeyIcon } from 'component';
-import { SwitchRow } from 'feature/Menu/ConfigMenu/component';
+import { SwitchRow } from 'core/ConfigMenu/component';
 
 import { $setKey, $resetKey, $resetKeyMap, $toggleEnabled } from '../slice';
 import actionTable from '../actionTable';

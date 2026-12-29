@@ -11,7 +11,7 @@ import {
 } from '@mui/material';
 
 import { KeyIcon } from 'component';
-import { SwitchRow } from 'feature/Menu/ConfigMenu/component';
+import { SwitchRow } from 'core/ConfigMenu/component';
 
 import {
   $toggleAutoDecode,

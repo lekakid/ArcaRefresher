@@ -1,7 +1,7 @@
 import MouseIcon from '@mui/icons-material/Mouse';
 
 import ContextMenu from './ContextMenu';
-import group from '../../group.jsx';
+import group from '../../menuGroup.jsx';
 import info from '../info';
 
 export default {

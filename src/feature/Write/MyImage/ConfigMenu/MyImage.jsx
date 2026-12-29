@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { useSelector } from 'react-redux';
 import { List, ListItemText, Paper, Typography } from '@mui/material';
 
-import { BaseRow, SwitchRow } from 'feature/Menu/ConfigMenu/component';
+import { BaseRow, SwitchRow } from 'core/ConfigMenu/component';
 
 import info from '../info';
 import { $toggleEnabled, $toggleForceLoad } from '../slice';

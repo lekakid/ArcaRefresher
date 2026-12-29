@@ -17,7 +17,7 @@ import {
   SelectRow,
   SwitchRow,
   TextFieldRow,
-} from 'feature/Menu/ConfigMenu/component';
+} from 'core/ConfigMenu/component';
 import { useContent } from 'core/ContentCollector';
 
 import info from '../info';

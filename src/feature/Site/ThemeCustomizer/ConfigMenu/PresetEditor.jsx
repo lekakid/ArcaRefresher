@@ -12,7 +12,7 @@ import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
 import { ColorPickerButton } from 'component';
-import { useBackdropOpacity } from 'feature/Menu/ConfigMenu/hooks';
+import { useBackdropOpacity } from 'core/ConfigMenu/hooks';
 
 const PresetEditor = forwardRef(
   ({ disabled, groupData, defaultPreset, preset, onChange }, ref) => {
