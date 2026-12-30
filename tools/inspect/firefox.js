@@ -1,5 +1,5 @@
 /**
- * run.js --firefox에서만 쓰는 부분. WebDriver BiDi로 설치된 Firefox를 다룬다.
+ * run.js --firefox와 setup.js --firefox에서 쓰는 부분. WebDriver BiDi로 설치된 Firefox를 다룬다.
  * 요청을 막을지는 run.js가 정하고, 여기서는 요청을 받아 돌려주기만 한다.
  */
 import fs from 'node:fs';
@@ -49,20 +49,52 @@ export function explainFirefoxError(error) {
 }
 
 /**
+ * 프로필의 창이 처음부터 지정한 위치에 뜨게 한다.
+ * Firefox에는 위치를 정하는 실행 인자가 없어, 지난 창 위치를 기억하는 파일을 미리 고친다.
+ */
+export function setWindowPosition(dir, { x, y }) {
+  const file = path.join(dir, 'xulstore.json');
+  const store = fs.existsSync(file)
+    ? JSON.parse(fs.readFileSync(file, 'utf8'))
+    : {};
+  const browserWindow = (store['chrome://browser/content/browser.xhtml'] ??=
+    {});
+  browserWindow['main-window'] = {
+    ...browserWindow['main-window'],
+    screenX: String(x),
+    screenY: String(y),
+  };
+  fs.writeFileSync(file, JSON.stringify(store));
+}
+
+/**
  * 창이 처음부터 지정한 위치에 뜨는 임시 프로필을 만들고 경로를 돌려준다.
- * Firefox에는 위치를 정하는 실행 인자가 없어, 지난 창 위치를 기억하는 파일을 미리 넣는다.
  * puppeteer는 직접 넘긴 프로필을 지우지 않으므로 removeFirefoxProfile로 지운다.
  */
-export function createFirefoxProfile({ x, y }) {
+export function createFirefoxProfile(monitor) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'arca-inspect-firefox-'));
-  const position = { screenX: String(x), screenY: String(y) };
-  fs.writeFileSync(
-    path.join(dir, 'xulstore.json'),
-    JSON.stringify({
-      'chrome://browser/content/browser.xhtml': { 'main-window': position },
-    }),
-  );
+  setWindowPosition(dir, monitor);
   return dir;
+}
+
+/**
+ * 브라우저 내부(chrome) 문맥에서 실행하고 원시값 결과를 돌려준다.
+ * 시스템 접근을 허용해 띄운 Firefox에서만 된다.
+ */
+export async function evaluateInChrome(browser, expression) {
+  const { connection } = browser;
+  const tree = await connection.send('browsingContext.getTree', {
+    'moz:scope': 'chrome',
+  });
+  const { result } = await connection.send('script.evaluate', {
+    expression,
+    target: { context: tree.result.contexts[0].context },
+    awaitPromise: true,
+  });
+  if (result.type === 'exception') {
+    throw new Error(result.exceptionDetails.text);
+  }
+  return result.result.value;
 }
 
 /** 브라우저가 막 끝나 파일이 아직 잠겨 있을 수 있어 잠시 재시도한다. */
