@@ -66,7 +66,6 @@ function TableView({
   textEditable,
   noRowsText,
   columns,
-  columnVisibilityModel,
   rows,
   onModeChange,
   onChangeRow,
@@ -84,14 +83,7 @@ function TableView({
     }
   }, [editingCell]);
 
-  const visibleColumns = useMemo(
-    () => columns.filter((col) => columnVisibilityModel?.[col.field] !== false),
-    [columns, columnVisibilityModel],
-  );
-  const flexTotal = visibleColumns.reduce(
-    (sum, col) => sum + (col.flex ?? 0),
-    0,
-  );
+  const flexTotal = columns.reduce((sum, col) => sum + (col.flex ?? 0), 0);
 
   const currentPage = Math.min(
     page,
@@ -182,7 +174,7 @@ function TableView({
                 onChange={handleSelectAll}
               />
             </TableCell>
-            {visibleColumns.map((col) => (
+            {columns.map((col) => (
               <TableCell
                 key={col.field}
                 sx={{
@@ -199,7 +191,7 @@ function TableView({
         <TableBody>
           {pagedRows.length === 0 ? (
             <TableRow sx={{ height: 120 }}>
-              <TableCell colSpan={visibleColumns.length + 1} align="center">
+              <TableCell colSpan={columns.length + 1} align="center">
                 {noRowsText}
               </TableCell>
             </TableRow>
@@ -212,7 +204,7 @@ function TableView({
                     onChange={() => handleSelectRow(row.id)}
                   />
                 </TableCell>
-                {visibleColumns.map((col) => {
+                {columns.map((col) => {
                   const isEditing =
                     editingCell?.rowId === row.id &&
                     editingCell?.field === col.field;
@@ -252,9 +244,10 @@ function TableView({
 }
 
 function TextView({ rows, columns, onChange, onModeChange }) {
-  const [text, setText] = useState(
-    () =>
-      rows.map((row) => Object.values(row).join(DELIMITER)).join('\n') || '',
+  const [text, setText] = useState(() =>
+    rows
+      .map((row) => columns.map(({ field }) => row[field]).join(DELIMITER))
+      .join('\n'),
   );
   const [error, setError] = useState(false);
 
@@ -269,6 +262,8 @@ function TextView({ rows, columns, onChange, onModeChange }) {
       const nextRows = rowStrings.map((rowString) => {
         const entries = rowString
           .split(DELIMITER)
+          // 닉네임 칸이 있던 예전 텍스트도 받도록 남는 칸은 버린다.
+          .slice(0, columns.length)
           .map((value, index) => [columns[index].field, value]);
         return Object.fromEntries(entries);
       });
@@ -316,7 +311,6 @@ const DataGridRow = forwardRef(
       secondary,
       rows,
       columns,
-      columnVisibilityModel,
       textEditable,
       noRowsText,
       onChangeRow,
@@ -349,7 +343,6 @@ const DataGridRow = forwardRef(
           <TableView
             rows={rows}
             columns={columns}
-            columnVisibilityModel={columnVisibilityModel}
             textEditable={textEditable}
             noRowsText={noRowsText}
             onModeChange={handleMode}
@@ -369,7 +362,6 @@ DataGridRow.propTypes = {
   secondary: PropTypes.node,
   rows: PropTypes.array,
   columns: PropTypes.array,
-  columnVisibilityModel: PropTypes.object,
   textEditable: PropTypes.bool,
   noRowsText: PropTypes.string,
   onChangeRow: PropTypes.func,

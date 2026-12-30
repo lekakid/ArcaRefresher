@@ -20,6 +20,7 @@ import { useOpenState } from 'core/ConfigMenu/hooks';
 import { saveBlob } from 'func/download';
 import { FOREGROUND, open } from 'func/window';
 
+import cleanText from '../cleanText';
 import info from '../info';
 import { readNicks } from '../nicks';
 import { $setMemo, $setMemoList } from '../slice';
@@ -81,15 +82,7 @@ const columns = [
   },
   { field: 'msg', headerName: '메모 메세지', flex: 2, editable: true },
   { field: 'color', headerName: '메모 색상', flex: 1, editable: true },
-  { field: 'nick' },
 ];
-
-const columnVisibilityModel = {
-  id: true,
-  msg: true,
-  color: true,
-  nick: false,
-};
 
 function Memo() {
   const dispatch = useDispatch();
@@ -116,8 +109,9 @@ function Memo() {
     () =>
       Object.entries(memoData).map(([key, { msg = '', color = '' }]) => ({
         id: key,
-        msg,
-        color,
+        // 예전에 저장된 메모에는 '::'가 있을 수 있다.
+        msg: cleanText(msg),
+        color: cleanText(color),
         nick: Object.hasOwn(nicks, key) ? nicks[key] : '',
       })),
     [memoData, nicks],
@@ -256,7 +250,6 @@ function Memo() {
         textEditable
         rows={memoRows}
         columns={columns}
-        columnVisibilityModel={columnVisibilityModel}
         noRowsText="저장된 메모가 없습니다."
         onChangeRow={handleChangeMemoRow}
         onChangeRows={handleChangeMemoRows}

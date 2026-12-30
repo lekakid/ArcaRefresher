@@ -21,6 +21,7 @@ import { AuthorTag } from 'component';
 import { ArcaUser } from 'func/user';
 
 import TwitterPicker from './TwitterPicker';
+import { collapseColons } from './cleanText';
 import info from './info';
 import { $setMemo, setInputUser } from './slice';
 
@@ -36,7 +37,7 @@ function MemoInput() {
   const [anchorEl, setAnchorEl] = useState(null);
 
   const handleMsgChange = useCallback((e) => {
-    setMsg(e.target.value);
+    setMsg(collapseColons(e.target.value));
   }, []);
 
   const handleColorChange = useCallback((input) => {

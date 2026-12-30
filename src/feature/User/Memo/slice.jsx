@@ -1,6 +1,8 @@
 import { deleteValue, getValue } from 'store/storage';
 import createConfigSlice from 'store/createConfigSlice';
 import { map } from 'store/sync/rules';
+
+import cleanText from './cleanText';
 import info from './info';
 
 const defaultStorage = {
@@ -13,6 +15,11 @@ const defaultStorage = {
 
 const isObject = (value) =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
+
+const cleanMemo = (item) =>
+  Object.fromEntries(
+    Object.entries(item).map(([key, value]) => [key, cleanText(value)]),
+  );
 
 // 닉네임은 캐시(nicks.jsx)로 옮겼다. 원격, 가져온 파일에도 쓰므로 여기서는 지우기만 한다.
 function removeNick(memo) {
@@ -71,7 +78,8 @@ const slice = createConfigSlice(info, {
   },
   reducers: {
     $setMemo(state, action) {
-      const { user, memo } = action.payload;
+      const { user } = action.payload;
+      const memo = cleanMemo(action.payload.memo);
       if (memo.msg === '' && memo.color === '') {
         delete state.storage.memo[user];
         return;
@@ -80,7 +88,12 @@ const slice = createConfigSlice(info, {
       state.storage.memo[user] = memo;
     },
     $setMemoList(state, action) {
-      state.storage.memo = action.payload;
+      state.storage.memo = Object.fromEntries(
+        Object.entries(action.payload).map(([user, memo]) => [
+          user,
+          cleanMemo(memo),
+        ]),
+      );
     },
     setInputUser(state, action) {
       state.inputUser = action.payload;
