@@ -24,6 +24,7 @@ import cleanText from '../cleanText';
 import info from '../info';
 import { readNicks } from '../nicks';
 import { $setMemo, $setMemoList } from '../slice';
+import MemoColor from './MemoColor';
 
 const HALF_ID = /^#[0-9]{8}$/;
 const IP_ID = /^[0-9]{1,3}\.[0-9]{1,3}$/;
@@ -81,7 +82,12 @@ const columns = [
     renderCell: userRenderer,
   },
   { field: 'msg', headerName: '메모 메세지', flex: 2, editable: true },
-  { field: 'color', headerName: '메모 색상', flex: 1, editable: true },
+  {
+    field: 'color',
+    headerName: '메모 색상',
+    flex: 1,
+    renderCell: ({ row }) => <MemoColor row={row} />,
+  },
 ];
 
 function Memo() {
