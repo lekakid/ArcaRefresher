@@ -7,6 +7,7 @@ import info from './info';
 import {
   NavigationMuter,
   BoardMuter,
+  ChannelListMuter,
   SidebarMuter,
   ArticleMuter,
   CommentMuter,
@@ -29,6 +30,7 @@ export default function Mute() {
     <>
       <NavigationMuter />
       <BoardMuter />
+      <ChannelListMuter />
       <SidebarMuter />
       <ArticleMuter />
       <CommentMuter />
