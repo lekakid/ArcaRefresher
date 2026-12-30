@@ -25,6 +25,18 @@ const srcAliases = [
   replacement: path.join(srcDir, name),
 }));
 
+// 다음 마이너 버전에 한국 시간의 빌드 시각을 붙인다. 예: 3.45.0.nightly.202612301021
+// 업데이트로 인식되도록 뒤에 나온 빌드의 버전이 항상 더 커야 한다.
+function getNightlyVersion() {
+  const [major, minor] = pkg.version.split('.').map(Number);
+  const time = new Date(Date.now() + 9 * 60 * 60 * 1000)
+    .toISOString()
+    .replace(/\D/g, '')
+    .slice(0, 12);
+
+  return `${major}.${minor + 1}.0.nightly.${time}`;
+}
+
 // tools/inspect가 여러 dev 서버 중 자기 폴더의 서버를 찾을 때 쓴다.
 const inspectRoot = {
   name: 'inspect-root',
@@ -75,7 +87,7 @@ export default defineConfig(({ mode }) => {
           entry: 'src/index.jsx',
           userscript: {
             ...nightly,
-            version: `${pkg.version}.nightly.${Date.now()}`,
+            version: getNightlyVersion(),
           },
           build: {
             fileName: 'ArcaRefresher.nightly.user.js',
