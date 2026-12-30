@@ -4,6 +4,8 @@ import { Box, IconButton, InputAdornment, TextField } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import DoneIcon from '@mui/icons-material/Done';
 
+import { createInputKeyHandler } from 'func/keyboard';
+
 import { folderNameRegex } from '../folderName';
 
 // 버튼을 누를 때 입력칸이 포커스를 잃어 취소되지 않게 함
@@ -28,25 +30,10 @@ function FolderNameInput({ initialValue, validate, onDone, onCancel }) {
     setText(e.target.value);
   };
 
-  const handleKeyDown = (e) => {
-    // 한글 조합 중의 Enter, Esc는 무시. 다이얼로그에도 전달하지 않는다.
-    if (e.nativeEvent.isComposing) {
-      e.stopPropagation();
-      return;
-    }
-    if (e.key === 'Escape') {
-      // 입력만 취소하고 다이얼로그는 닫지 않음
-      e.preventDefault();
-      e.stopPropagation();
-      onCancel(true);
-      return;
-    }
-    if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
-      // 되돌려 받은 포커스의 버튼이 눌리지 않게 함
-      e.preventDefault();
-      submit();
-    }
-  };
+  const handleKeyDown = createInputKeyHandler({
+    onSubmit: submit,
+    onCancel: () => onCancel(true),
+  });
 
   // 한글 조합이 끝나며 생기는 blur도 저장하지 않고 취소만 한다.
   const handleBlur = (e) => {

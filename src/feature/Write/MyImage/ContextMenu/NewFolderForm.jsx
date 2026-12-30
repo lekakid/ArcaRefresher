@@ -4,6 +4,7 @@ import PropTypes from 'prop-types';
 import { Box, Button, Checkbox, TextField, Typography } from '@mui/material';
 
 import { useChannelNames } from 'core/ChannelName';
+import { createInputKeyHandler } from 'func/keyboard';
 
 import { folderNameRegex } from '../folderName';
 import info from '../info';
@@ -44,23 +45,10 @@ function NewFolderForm({ slug, channelName, onSubmit, onCancel }) {
     if (!disabled) onSubmit(name);
   };
 
-  const handleKeyDown = (e) => {
-    // 한글 조합 중의 Enter, Esc는 무시. 다이얼로그에도 전달하지 않는다.
-    if (e.nativeEvent.isComposing) {
-      e.stopPropagation();
-      return;
-    }
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      e.stopPropagation();
-      onCancel();
-      return;
-    }
-    if (e.key === 'Enter' && e.target.type === 'text') {
-      e.preventDefault();
-      submit();
-    }
-  };
+  const handleKeyDown = createInputKeyHandler({
+    onSubmit: submit,
+    onCancel,
+  });
 
   return (
     <Box sx={{ px: 3, py: 1 }} onKeyDown={handleKeyDown}>

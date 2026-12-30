@@ -70,7 +70,7 @@ function parseHeaders(text = '') {
 }
 
 // Retry-After(초 또는 HTTP 날짜)를 밀리초로 바꾼다. 없거나 잘못되면 null이다.
-function parseRetryAfter(value) {
+export function parseRetryAfter(value) {
   if (!value) return null;
   if (/^\d+$/.test(value)) return Number(value) * 1000;
 

@@ -4,6 +4,8 @@ import { Box, IconButton, TextField } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import DoneIcon from '@mui/icons-material/Done';
 
+import { createInputKeyHandler } from 'func/keyboard';
+
 import { outlinedIconSx } from './util';
 
 // 버튼을 누를 때 입력칸의 포커스와 화면 키보드를 유지
@@ -37,24 +39,10 @@ function GroupNameInput({
       document.removeEventListener('pointerdown', handlePointerDown, true);
   }, [cancelOnOutside, onCancel]);
 
-  const handleKeyDown = (e) => {
-    // 한글 조합 중의 Enter, Escape는 무시. 다이얼로그에도 전달하지 않는다.
-    if (e.nativeEvent.isComposing) {
-      e.stopPropagation();
-      return;
-    }
-    if (e.key === 'Escape') {
-      // 입력만 취소하고 다이얼로그는 닫지 않음
-      e.preventDefault();
-      e.stopPropagation();
-      onCancel();
-      return;
-    }
-    if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
-      e.preventDefault();
-      onSubmit(text);
-    }
-  };
+  const handleKeyDown = createInputKeyHandler({
+    onSubmit: () => onSubmit(text),
+    onCancel,
+  });
 
   return (
     <Box

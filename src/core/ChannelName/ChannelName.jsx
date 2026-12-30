@@ -11,6 +11,7 @@ import { useLoadChecker } from 'core/LoadChecker';
 
 import { addNames, loadNames } from './cache';
 import { collectIcon } from './icon';
+import { getCurrentSlug, isChannelListPage } from './page';
 import { getSlug, readMenuName, toNames } from './parse';
 
 // 방문한 페이지에서 [slug, 이름] 목록을 읽는 함수들
@@ -26,12 +27,6 @@ const readBadges = () =>
     (a) => [getSlug(a), a.title],
   );
 
-// 현재 페이지의 채널 slug. 채널 페이지가 아니면 null
-const getCurrentSlug = () => {
-  const slug = window.location.pathname.match(/^\/b\/([^/]+)/)?.[1];
-  return slug && slug !== 'my' ? slug : null;
-};
-
 const readCurrentChannel = () => {
   const slug = getCurrentSlug();
   const title = document.querySelector('.board-title .title');
@@ -39,7 +34,7 @@ const readCurrentChannel = () => {
 };
 
 const readChannelList = () => {
-  if (!/^\/channels\/?$/.test(window.location.pathname)) return [];
+  if (!isChannelListPage()) return [];
 
   return [
     ...document.querySelectorAll('.board-item a.title[data-channel-name]'),

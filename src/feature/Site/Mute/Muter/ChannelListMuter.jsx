@@ -4,6 +4,7 @@ import { GlobalStyles } from '@mui/material';
 
 import { FULL_LOADED } from 'constants/selector';
 import { useChannelNames } from 'core/ChannelName';
+import { isChannelListPage } from 'core/ChannelName/page';
 import { getSlug } from 'core/ChannelName/parse';
 import { useLoadChecker } from 'core/LoadChecker';
 
@@ -22,8 +23,6 @@ const channelListStyles = (
   />
 );
 
-const isChannelList = () => /^\/channels\/?$/.test(window.location.pathname);
-
 function ChannelListMuter() {
   const fullLoaded = useLoadChecker(FULL_LOADED);
 
@@ -32,7 +31,7 @@ function ChannelListMuter() {
 
   // 채널 목록 페이지 뮤트
   useLayoutEffect(() => {
-    if (!fullLoaded || !isChannelList()) return undefined;
+    if (!fullLoaded || !isChannelListPage()) return undefined;
 
     const regex = new RegExp(channelFilter.join('|') || '(?!)');
     const mutedItems = [
@@ -54,7 +53,7 @@ function ChannelListMuter() {
     };
   }, [fullLoaded, channelFilter, channelNames]);
 
-  return isChannelList() ? channelListStyles : null;
+  return isChannelListPage() ? channelListStyles : null;
 }
 
 export default ChannelListMuter;

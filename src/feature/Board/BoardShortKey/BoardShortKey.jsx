@@ -4,11 +4,16 @@ import { useShortKey } from 'core/ShortKey/hooks';
 
 import info from './info';
 
+// 게시물 화면 아래 목록의 게시물 링크
+const ARTICLE_LINKS =
+  '.article-view a.vrow:not(.notice):not(.filtered), .article-view div.vrow:not(.filtered) a.hybrid-title';
+
 function write() {
   document.querySelector('.btn-arca-article-write')?.click();
 }
 
-function prevCategory() {
+// step은 이전이면 -1, 다음이면 1
+function moveCategory(step) {
   const categoryUrlList = [
     ...document.querySelectorAll('.board-category .item a'),
   ].map((e) => e.href);
@@ -16,86 +21,47 @@ function prevCategory() {
     '.board-category .item a.active',
   ).href;
 
-  const targeIndex =
-    (categoryUrlList.length + categoryUrlList.indexOf(currentCategory) - 1) %
+  const targetIndex =
+    (categoryUrlList.length + categoryUrlList.indexOf(currentCategory) + step) %
     categoryUrlList.length;
-  window.location.href = categoryUrlList[targeIndex];
+  window.location.href = categoryUrlList[targetIndex];
 }
 
-function nextCategory() {
-  const categoryUrlList = [
-    ...document.querySelectorAll('.board-category .item a'),
-  ].map((e) => e.href);
-  const currentCategory = document.querySelector(
-    '.board-category .item a.active',
-  ).href;
-
-  const targeIndex =
-    (categoryUrlList.indexOf(currentCategory) + 1) % categoryUrlList.length;
-  window.location.href = categoryUrlList[targeIndex];
-}
-
-function prev() {
+// step은 이전이면 -1, 다음이면 1
+function moveArticle(step) {
   const token = window.location.pathname.split('/');
   if (token.length > 3) {
     // 게시물 뷰
-    const articleList = [
-      ...document.querySelectorAll(
-        '.article-view a.vrow:not(.notice):not(.filtered), .article-view div.vrow:not(.filtered) a.hybrid-title',
-      ),
-    ];
+    const articleList = [...document.querySelectorAll(ARTICLE_LINKS)];
+    // 이전 게시물은 뒤에서부터 찾는다.
+    if (step < 0) articleList.reverse();
 
     // 조회중인 게시물 검색
-    while (articleList.length > 0) {
-      const article = articleList.pop();
-      if (article.closest('.active')) {
-        break;
-      }
-    }
+    const index = articleList.findIndex((article) =>
+      article.closest('.active'),
+    );
 
     // 그 다음 게시물
-    if (articleList.length > 0) {
-      const article = articleList.pop();
-      unsafeWindow.location = article.href;
+    const target = index < 0 ? undefined : articleList[index + 1];
+    if (target) {
+      unsafeWindow.location = target.href;
       return;
     }
   }
   const currentPage = document.querySelector(
     '.article-list~.pagination-wrapper .active',
   );
-  currentPage.previousElementSibling?.querySelector('a').click();
+  const sibling =
+    step < 0
+      ? currentPage.previousElementSibling
+      : currentPage.nextElementSibling;
+  sibling?.querySelector('a').click();
 }
 
-function next() {
-  const token = window.location.pathname.split('/');
-  if (token.length > 3) {
-    // 게시물 뷰
-    const articleList = [
-      ...document.querySelectorAll(
-        '.article-view a.vrow:not(.notice):not(.filtered), .article-view div.vrow:not(.filtered) a.hybrid-title',
-      ),
-    ].reverse();
-
-    // 조회중인 게시물 검색
-    while (articleList.length > 0) {
-      const article = articleList.pop();
-      if (article.closest('.active')) {
-        break;
-      }
-    }
-
-    // 그 다음 게시물
-    if (articleList.length > 0) {
-      const article = articleList.pop();
-      unsafeWindow.location = article.href;
-      return;
-    }
-  }
-  const currentPage = document.querySelector(
-    '.article-list~.pagination-wrapper .active',
-  );
-  currentPage.nextElementSibling?.querySelector('a').click();
-}
+const prevCategory = () => moveCategory(-1);
+const nextCategory = () => moveCategory(1);
+const prev = () => moveArticle(-1);
+const next = () => moveArticle(1);
 
 function goBoard() {
   const url = new URL(window.location.href);

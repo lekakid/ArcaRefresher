@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { refreshChannelNames, useChannelNames } from 'core/ChannelName';
+import { getCurrentSlug } from 'core/ChannelName/page';
 
 import info from './info';
 
@@ -10,8 +11,8 @@ import info from './info';
  * @param {string} folder
  */
 export function isCurrentChannelSlug(folder) {
-  const slug = window.location.pathname.match(/^\/b\/([^/]+)/)?.[1];
-  return slug !== 'my' && slug === folder;
+  const slug = getCurrentSlug();
+  return slug !== null && slug === folder;
 }
 
 /**

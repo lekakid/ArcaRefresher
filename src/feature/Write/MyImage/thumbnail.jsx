@@ -3,7 +3,7 @@
  * 캐시 키는 이미지 주소의 pathname, 값은 Blob이다.
  */
 import { createCache } from 'store/cache';
-import { downloadBlob } from 'func/http';
+import { downloadBlob, parseRetryAfter } from 'func/http';
 import { createThumbnail } from 'func/image';
 import {
   createTable,
@@ -69,13 +69,6 @@ function block(round, retryAfter = 0) {
 function recover(round) {
   // 차단 전에 시작한 요청의 성공은 무시한다.
   if (round === blockRound) pauseTime = PAUSE_MIN;
-}
-
-// Retry-After(초 또는 HTTP 날짜)를 밀리초로 바꾼다. 없거나 잘못되면 0이다.
-function parseRetryAfter(value) {
-  if (!value) return 0;
-  if (/^\d+$/.test(value)) return Number(value) * 1000;
-  return Math.max(Date.parse(value) - Date.now(), 0) || 0;
 }
 
 // 취소되면 바로 던진다.
@@ -247,7 +240,7 @@ async function loadTable(path) {
   if (!response.ok) {
     const { status } = response;
     if (BLOCKED_STATUS.includes(status)) {
-      block(round, parseRetryAfter(response.headers.get('retry-after')));
+      block(round, parseRetryAfter(response.headers.get('retry-after')) ?? 0);
       throw blockedError(true);
     }
     const error = new Error(`HTTP ${status}`);

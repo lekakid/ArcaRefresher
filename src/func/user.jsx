@@ -90,6 +90,16 @@ export function getTargetUser(target) {
   return element ? new ArcaUser(element) : null;
 }
 
+/**
+ * 동시시청 채팅(nc) 데이터에서 보낸 이용자의 data-filter 값을 꺼냅니다.
+ * 형식이 다르면 예외가 납니다.
+ * @param {{ nickname: string }} data
+ * @returns {string}
+ */
+export function getChatUser(data) {
+  return data.nickname.split('data-filter="')[1].split('"')[0];
+}
+
 export function getUserKey(element, index) {
   const comment = element.closest('div.comment-item');
   if (comment) return comment.id;
