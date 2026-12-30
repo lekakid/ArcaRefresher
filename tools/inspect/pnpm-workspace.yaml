@@ -1,0 +1,3 @@
+# Chrome은 run.js가 처음 실행될 때 받으므로 설치 스크립트를 실행하지 않는다
+allowBuilds:
+  puppeteer: false

@@ -2,14 +2,18 @@ import { useEffect, useRef } from 'react';
 import { useSelector } from 'react-redux';
 
 import { NAVIGATION_LOADED, NAVIGATION_MENU } from 'constants/selector';
+import { useChannelNames } from 'core/ChannelName';
+import { getSlug, readMenuName } from 'core/ChannelName/parse';
 import { useLoadChecker } from 'core/LoadChecker';
 
+import { matchChannel } from '../func';
 import { filterSelector } from '../selector';
 
 function NavigationMuter() {
   const navLoaded = useLoadChecker(NAVIGATION_LOADED);
 
   const filter = useSelector(filterSelector);
+  const channelNames = useChannelNames();
   const navRef = useRef(null);
 
   // 채널 상단 메뉴 뮤트
@@ -28,10 +32,11 @@ function NavigationMuter() {
         ...nav.querySelectorAll('li.nav-item.dropdown a.dropdown-item'),
       ];
       channels.forEach((channel) => {
-        const url = new URL(channel.href);
-        const slug = url.pathname.split('/').pop();
+        const slug = getSlug(channel);
+        if (!slug) return;
 
-        if (regex.test(slug)) {
+        const name = readMenuName(channel);
+        if (matchChannel(regex, { slug, name }, channelNames)) {
           channel.style.display = 'none';
         }
       });
@@ -52,7 +57,7 @@ function NavigationMuter() {
       window.removeEventListener('load', muteChannel);
       unmuteChannel();
     };
-  }, [navLoaded, filter.channel]);
+  }, [navLoaded, filter.channel, channelNames]);
 
   return null;
 }

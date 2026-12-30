@@ -5,7 +5,7 @@ import { useSelector } from 'react-redux';
 import { FULL_LOADED } from 'constants/selector';
 
 import { useLoadChecker } from 'core/LoadChecker';
-import { serializeText } from 'func/emoji';
+import { serializeText } from 'func/dom';
 import info from '../info';
 
 function SidebarMuter() {

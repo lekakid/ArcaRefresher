@@ -6,10 +6,11 @@ import { Box, Fade, GlobalStyles } from '@mui/material';
 import { BOARD_LOADED, BOARD } from 'constants/selector';
 import { EVENT_BOARD_REFRESH } from 'constants/event';
 import { useLoadChecker } from 'core/LoadChecker';
-import { useArcaSocket } from 'core/WebSocket';
+import { useArcaSocket, useArcaSocketConnected } from 'core/WebSocket';
 
 import RefreshIndicator from './RefreshProgress';
 import { getNewArticle, updateBoard } from './article';
+import useRefreshTimer from './useRefreshTimer';
 import info from './info';
 
 const refreshStyles = (
@@ -35,27 +36,34 @@ const PAUSE_MANAGEMENT = 'management';
 const PAUSE_UNFOCUS = 'unfocus';
 const PAUSE_API = 'api';
 
+// 툴팁에 표시할 일시정지 이유. 순서대로 표시하며,
+// 볼 수 없는 상태인 PAUSE_UNFOCUS는 제외한다
+const PAUSE_REASONS = [
+  [PAUSE_MANAGEMENT, '게시물 선택 중'],
+  [PAUSE_API, '다른 스크립트가 멈춤'],
+];
+
 function AutoRefresher() {
   const { subscribeSocket, unsubscribeSocket } = useArcaSocket();
   const boardLoaded = useLoadChecker(BOARD_LOADED);
 
-  const { countdown, maxTime, refreshOnArticle, progressPos } = useSelector(
-    (state) => state[info.id].storage,
-  );
+  const {
+    enabled: featureEnabled,
+    refreshOnArticle,
+    progressPos,
+  } = useSelector((state) => state[info.id].storage);
   const { navControlPosition, navControlItemDirection } = useSelector(
     (state) => state.SiteCustom.storage,
   );
   const [board, setBoard] = useState();
   const [pause, setPause] = useState([]);
-  const refreshData = useRef({
-    newArticle: 0, // 반영 안 된 새 게시물 수
-    accTime: 0, // 새 게시물이 없는채로 누적된 시간
-    mouseTimer: undefined, // 마우스 이동 시 동작하는 타이머
-  });
+  const mouseTimer = useRef(null); // 마우스 이동 시 동작하는 타이머
+  const connected = useArcaSocketConnected();
 
-  const enabled = useMemo(() => {
+  // 사용 설정과 현재 페이지 조건을 모두 만족하는지 여부
+  const active = useMemo(() => {
     // 기능 사용 안함
-    if (countdown === 0) return false;
+    if (!featureEnabled) return false;
 
     // 게시판이 로드되지 않음
     if (!boardLoaded) return false;
@@ -81,36 +89,29 @@ function AutoRefresher() {
 
     // 그 외
     return true;
-  }, [boardLoaded, countdown, refreshOnArticle]);
+  }, [boardLoaded, featureEnabled, refreshOnArticle]);
 
-  const tryRefresh = useCallback(async () => {
-    if (refreshData.current.newArticle < 1) {
-      // 설정 안함
-      if (maxTime === -1) return;
-
-      // 시간 누적
-      if (refreshData.current.accTime < maxTime) {
-        refreshData.current.accTime += countdown;
-        return;
-      }
-    }
-
-    // 마우스가 움직였음
-    if (refreshData.current.mouseTimer) return;
-
-    // 게시물 갱신
+  // 새로고침 후 새 게시물 수를 반환한다. 실패하면 null
+  const refresh = useCallback(async () => {
     const newArticles = await getNewArticle();
-    if (!newArticles) return;
-    updateBoard(board, newArticles, 'refreshed');
+    if (!newArticles) return null;
+    const count = updateBoard(board, newArticles, 'refreshed');
     window.dispatchEvent(new Event(EVENT_BOARD_REFRESH));
+    return count;
+  }, [board]);
 
-    // 리셋
-    refreshData.current.newArticle = 0;
-    refreshData.current.accTime = 0;
-  }, [board, countdown, maxTime]);
+  const isMouseMoving = useCallback(() => mouseTimer.current !== null, []);
+
+  const { cycle, notify, restart } = useRefreshTimer({
+    enabled: active && Boolean(board),
+    connected,
+    paused: pause.length > 0,
+    refresh,
+    isBusy: isMouseMoving,
+  });
 
   useEffect(() => {
-    if (!enabled) return undefined;
+    if (!active) return undefined;
     if (!boardLoaded) return undefined;
 
     const boardElement = document.querySelector(BOARD);
@@ -119,35 +120,32 @@ function AutoRefresher() {
 
     // 마우스 이동 이벤트 등록
     const handleMouse = () => {
-      if (refreshData.current.mouseTimer) {
-        clearTimeout(refreshData.current.mouseTimer);
-      }
-
-      refreshData.current.mouseTimer = setTimeout(() => {
-        refreshData.current.mouseTimer = null;
+      clearTimeout(mouseTimer.current);
+      mouseTimer.current = setTimeout(() => {
+        mouseTimer.current = null;
       }, 1000);
     };
     boardElement.addEventListener('mousemove', handleMouse);
 
     return () => boardElement.removeEventListener('mousemove', handleMouse);
-  }, [boardLoaded, enabled]);
+  }, [boardLoaded, active]);
 
   // 웹 소켓 셋업
   useEffect(() => {
     if (!boardLoaded) return undefined;
 
     const onmessage = (type, data) => {
-      if (type === 'na') refreshData.current.newArticle += 1;
+      if (type === 'na') notify();
 
       return data;
     };
 
     subscribeSocket(onmessage);
     return () => unsubscribeSocket(onmessage);
-  }, [boardLoaded, subscribeSocket, unsubscribeSocket]);
+  }, [boardLoaded, notify, subscribeSocket, unsubscribeSocket]);
 
   useEffect(() => {
-    if (!enabled) return undefined;
+    if (!active) return undefined;
     if (!board) return undefined;
 
     // 게시물 관리를 위해 1개 이상 체크한 경우
@@ -177,7 +175,7 @@ function AutoRefresher() {
           ? [...prev, PAUSE_UNFOCUS]
           : prev.filter((p) => p !== PAUSE_UNFOCUS),
       );
-      if (!document.hidden) tryRefresh();
+      if (!document.hidden) restart();
     };
 
     const apiPause = () => {
@@ -197,16 +195,11 @@ function AutoRefresher() {
       board.removeEventListener('click', onManageArticle);
       document.removeEventListener('visibilitychange', onFocusOut);
     };
-  }, [board, enabled, tryRefresh]);
+  }, [board, active, restart]);
 
-  useEffect(() => {
-    if (!enabled) return undefined;
-    if (pause.length > 0) return undefined;
-
-    const timer = setInterval(tryRefresh, countdown * 1000);
-
-    return () => clearInterval(timer);
-  }, [countdown, enabled, pause, tryRefresh]);
+  const pauseReasons = PAUSE_REASONS.filter(([key]) => pause.includes(key)).map(
+    ([, reason]) => reason,
+  );
 
   const samePosition = progressPos === navControlPosition;
   const pos = {
@@ -231,12 +224,14 @@ function AutoRefresher() {
   return (
     <>
       {refreshStyles}
-      <Fade in={enabled && progressPos !== 'hidden'}>
+      <Fade in={active && progressPos !== 'hidden'}>
         <Box>
           <RefreshIndicator
             pos={pos}
-            count={enabled ? countdown : 0}
-            animate={pause.length === 0}
+            placement={progressPos.includes('left') ? 'right' : 'left'}
+            cycle={cycle}
+            connected={connected}
+            pauseReasons={pauseReasons}
           />
         </Box>
       </Fade>

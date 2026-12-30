@@ -1,3 +1,5 @@
+// 다른 모듈의 부작용보다 먼저 실행되도록 항상 첫 번째 import로 둔다.
+import 'core/SingleInstance/lock';
 import { unsafeWindow } from '$';
 import { createRoot } from 'react-dom/client';
 import App from './App';

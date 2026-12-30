@@ -1,6 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
-
-import { getValue } from 'store/storage';
+import createConfigSlice from 'store/createConfigSlice';
 import info from './info';
 
 const defaultStorage = {
@@ -9,27 +7,23 @@ const defaultStorage = {
   channelInfoTable: {},
 };
 
-const initialState = {
-  storage: getValue(info.id, defaultStorage),
-  navChannelInfo: {
-    subs: [],
-    main: [],
-  },
-};
+/** 저장된 정보가 없는 채널의 기본값 */
+export const defaultChannelInfo = { memo: '', groups: [], best: false, cut: 0 };
 
-export const slice = createSlice({
-  name: info.id,
-  initialState,
-  reducers: {
-    $toggleEnabled(state) {
-      state.storage.enabled = !state.storage.enabled;
+const slice = createConfigSlice(info, {
+  defaultStorage,
+  initialState: {
+    navChannelInfo: {
+      subs: [],
+      main: [],
     },
+  },
+  reducers: {
     $addGroup(state, action) {
       const { name } = action.payload;
       if (state.storage.groupList.includes(name)) return;
 
       state.storage.groupList.push(name);
-      state.storage.groupList = state.storage.groupList.sort();
     },
     $renameGroup(state, action) {
       const { prev, next } = action.payload;
@@ -66,9 +60,44 @@ export const slice = createSlice({
         ),
       );
     },
-    $setChannelInfo(state, action) {
-      const { id, info } = action.payload;
-      state.storage.channelInfoTable[id] = info;
+    $setGroupOrder(state, action) {
+      const { order } = action.payload;
+      const { groupList } = state.storage;
+      // 다른 탭에서 추가하거나 지운 그룹이 있어도 목록 자체는 바뀌지 않게 함
+      const known = order.filter((name) => groupList.includes(name));
+      const rest = groupList.filter((name) => !known.includes(name));
+      state.storage.groupList = [...known, ...rest];
+    },
+    $addChannelsToGroup(state, action) {
+      const { ids, name } = action.payload;
+      if (!state.storage.groupList.includes(name)) return;
+
+      const { channelInfoTable } = state.storage;
+      ids.forEach((id) => {
+        const data = { ...defaultChannelInfo, ...channelInfoTable[id] };
+        if (data.groups.includes(name)) return;
+        channelInfoTable[id] = { ...data, groups: [...data.groups, name] };
+      });
+    },
+    // name이 없으면 모든 그룹에서 뺌
+    $removeChannelsFromGroup(state, action) {
+      const { ids, name } = action.payload;
+      const { channelInfoTable } = state.storage;
+      ids.forEach((id) => {
+        const data = channelInfoTable[id];
+        if (!data) return;
+        data.groups = name ? data.groups.filter((g) => g !== name) : [];
+      });
+    },
+    // 바꿀 값만 받음 (memo, best, cut)
+    $updateChannelInfo(state, action) {
+      const { id, changes } = action.payload;
+      const { channelInfoTable } = state.storage;
+      channelInfoTable[id] = {
+        ...defaultChannelInfo,
+        ...channelInfoTable[id],
+        ...changes,
+      };
     },
     setNavChannelInfo(state, action) {
       state.navChannelInfo = action.payload;
@@ -77,12 +106,14 @@ export const slice = createSlice({
 });
 
 export const {
-  $toggleEnabled,
   $addGroup,
   $renameGroup,
   $removeGroup,
-  $setChannelInfo,
+  $setGroupOrder,
+  $addChannelsToGroup,
+  $removeChannelsFromGroup,
+  $updateChannelInfo,
   setNavChannelInfo,
 } = slice.actions;
 
-export default [info.id, slice.reducer];
+export default slice.entry;

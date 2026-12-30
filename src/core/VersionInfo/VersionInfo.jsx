@@ -1,19 +1,16 @@
-import { GM_info, GM_openInTab } from '$';
+import { GM_info } from '$';
 import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Box, Button, IconButton, Snackbar } from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
 
 import { disableStorageSync } from 'store/storage';
 
+import ChangeLogDialog from './ChangeLogDialog';
+import DataFormatCard from './DataFormatCard';
+import StorageStoppedCard from './StorageStoppedCard';
+import UpdateCard from './UpdateCard';
 import info from './info';
-import { $setCheckedVersion, $setLastVersion } from './slice';
-import { compare, getChangeLogUrl } from './func';
-
-const MODE_NONE = 0;
-const MODE_UPGRADE = 1;
-const MODE_DOWNGRADE = -1;
-const MODE_DISABLE_STORAGE = -2;
+import { $setCheckedVersion, $setLastVersion, openChangeLog } from './slice';
+import { compare } from './func';
 
 export default function VersionInfo() {
   const dispatch = useDispatch();
@@ -21,7 +18,10 @@ export default function VersionInfo() {
     (state) => state[info.id].storage,
   );
   const [initialized, setInitialized] = useState(false);
-  const [noti, setNoti] = useState(MODE_NONE);
+  const [stopped, setStopped] = useState(false);
+
+  const { type, diff } = compare(GM_info.script.version, checkedVersion);
+  const updated = diff > 0 && type >= notiLevel;
 
   useEffect(() => {
     // 최초 렌더 시(창을 처음 켰을 때) 마지막으로 로드된 버전 저장
@@ -38,107 +38,41 @@ export default function VersionInfo() {
       // 데이터 동기화 중단
       disableStorageSync();
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setNoti(MODE_DISABLE_STORAGE);
+      setStopped(true);
     }
   }, [initialized, lastVersion]);
 
+  // 알리지 않는 버전 변화(다운그레이드, 알림 수준 미달)는 바로 확인 처리한다
   useEffect(() => {
-    const { type, diff } = compare(GM_info.script.version, checkedVersion);
-    if (diff === 0) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setNoti(MODE_NONE);
-    }
-    if (diff < 0) {
-      setNoti(MODE_DOWNGRADE);
-    }
-    if (diff > 0) {
-      if (type >= notiLevel) {
-        setNoti(MODE_UPGRADE);
-      } else {
-        dispatch($setCheckedVersion(GM_info.script.version));
-      }
-    }
-  }, [checkedVersion, notiLevel, dispatch]);
+    // 다른 버전의 탭이 열린 뒤에는 그 탭의 확인 버전을 덮어쓰지 않는다
+    if (lastVersion !== GM_info.script.version) return;
+    if (diff === 0 || updated) return;
+
+    dispatch($setCheckedVersion(GM_info.script.version));
+  }, [lastVersion, diff, updated, dispatch]);
 
   const handleChangeLog = useCallback(() => {
-    GM_openInTab(getChangeLogUrl(GM_info.script.version));
-    setNoti(MODE_NONE);
+    // 확인 처리하면 checkedVersion이 바뀌므로 창에 먼저 넘긴다
+    dispatch(openChangeLog(checkedVersion));
     dispatch($setCheckedVersion(GM_info.script.version));
-  }, [dispatch]);
-
-  const handleRefresh = useCallback(() => {
-    window.location.reload();
-  }, []);
+  }, [checkedVersion, dispatch]);
 
   const handleClose = useCallback(() => {
-    setNoti(MODE_NONE);
     dispatch($setCheckedVersion(GM_info.script.version));
   }, [dispatch]);
 
-  let message = '';
-  let action;
-  switch (noti) {
-    case MODE_UPGRADE: {
-      message = '리프레셔가 업데이트 되었습니다.';
-      action = (
-        <>
-          <Button
-            size="small"
-            variant="text"
-            color="inherit"
-            onClick={handleChangeLog}
-          >
-            <Box sx={{ fontWeight: 'bold' }}>업데이트 내역</Box>
-          </Button>
-          <IconButton size="small" color="inherit" onClick={handleClose}>
-            <CloseIcon />
-          </IconButton>
-        </>
-      );
-      break;
-    }
-    case MODE_DOWNGRADE: {
-      message = '리프레셔를 다운그레이드 하셨나요?';
-      action = (
-        <Button
-          size="small"
-          variant="text"
-          color="inherit"
-          onClick={handleClose}
-        >
-          <Box sx={{ fontWeight: 'bold' }}>예</Box>
-        </Button>
-      );
-      break;
-    }
-    case MODE_DISABLE_STORAGE: {
-      message = `마지막으로 실행된 스크립트 버전과 이 탭의 스크립트 버전이 일치하지 않습니다.
-        이 경고가 뜨는 동안은 이 탭에서 변경한 메모, 레이아웃 설정 등이 저장되지 않습니다.`;
-      action = (
-        <Button
-          size="small"
-          variant="text"
-          color="inherit"
-          onClick={handleRefresh}
-        >
-          <Box sx={{ fontWeight: 'bold' }}>새로고침</Box>
-        </Button>
-      );
-      break;
-    }
-    default:
-      break;
-  }
-
   return (
-    <Snackbar
-      anchorOrigin={{ horizontal: 'center', vertical: 'bottom' }}
-      slotProps={{
-        clickAwayListener() {},
-      }}
-      open={!!noti}
-      message={message}
-      action={action}
-    />
+    <>
+      <StorageStoppedCard stopped={stopped} />
+      <DataFormatCard />
+      {updated && (
+        <UpdateCard
+          since={checkedVersion}
+          onChangeLog={handleChangeLog}
+          onClose={handleClose}
+        />
+      )}
+      <ChangeLogDialog />
+    </>
   );
 }

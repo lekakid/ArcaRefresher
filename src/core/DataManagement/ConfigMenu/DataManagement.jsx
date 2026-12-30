@@ -1,26 +1,24 @@
 import { GM_deleteValue, GM_getValue, GM_listValues } from '$';
 import { useCallback, useRef, memo } from 'react';
-import {
-  List,
-  ListItemText,
-  Paper,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { ListItemText, TextField, Typography } from '@mui/material';
 import LaunchIcon from '@mui/icons-material/Launch';
-import streamSaver from 'streamsaver';
 
-import { importValues, exportValues, resetValues } from 'store/storage';
-import { BaseRow } from 'feature/Menu/ConfigMenu/component';
+import {
+  INSTALL_ID_KEY,
+  importValues,
+  exportValues,
+  resetValues,
+} from 'store/storage';
+import { clearAllCache } from 'store/cache';
+import { ConfigSection, BaseRow } from 'core/ConfigMenu/component';
 import { useConfirm } from 'component';
+import { saveBlob } from 'func/download';
 
-import info from '../info';
-
-const featureInfos = import.meta.glob(
-  ['/src/feature/*/*/info.jsx', '!/src/feature/_*/**'],
+const moduleInfos = import.meta.glob(
+  ['/src/core/*/info.jsx', '/src/feature/*/*/info.jsx', '!/src/feature/_*/**'],
   { eager: true, import: 'default' },
 );
-const idList = Object.values(featureInfos).map(({ id }) => id);
+const idList = Object.values(moduleInfos).map(({ id }) => id);
 
 function DataManagement() {
   const inputRef = useRef();
@@ -28,7 +26,9 @@ function DataManagement() {
 
   const handleCleaner = useCallback(async () => {
     const keys = GM_listValues();
-    const uselessKeys = keys.filter((key) => !idList.includes(key));
+    const uselessKeys = keys.filter(
+      (key) => key !== INSTALL_ID_KEY && !idList.includes(key),
+    );
     const uselessData = uselessKeys.reduce(
       (acc, key) => ({ ...acc, [key]: GM_getValue(key) }),
       {},
@@ -40,8 +40,8 @@ function DataManagement() {
         <>
           <Typography>다음 데이터들을 삭제합니다.</Typography>
           <Typography variant="caption">
-            _v0, _v1 등의 이름을 가진 데이터는 백업데이터로 삭제해도 문제되지
-            않습니다.
+            _v0, _v1 등의 이름을 가진 데이터는 업데이트 전 백업입니다. 삭제하면
+            이전 버전으로 되돌렸을 때 복원할 수 없습니다.
           </Typography>
           <TextField
             sx={{ my: 2 }}
@@ -82,9 +82,7 @@ function DataManagement() {
   const handleExport = useCallback(() => {
     const data = exportValues();
     const blob = new Blob([data], { type: 'text/plain' });
-    const rs = blob.stream();
-    const filestream = streamSaver.createWriteStream('setting.txt');
-    return rs.pipeTo(filestream);
+    saveBlob(blob, 'setting.txt');
   }, []);
 
   const handleReset = useCallback(async () => {
@@ -95,61 +93,55 @@ function DataManagement() {
     if (!result) return;
 
     resetValues();
+    await clearAllCache();
     window.location.reload();
   }, [confirm]);
 
   return (
     <>
-      <Typography variant="subtitle1">{info.name}</Typography>
-      <Typography variant="subtitle2">데이터 정리</Typography>
-      <Paper>
-        <List disablePadding>
-          <BaseRow
-            header={<ListItemText primary="데이터 정리" />}
-            onClick={handleCleaner}
-          >
-            <LaunchIcon />
-          </BaseRow>
-        </List>
-      </Paper>
-      <Typography variant="subtitle2">설정 관리</Typography>
-      <Paper>
-        <List disablePadding>
-          <BaseRow
-            divider
-            header={
-              <ListItemText
-                primary="설정 가져오기"
-                secondary="⚠ 페이지가 새로고침됩니다."
-              />
-            }
-            onClick={handleImport}
-          >
-            <LaunchIcon />
-            <input
-              ref={inputRef}
-              type="file"
-              accept="text/plain"
-              onChange={handleFileSelect}
-              style={{ display: 'none' }}
+      <ConfigSection title="데이터 정리">
+        <BaseRow
+          header={<ListItemText primary="데이터 정리" />}
+          onClick={handleCleaner}
+        >
+          <LaunchIcon />
+        </BaseRow>
+      </ConfigSection>
+      <ConfigSection title="설정 관리">
+        <BaseRow
+          divider
+          header={
+            <ListItemText
+              primary="설정 가져오기"
+              secondary="⚠ 페이지가 새로고침됩니다."
             />
-          </BaseRow>
-          <BaseRow
-            divider
-            header={<ListItemText primary="설정 내보내기" />}
-            onClick={handleExport}
-          >
-            <LaunchIcon />
-          </BaseRow>
-          <BaseRow
-            divider
-            header={<ListItemText primary="설정 초기화" />}
-            onClick={handleReset}
-          >
-            <LaunchIcon />
-          </BaseRow>
-        </List>
-      </Paper>
+          }
+          onClick={handleImport}
+        >
+          <LaunchIcon />
+          <input
+            ref={inputRef}
+            type="file"
+            accept="text/plain"
+            onChange={handleFileSelect}
+            style={{ display: 'none' }}
+          />
+        </BaseRow>
+        <BaseRow
+          divider
+          header={<ListItemText primary="설정 내보내기" />}
+          onClick={handleExport}
+        >
+          <LaunchIcon />
+        </BaseRow>
+        <BaseRow
+          divider
+          header={<ListItemText primary="설정 초기화" />}
+          onClick={handleReset}
+        >
+          <LaunchIcon />
+        </BaseRow>
+      </ConfigSection>
       {confirmDialog}
     </>
   );

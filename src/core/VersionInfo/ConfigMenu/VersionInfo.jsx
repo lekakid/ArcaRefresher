@@ -1,78 +1,74 @@
 import { GM_info, GM_openInTab } from '$';
 import { useCallback, memo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import {
-  Box,
-  List,
-  Paper,
-  Typography,
-  ListItemText,
-  MenuItem,
-} from '@mui/material';
+import { Box, Typography, ListItemText, MenuItem } from '@mui/material';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import HelpIcon from '@mui/icons-material/Help';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 
-import { BaseRow, SelectRow } from 'feature/Menu/ConfigMenu/component';
+import { ConfigSection, BaseRow, SelectRow } from 'core/ConfigMenu/component';
+import {
+  getFullName,
+  switchInstance,
+  useInstances,
+} from 'core/SingleInstance/instances';
 import { useConfirm } from 'component';
+import { COMMENT_LOSS_WARNING, isWritingComment } from 'func/comment';
 
+import Paragraphs from '../Paragraphs';
 import info from '../info';
-import { $setNotiLevel } from '../slice';
-import { TYPE_MINOR, TYPE_NONE, TYPE_PATCH, getChangeLogUrl } from '../func';
+import { $setCheckedVersion, $setNotiLevel, openChangeLog } from '../slice';
+import { TYPE_MINOR, TYPE_NONE, TYPE_PATCH, compare } from '../func';
 
 function VersionInfo() {
   const dispatch = useDispatch();
-  const [confirm, confirmDialog] = useConfirm();
 
-  const { notiLevel } = useSelector((state) => state[info.id].storage);
+  const { lastVersion, checkedVersion, notiLevel } = useSelector(
+    (state) => state[info.id].storage,
+  );
+  const instances = useInstances();
+  const [confirm, confirmDialog] = useConfirm();
+  const selectable = instances.items.length > 1 && !!instances.runningId;
+
+  const handleInstance = useCallback(
+    async (e) => {
+      const id = e.target.value;
+      if (id === instances.runningId) return;
+
+      const result = await confirm({
+        title: '실행할 리프레셔를 바꾸시겠습니까?',
+        content: (
+          <Paragraphs
+            lines={[
+              '변경하면 페이지가 새로고침됩니다.',
+              isWritingComment() && COMMENT_LOSS_WARNING,
+            ]}
+          />
+        ),
+        buttonList: [
+          { label: '취소', value: false, key: 'Escape', variant: 'text' },
+          { label: '변경', value: true, variant: 'contained' },
+        ],
+      });
+      if (result) switchInstance(id);
+    },
+    [instances.runningId, confirm],
+  );
 
   const handleChangeLog = useCallback(() => {
-    window.open(getChangeLogUrl(GM_info.script.version));
-  }, []);
+    const { version } = GM_info.script;
+    dispatch(openChangeLog(checkedVersion));
+    // 다운그레이드와 저장 중단 상태에서는 확인 처리하지 않는다
+    if (lastVersion === version && compare(version, checkedVersion).diff > 0) {
+      dispatch($setCheckedVersion(version));
+    }
+  }, [lastVersion, checkedVersion, dispatch]);
 
   const handleNotiLevel = useCallback(
-    async (e) => {
-      if (e.target.value === TYPE_NONE) {
-        let result;
-
-        result = await confirm({
-          title: '알림 설정 재확인',
-          content: `업데이트 소식을 알리지 않는다고 선택하신게 맞습니까?`,
-          buttonList: [
-            { label: '예', value: true },
-            { label: '아니오', value: false, variant: 'contained' },
-          ],
-        });
-        if (!result) return;
-
-        result = await confirm({
-          title: '알림 설정 재재확인',
-          content: `귀하가 새로운 기능을 마주했을 때 문의 게시판에 가기 전에
-          이것이 리프레셔 기능인지, 사이트에서 제공하는 기능인지
-          직접 구분 못함에 동의합니까?
-        `,
-          buttonList: [
-            { label: '예', value: false },
-            { label: '아니오', value: true, variant: 'contained' },
-          ],
-        });
-        if (!result) return;
-
-        result = await confirm({
-          title: '알림 설정 재재재확인',
-          content: `앞선 재확인 절차의 문구를 잘 읽었음에 동의합니다.`,
-          buttonList: [
-            { label: '홬인', value: false },
-            { label: '확인', value: true },
-            { label: '획인', value: false },
-            { label: '흭인', value: false, variant: 'contained' },
-          ],
-        });
-        if (!result) return;
-      }
+    (e) => {
       dispatch($setNotiLevel(e.target.value));
     },
-    [confirm, dispatch],
+    [dispatch],
   );
 
   const handleVisitChannel = useCallback(() => {
@@ -93,65 +89,70 @@ function VersionInfo() {
 
   return (
     <>
-      <Typography variant="subtitle1">{info.name}</Typography>
-      <Paper>
-        <List disablePadding>
-          <BaseRow
-            divider
-            header={<ListItemText primary="버전" />}
-            onClick={handleChangeLog}
-          >
-            <Box sx={{ minWidth: 160, textAlign: 'right' }}>
-              <Typography>{GM_info.script.version}</Typography>
-            </Box>
-          </BaseRow>
+      <ConfigSection>
+        <BaseRow
+          divider
+          header={<ListItemText primary="버전" />}
+          onClick={handleChangeLog}
+        >
+          <Box sx={{ minWidth: 160, textAlign: 'right' }}>
+            <Typography>{GM_info.script.version}</Typography>
+          </Box>
+        </BaseRow>
+        <SelectRow
+          divider={selectable}
+          primary="업데이트 알림 수준"
+          value={notiLevel}
+          onChange={handleNotiLevel}
+        >
+          <MenuItem value={TYPE_NONE}>알리지 않음</MenuItem>
+          <MenuItem value={TYPE_MINOR}>기능 업데이트 마다</MenuItem>
+          <MenuItem value={TYPE_PATCH}>핫픽스 업데이트 마다</MenuItem>
+        </SelectRow>
+        {selectable && (
           <SelectRow
-            primary="업데이트 알림 수준"
-            value={notiLevel}
-            onChange={handleNotiLevel}
+            primary="실행할 리프레셔"
+            value={instances.runningId}
+            onChange={handleInstance}
           >
-            <MenuItem value={TYPE_NONE}>알리지 않음</MenuItem>
-            <MenuItem value={TYPE_MINOR}>기능 업데이트 마다</MenuItem>
-            <MenuItem value={TYPE_PATCH}>핫픽스 업데이트 마다</MenuItem>
+            {instances.items.map((item) => (
+              <MenuItem key={item.id} value={item.id}>
+                {getFullName(item)}
+              </MenuItem>
+            ))}
           </SelectRow>
-        </List>
-      </Paper>
-      <Typography variant="subtitle2">문의</Typography>
-      <Paper>
-        <List disablePadding>
-          <BaseRow
-            divider
-            header={<ListItemText primary="아카리프레셔 채널 (문의 접수)" />}
-            onClick={handleVisitChannel}
-          >
-            <HelpIcon />
-          </BaseRow>
-          <BaseRow
-            header={<ListItemText primary="Github" />}
-            onClick={handleVisitGithub}
-          >
-            <GitHubIcon />
-          </BaseRow>
-        </List>
-      </Paper>
-      <Typography variant="subtitle2">후원</Typography>
-      <Paper>
-        <List disablePadding>
-          <BaseRow
-            divider
-            header={<ListItemText primary="Buy Me a Coffee" />}
-            onClick={handleVisitCoffeeBuyMe}
-          >
-            <OpenInNewIcon />
-          </BaseRow>
-          <BaseRow
-            header={<ListItemText primary="Github Sponsors" />}
-            onClick={handleVisitGithubSponsors}
-          >
-            <OpenInNewIcon />
-          </BaseRow>
-        </List>
-      </Paper>
+        )}
+      </ConfigSection>
+      <ConfigSection title="문의">
+        <BaseRow
+          divider
+          header={<ListItemText primary="아카리프레셔 채널 (문의 접수)" />}
+          onClick={handleVisitChannel}
+        >
+          <HelpIcon />
+        </BaseRow>
+        <BaseRow
+          header={<ListItemText primary="Github" />}
+          onClick={handleVisitGithub}
+        >
+          <GitHubIcon />
+        </BaseRow>
+      </ConfigSection>
+      <ConfigSection title="후원">
+        <BaseRow
+          divider
+          header={<ListItemText primary="Buy Me a Coffee" />}
+          onClick={handleVisitCoffeeBuyMe}
+        >
+          <OpenInNewIcon />
+        </BaseRow>
+        <BaseRow
+          header={<ListItemText primary="Github Sponsors" />}
+          onClick={handleVisitGithubSponsors}
+        >
+          <OpenInNewIcon />
+        </BaseRow>
+      </ConfigSection>
       {confirmDialog}
     </>
   );

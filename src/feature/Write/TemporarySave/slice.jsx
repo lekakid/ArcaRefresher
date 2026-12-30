@@ -1,5 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
-import { getValue } from 'store/storage';
+import createConfigSlice from 'store/createConfigSlice';
 import info from './info';
 
 const defaultStorage = {
@@ -11,19 +10,13 @@ const defaultStorage = {
   autoSaveTime: 60,
 };
 
-const initialState = {
-  storage: getValue(info.id, defaultStorage),
-  currentSlot: null,
-  loadOpen: false,
-};
-
-export const slice = createSlice({
-  name: info.id,
-  initialState,
+const slice = createConfigSlice(info, {
+  defaultStorage,
+  initialState: {
+    currentSlot: null,
+    loadOpen: false,
+  },
   reducers: {
-    $toggleEnabled(state) {
-      state.storage.enabled = !state.storage.enabled;
-    },
     $addArticle(state, action) {
       const { slot, title, content } = action.payload;
 
@@ -34,20 +27,12 @@ export const slice = createSlice({
 
       delete state.storage.tempArticleList[slot];
     },
-    $setArticleList(state, action) {
-      state.storage.tempArticleList = action.payload;
-    },
-    $toggleTemplateMode(state) {
-      state.storage.templateMode = !state.storage.templateMode;
-    },
-    $toggleImportTitle(state) {
-      state.storage.importTitle = !state.storage.importTitle;
-    },
-    $toggleDeleteOnCommit(state) {
-      state.storage.deleteOnCommit = !state.storage.deleteOnCommit;
-    },
-    $setAutoTime(state, action) {
-      state.storage.autoSaveTime = action.payload;
+    $removeArticles(state, action) {
+      const { slots } = action.payload;
+
+      slots.forEach((slot) => {
+        delete state.storage.tempArticleList[slot];
+      });
     },
     setCurrentSlot(state, action) {
       state.currentSlot = action.payload;
@@ -59,16 +44,12 @@ export const slice = createSlice({
 });
 
 export const {
-  $toggleEnabled,
   $addArticle,
   $removeArticle,
-  $setArticleList,
-  $toggleTemplateMode,
-  $toggleImportTitle,
-  $toggleDeleteOnCommit,
-  $setAutoTime,
+  $removeArticles,
+  $set,
   setCurrentSlot,
   setLoadOpen,
 } = slice.actions;
 
-export default [info.id, slice.reducer];
+export default slice.entry;

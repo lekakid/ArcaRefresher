@@ -1,8 +1,6 @@
 import { useCallback, useMemo, useRef, useState, memo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
-  List,
-  ListItem,
   Paper,
   Typography,
   MenuItem,
@@ -19,16 +17,17 @@ import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import LabelIcon from '@mui/icons-material/Label';
 
-import { SelectRow, SwitchRow } from 'feature/Menu/ConfigMenu/component';
+import { toChannelLabel, useChannelNames } from 'core/ChannelName';
+import {
+  ConfigSection,
+  CustomRow,
+  SelectRow,
+  SwitchRow,
+} from 'core/ConfigMenu/component';
 
 import { useConfirm } from 'component';
 import info from '../info';
-import {
-  $toggleEnable,
-  $setCurrent,
-  $setPreset,
-  $renamePreset,
-} from '../slice';
+import { $setCurrent, $setPreset, $renamePreset } from '../slice';
 import PresetEditor from './PresetEditor';
 
 const createRow = (key, primary, secondary = '') => ({
@@ -85,6 +84,18 @@ const groups = [
   },
 ];
 
+// 프리셋 선택 행과 편집기 행은 함께 검색된다
+const presetKeywords = [
+  '프리셋 선택',
+  '프리셋 추가',
+  '프리셋 이름 변경',
+  '프리셋 삭제',
+  ...groups.flatMap(({ text, rows }) => [
+    text,
+    ...rows.flatMap(({ primary, secondary }) => [primary, secondary]),
+  ]),
+];
+
 const defaultPreset = {
   'bg-navbar': '#3d414d',
   'bg-body': '#eee',
@@ -120,11 +131,10 @@ function ThemeCustomizer() {
   const [confirm, confirmDialog] = useConfirm();
   const mobile = useMediaQuery((theme) => theme.breakpoints.down('lg'));
 
-  const {
-    enabled,
-    current: currentPresetKey,
-    theme,
-  } = useSelector((state) => state[info.id].storage);
+  const { current: currentPresetKey, theme } = useSelector(
+    (state) => state[info.id].storage,
+  );
+  const channelNames = useChannelNames();
   const [editingPresetKey, setEditingPresetKey] = useState('');
   const confirmInputRef = useRef('');
   const editingPreset = useMemo(
@@ -223,87 +233,80 @@ function ThemeCustomizer() {
 
   return (
     <>
-      <Typography variant="subtitle1">{info.name}</Typography>
-      <Paper>
-        <List disablePadding>
-          <SwitchRow
-            divider
-            primary="사용"
-            value={enabled}
-            action={$toggleEnable}
-          />
-          <SelectRow
-            divider
-            primary="전체 적용 테마"
-            secondary="모든 채널에서 사용할 프리셋입니다."
-            value={currentPresetKey}
-            action={$setCurrent}
+      <ConfigSection>
+        <SwitchRow divider primary="사용" name="enabled" />
+        <SelectRow
+          divider
+          primary="전체 적용 테마"
+          secondary="모든 채널에서 사용할 프리셋입니다."
+          value={currentPresetKey}
+          action={$setCurrent}
+        >
+          <MenuItem value="">없음</MenuItem>
+          {Object.keys(theme).map((key) => (
+            <MenuItem key={key} value={key}>
+              {toChannelLabel(key, channelNames)}
+            </MenuItem>
+          ))}
+        </SelectRow>
+        <CustomRow keywords={presetKeywords}>
+          <Stack
+            direction={mobile ? 'column' : 'row'}
+            sx={{ width: '100%', gap: 2 }}
           >
-            <MenuItem value="">없음</MenuItem>
-            {Object.keys(theme).map((key) => (
-              <MenuItem key={key} value={key}>
-                {key}
-              </MenuItem>
-            ))}
-          </SelectRow>
-          <ListItem>
-            <Stack
-              direction={mobile ? 'column' : 'row'}
-              sx={{ width: '100%', gap: 2 }}
+            <Select
+              displayEmpty
+              // 긴 문구가 옆의 버튼을 밀어내지 않게 줄어들 수 있도록 함
+              sx={{ flexGrow: 1, minWidth: 0 }}
+              value={editingPresetKey}
+              onChange={handleTargetPreset}
             >
-              <Select
-                displayEmpty
-                sx={{ flexGrow: 1 }}
-                value={editingPresetKey}
-                onChange={handleTargetPreset}
-              >
-                <MenuItem value="">프리셋 선택</MenuItem>
-                {Object.keys(theme).map((key) => (
-                  <MenuItem key={key} value={key}>
-                    {key}
-                  </MenuItem>
-                ))}
-              </Select>
-              <ButtonGroup size="large" fullWidth={mobile}>
-                <Tooltip title="추가">
-                  <span>
-                    <Button onClick={handleAdd}>
-                      <AddIcon />
-                    </Button>
-                  </span>
-                </Tooltip>
-                <Tooltip title="이름 수정">
-                  <span>
-                    <Button disabled={!editingPresetKey} onClick={handleRename}>
-                      <LabelIcon />
-                    </Button>
-                  </span>
-                </Tooltip>
-                <Tooltip title="제거">
-                  <span>
-                    <Button disabled={!editingPresetKey} onClick={handleRemove}>
-                      <DeleteIcon />
-                    </Button>
-                  </span>
-                </Tooltip>
-              </ButtonGroup>
-            </Stack>
-          </ListItem>
-          <ListItem>
-            <Box sx={{ width: '100%' }}>
-              <Paper variant="outlined">
-                <PresetEditor
-                  groupData={groups}
-                  defaultPreset={defaultPreset}
-                  preset={editingPreset}
-                  disabled={!editingPresetKey}
-                  onChange={handlePresetChange}
-                />
-              </Paper>
-            </Box>
-          </ListItem>
-        </List>
-      </Paper>
+              <MenuItem value="">프리셋 선택</MenuItem>
+              {Object.keys(theme).map((key) => (
+                <MenuItem key={key} value={key}>
+                  {toChannelLabel(key, channelNames)}
+                </MenuItem>
+              ))}
+            </Select>
+            <ButtonGroup size="large" fullWidth={mobile} sx={{ flexShrink: 0 }}>
+              <Tooltip title="추가">
+                <span>
+                  <Button onClick={handleAdd}>
+                    <AddIcon />
+                  </Button>
+                </span>
+              </Tooltip>
+              <Tooltip title="이름 수정">
+                <span>
+                  <Button disabled={!editingPresetKey} onClick={handleRename}>
+                    <LabelIcon />
+                  </Button>
+                </span>
+              </Tooltip>
+              <Tooltip title="제거">
+                <span>
+                  <Button disabled={!editingPresetKey} onClick={handleRemove}>
+                    <DeleteIcon />
+                  </Button>
+                </span>
+              </Tooltip>
+            </ButtonGroup>
+          </Stack>
+        </CustomRow>
+        <CustomRow keywords={presetKeywords}>
+          <Box sx={{ width: '100%' }}>
+            <Paper variant="outlined">
+              <PresetEditor
+                groupData={groups}
+                defaultPreset={defaultPreset}
+                preset={editingPreset}
+                disabled={!editingPresetKey}
+                onChange={handlePresetChange}
+              />
+            </Paper>
+          </Box>
+        </CustomRow>
+      </ConfigSection>
       {confirmDialog}
     </>
   );

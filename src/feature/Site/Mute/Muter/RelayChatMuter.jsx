@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 
 import { useArcaSocket } from 'core/WebSocket';
-import { ArcaUser } from 'func/user';
+import { ArcaUser, getChatUser } from 'func/user';
 
 import { filterSelector } from '../selector';
 import info from '../info';
@@ -18,7 +18,7 @@ function RelayChatMuter() {
       // 채팅이 아니거나 데이터가 없는 경우
       if (type !== 'nc' || !data) return data;
 
-      const user = data.nickname.split('data-filter="')[1].split('"')[0];
+      const user = getChatUser(data);
 
       /*
       // TODO 이모티콘 뮤트 처리

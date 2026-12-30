@@ -1,43 +1,44 @@
-import { createSlice } from '@reduxjs/toolkit';
-
-import { getValue } from 'store/storage';
+import createConfigSlice from 'store/createConfigSlice';
 import info from './info';
 
 const defaultStorage = {
-  countdown: 5,
-  maxTime: -1,
+  version: 1,
+  enabled: true,
   refreshOnArticle: false,
   progressPos: 'bottom left',
 };
 
-const initialState = {
-  storage: getValue(info.id, defaultStorage),
-};
+function updater(storage, defaultValue) {
+  // version 0 => 1
+  const version = storage?.version || 0;
 
-export const slice = createSlice({
-  name: info.id,
-  initialState,
-  reducers: {
-    $setTimeLimit(state, action) {
-      state.storage.countdown = action.payload;
-    },
-    $setMaxTime(state, action) {
-      state.storage.maxTime = action.payload;
-    },
-    $toggleRefreshOnArticle(state) {
-      state.storage.refreshOnArticle = !state.storage.refreshOnArticle;
-    },
-    $setProgressPos(state, action) {
-      state.storage.progressPos = action.payload;
-    },
-  },
+  switch (version) {
+    case 0: {
+      if (!storage) return defaultValue;
+
+      // 갱신 시간 설정을 사용 여부로 변환
+      const {
+        countdown,
+        refreshOnArticle = defaultValue.refreshOnArticle,
+        progressPos = defaultValue.progressPos,
+      } = storage;
+
+      return {
+        ...defaultValue,
+        enabled: countdown !== 0,
+        refreshOnArticle,
+        progressPos,
+      };
+    }
+    default:
+      console.warn('지원하지 않는 버전 데이터입니다.', storage);
+      return defaultValue;
+  }
+}
+
+const slice = createConfigSlice(info, {
+  defaultStorage,
+  updater,
 });
 
-export const {
-  $setTimeLimit,
-  $setMaxTime,
-  $toggleRefreshOnArticle,
-  $setProgressPos,
-} = slice.actions;
-
-export default [info.id, slice.reducer];
+export default slice.entry;

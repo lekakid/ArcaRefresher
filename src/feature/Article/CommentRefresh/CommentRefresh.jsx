@@ -12,7 +12,7 @@ import {
 } from 'constants/selector';
 import { EVENT_COMMENT_REFRESH } from 'constants/event';
 import { useLoadChecker } from 'core/LoadChecker';
-import { getDocument } from 'func/http';
+import { getDocument, releaseDocument } from 'func/dom';
 
 const commentRefreshStyles = (
   <GlobalStyles
@@ -70,6 +70,8 @@ function CommentRefresh() {
     const text = await response.text();
     const resultDocument = getDocument(text);
     const newComments = resultDocument.querySelector(COMMENT_INNER);
+    newComments?.remove();
+    releaseDocument(resultDocument);
     if (!newComments) return;
 
     comment.current.replaceWith(newComments);

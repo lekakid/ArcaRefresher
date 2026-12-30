@@ -1,6 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
-
-import { getValue } from 'store/storage';
+import createConfigSlice from 'store/createConfigSlice';
 import info from './info';
 
 const defaultFavicon = {
@@ -31,91 +29,17 @@ const defaultStorage = {
   spoofFavicon: '',
 };
 
-function updater(storage, defaultValue) {
-  // version 0 => 1
-  const version = storage?.version || 0;
-
-  switch (version) {
-    case 0: {
-      const keys = Object.keys(defaultValue).filter((k) => k !== 'version');
-      const entries = [];
-      const oldLayoutValues = getValue('LayoutCustom');
-      if (oldLayoutValues) {
-        entries.push(
-          ...Object.entries(oldLayoutValues).filter((pair) =>
-            keys.includes(pair[0]),
-          ),
-        );
-      }
-      const oldExpValues = getValue('ExperienceCustom');
-      if (oldExpValues) {
-        entries.push(
-          ...Object.entries(oldExpValues).filter((pair) =>
-            keys.includes(pair[0]),
-          ),
-        );
-      }
-
-      return { ...defaultValue, ...Object.fromEntries(entries) };
-    }
-    default:
-      console.warn('지원하지 않는 버전 데이터입니다.', storage);
-      return defaultValue;
-  }
-}
-
-const initialState = {
-  storage: getValue(info.id, defaultStorage, updater),
-};
-
-export const slice = createSlice({
-  name: info.id,
-  initialState,
+const slice = createConfigSlice(info, {
+  defaultStorage,
   reducers: {
     // 모양
     $setNotifyPosition(state, action) {
       state.storage.notifyPosition = action.payload;
     },
-    $setNavControlPosition(state, action) {
-      state.storage.navControlPosition = action.payload;
-    },
-    $setNavControlItemDirection(state, action) {
-      state.storage.navControlItemDirection = action.payload;
-    },
-    $toggleSearchBar(state) {
-      state.storage.searchBar = !state.storage.searchBar;
-    },
-    $toggleUserName(state) {
-      state.storage.userName = !state.storage.userName;
-    },
-    $setRecentVisit(state, action) {
-      state.storage.recentVisit = action.payload;
-    },
-    $toggleSideMenu(state) {
-      state.storage.sideMenu = !state.storage.sideMenu;
-    },
-    $toggleSideContents(state) {
-      state.storage.sideContents = !state.storage.sideContents;
-    },
-    $toggleSideBests(state) {
-      state.storage.sideBests = !state.storage.sideBests;
-    },
-    $toggleFontSizeEnabled(state) {
-      state.storage.fontSizeEnabled = !state.storage.fontSizeEnabled;
-    },
-    $setFontSize(state, action) {
-      state.storage.fontSize = action.payload;
-    },
     // 동작
-    $setSpoofTitle(state, action) {
-      state.storage.spoofTitle = action.payload;
-    },
     $setPresetFavicon(state, action) {
       state.storage.presetFavicon = action.payload;
       state.storage.spoofFavicon = defaultFavicon[action.payload];
-    },
-    $setSpoofFavicon(state, action) {
-      state.storage.spoofFavicon = action.payload;
     },
   },
 });
@@ -123,20 +47,8 @@ export const slice = createSlice({
 export const {
   // 모양
   $setNotifyPosition,
-  $setNavControlPosition,
-  $setNavControlItemDirection,
-  $toggleSearchBar,
-  $toggleUserName,
-  $setRecentVisit,
-  $toggleSideMenu,
-  $toggleSideContents,
-  $toggleSideBests,
-  $toggleFontSizeEnabled,
-  $setFontSize,
   // 동작
-  $setSpoofTitle,
   $setPresetFavicon,
-  $setSpoofFavicon,
 } = slice.actions;
 
-export default [info.id, slice.reducer];
+export default slice.entry;

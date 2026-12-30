@@ -33,7 +33,7 @@ function ToastMuter() {
   const { subscribeSocket, unsubscribeSocket } = useArcaSocket();
 
   const filter = useSelector(filterSelector);
-  const { muteChannelPointAlarm, hideMutedMark, muteAllEmot } = useSelector(
+  const { hideMutedMark, muteAllEmot } = useSelector(
     (state) => state[info.id].storage,
   );
 
@@ -76,15 +76,6 @@ function ToastMuter() {
     subscribeSocket(modifier);
     return () => unsubscribeSocket(modifier);
   }, [filter, hideMutedMark, muteAllEmot, subscribeSocket, unsubscribeSocket]);
-
-  useEffect(() => {
-    if (!muteChannelPointAlarm) return undefined;
-
-    const modifier = (type, data) => (type === 'cp' ? null : data);
-
-    subscribeSocket(modifier);
-    return () => unsubscribeSocket(modifier);
-  }, [muteChannelPointAlarm, subscribeSocket, unsubscribeSocket]);
 
   return toastMuteStyles;
 }

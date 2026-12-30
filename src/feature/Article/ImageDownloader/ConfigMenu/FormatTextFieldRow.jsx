@@ -11,16 +11,15 @@ import {
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 
-import { BaseRow } from 'feature/Menu/ConfigMenu/component';
+import { BaseRow } from 'core/ConfigMenu/component';
+import { useConfigValue } from 'core/ConfigMenu/hooks';
 
 import { FORMAT } from '../Util/format';
 
 const FormatTextFieldRow = forwardRef(
-  (
-    { divider, nested, primary, secondary, selectableList, value, action },
-    ref,
-  ) => {
+  ({ divider, nested, primary, secondary, selectableList, ...config }, ref) => {
     const dispatch = useDispatch();
+    const [value, action] = useConfigValue(config);
 
     const inputRef = useRef(undefined);
     const cursorRef = useRef({
@@ -117,6 +116,7 @@ const RowPropTypes = {
   primary: PropTypes.string,
   secondary: PropTypes.string,
   selectableList: PropTypes.array,
+  name: PropTypes.string,
   value: PropTypes.string,
   action: PropTypes.func,
 };

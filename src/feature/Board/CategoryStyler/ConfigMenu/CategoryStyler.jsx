@@ -1,7 +1,8 @@
 import { useCallback, memo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Grid, List, ListItem, Paper, Typography } from '@mui/material';
+import { Grid, Paper, Typography } from '@mui/material';
 
+import { ConfigSection, CustomRow } from 'core/ConfigMenu/component';
 import { useContent } from 'core/ContentCollector';
 
 import CategoryRow from './CategoryRow';
@@ -23,39 +24,32 @@ function CategoryStyler() {
   );
 
   return (
-    <>
-      <Typography variant="subtitle1">{info.name}</Typography>
-      <Paper>
-        <List disablePadding>
-          <ListItem>
-            <Paper sx={{ width: '100%' }} variant="outlined">
-              <Grid container>
-                {category?.id2NameMap ? (
-                  Object.entries(category.id2NameMap).map(
-                    ([id, label], index) => (
-                      <CategoryRow
-                        key={id}
-                        divider={index !== 0}
-                        id={id}
-                        label={label}
-                        initValue={color?.[id]}
-                        onChange={handleChange}
-                      />
-                    ),
-                  )
-                ) : (
-                  <Grid size={{ xs: 12 }}>
-                    <Typography align="center">
-                      카테고리를 확인할 수 없습니다.
-                    </Typography>
-                  </Grid>
-                )}
+    <ConfigSection>
+      <CustomRow keywords={Object.values(category?.id2NameMap ?? {})}>
+        <Paper sx={{ width: '100%' }} variant="outlined">
+          <Grid container>
+            {category?.id2NameMap ? (
+              Object.entries(category.id2NameMap).map(([id, label], index) => (
+                <CategoryRow
+                  key={id}
+                  divider={index !== 0}
+                  id={id}
+                  label={label}
+                  initValue={color?.[id]}
+                  onChange={handleChange}
+                />
+              ))
+            ) : (
+              <Grid size={{ xs: 12 }}>
+                <Typography align="center">
+                  카테고리를 확인할 수 없습니다.
+                </Typography>
               </Grid>
-            </Paper>
-          </ListItem>
-        </List>
-      </Paper>
-    </>
+            )}
+          </Grid>
+        </Paper>
+      </CustomRow>
+    </ConfigSection>
   );
 }
 

@@ -1,0 +1,37 @@
+const parser = new DOMParser();
+
+export function getDocument(source) {
+  return parser.parseFromString(source, 'text/html');
+}
+
+/**
+ * getDocument로 만든 문서를 다 쓴 뒤에 부른다.
+ * Chrome은 audio, video가 있는 문서를 해제하지 않아 파싱할 때마다 메모리에 쌓인다.
+ * 화면에 옮길 요소는 문서에서 먼저 떼어 내야 그 안의 영상이 지워지지 않는다.
+ */
+export function releaseDocument(target) {
+  target.querySelectorAll('audio, video').forEach((e) => e.remove());
+}
+
+export function serializeText(rootElement) {
+  try {
+    const result = [...rootElement.childNodes]
+      .map((child) => {
+        if (child.classList?.contains('badge')) {
+          return '';
+        }
+        if (child.classList?.contains('twemoji')) {
+          return child.alt;
+        }
+
+        return child.textContent;
+      })
+      .join('')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    return result;
+  } catch (_) {
+    return '';
+  }
+}

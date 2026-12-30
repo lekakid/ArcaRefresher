@@ -1,6 +1,8 @@
 import { unsafeWindow } from '$';
 
-export default function filterContent(contents, filter) {
+import matchChannel from './matchChannel';
+
+export default function filterContent(contents, filter, channelNames = {}) {
   const filteredList = {
     user: [],
     keyword: [],
@@ -60,7 +62,7 @@ export default function filterContent(contents, filter) {
       }
 
       // [특수 게시판 한정] 특정 채널 게시물 뮤트
-      if (regexChannel.test(channel)) {
+      if (channel && matchChannel(regexChannel, channel, channelNames)) {
         filteredList.channel.push(element);
         filtered = true;
       }

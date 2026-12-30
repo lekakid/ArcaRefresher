@@ -1,3 +1,4 @@
 import format from './format';
+import createUrlRefresher from './urlRefresher';
 
-export { format };
+export { format, createUrlRefresher };

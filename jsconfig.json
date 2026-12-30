@@ -3,6 +3,7 @@
     "paths": {
       "core/*": ["./src/core/*"],
       "feature/*": ["./src/feature/*"],
+      "component": ["./src/component"],
       "component/*": ["./src/component/*"],
       "store/*": ["./src/store/*"],
       "theme/*": ["./src/theme/*"],

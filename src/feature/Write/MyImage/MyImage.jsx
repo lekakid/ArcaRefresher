@@ -15,9 +15,58 @@ import { useLoadChecker } from 'core/LoadChecker';
 import { WRITE_LOADED } from 'constants/selector';
 
 import info from './info';
-import { $toggleFirstLoad } from './slice';
+import { $set, $setSource } from './slice';
+import { getThumbnail } from './thumbnail';
+import ThumbnailCollector from './ThumbnailCollector';
+import GalleryDialog from './Gallery/GalleryDialog';
 
 const SHARED = '_shared_';
+
+// 에디터에 보여주는 미리보기(blob 주소) -> 본문에 남을 원래 주소
+const previews = new Map();
+const hookedEditors = new WeakSet();
+
+function restoreUrls(html) {
+  let result = html;
+  previews.forEach((url, preview) => {
+    result = result
+      .split(` poster="${preview}"`)
+      .join('')
+      .split(preview)
+      .join(url);
+  });
+  return result;
+}
+
+function showPreviews(editor) {
+  // 테마 전환 등으로 에디터가 이미 제거된 경우
+  if (!editor.el) return;
+  previews.forEach((url, preview) => {
+    editor.el.querySelectorAll('img, video').forEach((element) => {
+      if (element.getAttribute('src') !== url) return;
+      // 영상은 주소를 두고 poster만 바꿈
+      const name = element.tagName === 'VIDEO' ? 'poster' : 'src';
+      element.setAttribute(name, preview);
+      // 표시가 남아 있으면 다음 붙여넣기 때 blob 이미지를 새로 업로드함
+      element.removeAttribute('data-fr-image-pasted');
+    });
+  });
+}
+
+function hookEditor(editor) {
+  if (!editor || hookedEditors.has(editor)) return;
+  hookedEditors.add(editor);
+
+  // 임시 저장과 등록에는 원래 주소를 사용
+  editor.events.on('html.get', restoreUrls);
+  // blob 주소를 붙여넣으면 새 파일로 업로드되므로 되돌림
+  editor.events.on('paste.beforeCleanup', restoreUrls);
+  editor.events.on('drop.beforeCleanup', restoreUrls);
+  // 업로드 검사가 끝난 다음에 미리보기를 다시 적용
+  editor.events.on('paste.after', () => {
+    setTimeout(() => showPreviews(editor));
+  });
+}
 
 export default function MyImage() {
   const dispatch = useDispatch();
@@ -40,13 +89,15 @@ export default function MyImage() {
     if (!enabled) return;
     if (!editorLoaded) return;
     if (/edit$/.test(window.location.pathname)) return;
+    hookEditor(unsafeWindow.editorInstance);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setEditor(unsafeWindow.editorInstance);
   }, [dispatch, editorLoaded, enabled]);
 
   const handleLoad = useCallback(() => {
-    const img =
-      targetImgList[Math.floor(Math.random() * targetImgList.length)]?.url;
+    const item =
+      targetImgList[Math.floor(Math.random() * targetImgList.length)];
+    const img = item?.url;
     if (!img) {
       setAlert(false);
       return;
@@ -61,7 +112,16 @@ export default function MyImage() {
     editor.selection.setAtEnd(editor.$el.get(0));
     setLoaded(true);
     setAlert(false);
-  }, [targetImgList, editor]);
+
+    getThumbnail(item).then((result) => {
+      if (!result) return;
+      if (result.source) {
+        dispatch($setSource({ url: img, source: result.source }));
+      }
+      previews.set(URL.createObjectURL(result.blob), img);
+      showPreviews(editor);
+    });
+  }, [dispatch, targetImgList, editor]);
 
   useEffect(() => {
     if (!editor) return;
@@ -82,18 +142,20 @@ export default function MyImage() {
   };
 
   const handleTutorialClose = () => {
-    dispatch($toggleFirstLoad());
+    dispatch($set({ key: 'firstLoad', value: false }));
   };
 
   return (
     <>
+      {enabled && <ThumbnailCollector />}
+      <GalleryDialog />
       <Dialog open={firstLoad && loaded}>
         <DialogTitle>자짤 처음 사용 안내</DialogTitle>
         <DialogContent>
           <Typography>
-            지정하신 자짤이 에디터에서 제대로 표기되지 않을 수 있습니다. 무슨
-            이미지인지 확인은 되지 않더라도 글 작성 후에는 정상적으로 표기되니
-            참고바랍니다.
+            처음 사용하는 자짤은 에디터에서 깨져 보일 수 있습니다. 글을 등록하면
+            정상적으로 표시되며, 그 게시물이 열리면 다음부터 에디터에서도
+            보입니다.
           </Typography>
         </DialogContent>
         <DialogActions>

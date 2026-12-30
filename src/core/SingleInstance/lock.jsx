@@ -1,0 +1,196 @@
+/**
+ * 한 페이지에서 설치본 하나만 실행되게 하는 잠금.
+ * src/index.jsx의 첫 번째 import여야 하며, 다른 앱 코드를 import하지 않는다.
+ * 동적 import를 쓰면 빌드 형식이 바뀌므로 쓰지 않는다.
+ */
+import { GM_info } from '$';
+import { getInstallId } from 'store/storage';
+
+// 확장 프로그램끼리 JS 환경이 격리돼 있어도 보이도록 <html> 속성으로 공유한다.
+const ATTR_RUNNING = 'data-ar-running';
+const ATTR_WAITING = 'data-ar-waiting';
+const ATTR_INSTANCES = 'data-ar-instances';
+
+const MEMORY_KEY = 'AR_SINGLE_INSTANCE';
+const LATE_DURATION = 24 * 60 * 60 * 1000;
+const RANK = { release: 0, nightly: 1 };
+
+const root = document.documentElement;
+
+function getInstanceList() {
+  try {
+    const list = JSON.parse(root.getAttribute(ATTR_INSTANCES));
+    if (!Array.isArray(list)) return [];
+    return list.filter((i) => typeof i?.id === 'string' && i.kind in RANK);
+  } catch {
+    return [];
+  }
+}
+
+function readMemory() {
+  let data;
+  try {
+    data = JSON.parse(localStorage.getItem(MEMORY_KEY));
+  } catch {
+    data = null;
+  }
+
+  return {
+    id: typeof data?.id === 'string' ? data.id : null,
+    pinned: typeof data?.pinned === 'string' ? data.pinned : null,
+    late:
+      data?.late && typeof data.late === 'object' && !Array.isArray(data.late)
+        ? data.late
+        : {},
+    noticed: Array.isArray(data?.noticed) ? data.noticed : [],
+  };
+}
+
+function updateMemory(update) {
+  const memory = readMemory();
+  const prev = JSON.stringify(memory);
+  update(memory);
+  const next = JSON.stringify(memory);
+  if (prev === next) return;
+
+  try {
+    localStorage.setItem(MEMORY_KEY, next);
+  } catch (error) {
+    console.warn('[ArcaRefresher] 실행할 설치본을 기억하지 못함', error);
+  }
+}
+
+function lock(self) {
+  root.setAttribute(ATTR_RUNNING, self.id);
+  updateMemory((memory) => {
+    memory.id = self.id;
+    delete memory.late[self.id];
+  });
+}
+
+// 다른 설치본이 이미 실행 중일 때, 다음 페이지를 위한 기억만 정리한다.
+function lose(self) {
+  const runningId = root.getAttribute(ATTR_RUNNING);
+  const running = getInstanceList().find((i) => i.id === runningId);
+
+  updateMemory((memory) => {
+    if (memory.pinned === self.id) {
+      memory.id = self.id;
+      return;
+    }
+    if (memory.pinned === runningId) return;
+
+    // 기억돼 있었는데 늦게 도착했으면 한동안 주장하지 않는다.
+    if (root.getAttribute(ATTR_WAITING) === self.id) {
+      memory.late[self.id] = Date.now();
+      return;
+    }
+    if (Date.now() - memory.late[self.id] < LATE_DURATION) return;
+
+    if (running && RANK[self.kind] > RANK[running.kind]) memory.id = self.id;
+  });
+}
+
+const never = () => new Promise(() => {});
+
+/**
+ * @return {Promise|null} 바로 잠갔으면 null, 아니면 잠갔을 때만 끝나는 Promise
+ */
+function acquire() {
+  const self = {
+    id: getInstallId(),
+    kind: GM_info.script.name.includes('Nightly') ? 'nightly' : 'release',
+    handler: GM_info.scriptHandler,
+    version: GM_info.script.version,
+  };
+
+  const list = getInstanceList();
+  if (!list.some((i) => i.id === self.id)) {
+    root.setAttribute(ATTR_INSTANCES, JSON.stringify([...list, self]));
+  }
+
+  if (root.hasAttribute(ATTR_RUNNING)) {
+    lose(self);
+    return never();
+  }
+
+  const { id } = readMemory();
+  if (!id || id === self.id) {
+    lock(self);
+    return null;
+  }
+
+  // 기억한 설치본이 도착할 때까지 DOMContentLoaded를 기한으로 기다린다.
+  root.setAttribute(ATTR_WAITING, id);
+
+  // 잠갔으면 true. 물러난 경우에는 순위가 높은 쪽이 직접 경합해서 잠근다.
+  const contend = () => {
+    if (root.hasAttribute(ATTR_RUNNING)) {
+      lose(self);
+      return false;
+    }
+    // 안정 정렬이라 순위가 같으면 먼저 도착한 쪽이 앞에 남는다.
+    const [top] = getInstanceList().sort((a, b) => RANK[b.kind] - RANK[a.kind]);
+    if (top && top.id !== self.id) return false;
+
+    lock(self);
+    return true;
+  };
+
+  if (document.readyState !== 'loading') {
+    return contend() ? null : never();
+  }
+  return new Promise((resolve) => {
+    document.addEventListener(
+      'DOMContentLoaded',
+      () => {
+        if (contend()) resolve();
+      },
+      { once: true },
+    );
+  });
+}
+
+/**
+ * 이 페이지에 도착한 설치본 목록과 실행 중인 설치본 ID를 반환합니다.
+ */
+export function getInstances() {
+  return {
+    list: getInstanceList(),
+    runningId: root.getAttribute(ATTR_RUNNING),
+  };
+}
+
+/**
+ * 설치본 목록이 바뀔 때마다 알립니다.
+ * @return {function} 구독 해제 함수
+ */
+export function observeInstances(callback) {
+  const observer = new MutationObserver(callback);
+  observer.observe(root, { attributeFilter: [ATTR_INSTANCES] });
+  return () => observer.disconnect();
+}
+
+/**
+ * 사용할 설치본을 고릅니다. 새로고침해야 적용됩니다.
+ */
+export function selectInstance(id) {
+  updateMemory((memory) => {
+    memory.id = id;
+    memory.pinned = id;
+  });
+}
+
+export function getNoticedIds() {
+  return readMemory().noticed;
+}
+
+export function markNoticed(ids) {
+  updateMemory((memory) => {
+    memory.noticed = [...new Set([...memory.noticed, ...ids])];
+  });
+}
+
+// 개발 서버의 스크립트는 잠금 없이 바로 실행한다.
+const pending = import.meta.env.DEV ? null : acquire();
+if (pending) await pending;

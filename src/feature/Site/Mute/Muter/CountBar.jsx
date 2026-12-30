@@ -16,7 +16,7 @@ import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 
 import { useConfirm } from 'component';
 
-import { $toggleCountBar, $toggleMutedMark } from '../slice';
+import { $set } from '../slice';
 import info from '../info';
 
 const TypeString = {
@@ -65,7 +65,7 @@ function CountBar({
     });
 
     if (result) {
-      dispatch($toggleCountBar());
+      dispatch($set({ key: 'hideCountBar', value: true }));
     }
   };
 
@@ -114,7 +114,11 @@ function CountBar({
               <IconButton
                 size="small"
                 sx={{ padding: 0.2 }}
-                onClick={() => dispatch($toggleMutedMark())}
+                onClick={() =>
+                  dispatch(
+                    $set({ key: 'hideMutedMark', value: !hideMutedMark }),
+                  )
+                }
               >
                 {hideMutedMark ? <VisibilityOffIcon /> : <VisibilityIcon />}
               </IconButton>

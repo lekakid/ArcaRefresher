@@ -12,37 +12,52 @@ jobs:
   release:
     name: Release
     runs-on: ubuntu-latest
-    if: ${{ contains(github.event.head_commit.message, '[version]') }}
     steps:
-      - name: Get Version
-        id: get-version
-        run: |
-          message="${{ github.event.head_commit.message }}"
-          version="${message//\[version\] /}"
-          echo "version=$version" >> $GITHUB_OUTPUT
-
       - name: Checkout Repo
         uses: actions/checkout@v7
         with:
           persist-credentials: false
 
+      # 태그 조회에 실패하면 기존 릴리스를 덮어쓰지 않도록 여기서 중단된다
+      - name: Check Version
+        id: version
+        run: |
+          tag="v$(jq -er .version package.json)"
+          remote_tag="$(git ls-remote --tags origin "refs/tags/$tag")"
+          if [ -n "$remote_tag" ]; then
+            released=true
+            echo "::notice::$tag 태그가 이미 있어 배포를 건너뜁니다."
+          else
+            released=false
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "released=$released" >> "$GITHUB_OUTPUT"
+
+      - name: Setup pnpm
+        if: ${{ steps.version.outputs.released == 'false' }}
+        uses: pnpm/action-setup@v6
+
       - name: Setup Node.js
+        if: ${{ steps.version.outputs.released == 'false' }}
         uses: actions/setup-node@v7
         with:
           node-version: lts/*
-          cache: npm
+          cache: pnpm
 
       - name: Install packages
-        run: npm ci
+        if: ${{ steps.version.outputs.released == 'false' }}
+        run: pnpm install --frozen-lockfile
 
       - name: Build
-        run: npm run build
+        if: ${{ steps.version.outputs.released == 'false' }}
+        run: pnpm run build
 
       - name: Create GitHub Release
+        if: ${{ steps.version.outputs.released == 'false' }}
         id: release
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ steps.get-version.outputs.version }}
+          tag_name: ${{ steps.version.outputs.tag }}
           target_commitish: ${{ github.sha }}
           files: |
             ./dist/ArcaRefresher.meta.js

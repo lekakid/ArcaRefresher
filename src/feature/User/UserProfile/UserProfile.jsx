@@ -6,7 +6,7 @@ import { COMMENT_USER_INFO, FULL_LOADED, USER_INFO } from 'constants/selector';
 import { EVENT_BOARD_REFRESH, EVENT_COMMENT_REFRESH } from 'constants/event';
 import { useContent } from 'core/ContentCollector';
 import { useLoadChecker } from 'core/LoadChecker';
-import { ArcaUser } from 'func/user';
+import { ArcaUser, getChatUser } from 'func/user';
 
 import { useArcaSocket } from 'core/WebSocket';
 import info from './info';
@@ -109,7 +109,7 @@ function UserProfile() {
     const modifier = (type, data) => {
       if (type !== 'nc' || !data) return data;
 
-      const user = data.nickname.split('data-filter="')[1].split('"')[0];
+      const user = getChatUser(data);
       if (!user.includes('#')) return data;
 
       const { nickname, ...rest } = data;

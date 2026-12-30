@@ -7,7 +7,7 @@ import eslintConfigPrettier from 'eslint-config-prettier/flat';
 import globals from 'globals';
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', '.inspect']),
   {
     files: ['src/**/*.jsx'],
 
@@ -55,6 +55,24 @@ export default defineConfig([
       sourceType: 'module',
       parserOptions: { ecmaFeatures: { jsx: true } },
       globals: {
+        ...globals.browser,
+      },
+    },
+  },
+  {
+    files: ['tools/**/*.js'],
+    extends: [js.configs.recommended],
+    plugins: {
+      'unused-imports': unusedImports,
+    },
+    rules: {
+      'unused-imports/no-unused-imports': 'error',
+    },
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: {
+        ...globals.node,
         ...globals.browser,
       },
     },

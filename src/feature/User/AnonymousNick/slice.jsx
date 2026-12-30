@@ -1,6 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
-
-import { getValue } from 'store/storage';
+import createConfigSlice from 'store/createConfigSlice';
 import info from './info';
 
 const defaultStorage = {
@@ -41,14 +39,11 @@ const defaultStorage = {
   extraPrefix: '비둘기',
 };
 
-const initialState = {
-  storage: getValue(info.id, defaultStorage),
-  show: false,
-};
-
-export const slice = createSlice({
-  name: info.id,
-  initialState,
+const slice = createConfigSlice(info, {
+  defaultStorage,
+  initialState: {
+    show: false,
+  },
   reducers: {
     $setPrefixList(state, action) {
       state.storage.prefixList = action.payload;
@@ -56,16 +51,12 @@ export const slice = createSlice({
     $setSuffixList(state, action) {
       state.storage.suffixList = action.payload;
     },
-    $setExtraPrefix(state, action) {
-      state.storage.extraPrefix = action.payload;
-    },
     toggleShow(state) {
       state.show = !state.show;
     },
   },
 });
 
-export const { $setPrefixList, $setSuffixList, $setExtraPrefix, toggleShow } =
-  slice.actions;
+export const { $setPrefixList, $setSuffixList, toggleShow } = slice.actions;
 
-export default [info.id, slice.reducer];
+export default slice.entry;
