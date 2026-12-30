@@ -14,7 +14,6 @@ import {
   Typography,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import FormatColorResetIcon from '@mui/icons-material/FormatColorReset';
 import InfoIcon from '@mui/icons-material/Info';
 
 import { AuthorTag, TwitterPicker } from 'component';
@@ -164,9 +163,6 @@ function MemoInput() {
         />
       </DialogContent>
       <DialogActions>
-        <Button onClick={() => setColor('')}>
-          <FormatColorResetIcon />
-        </Button>
         <Button variant="contained" color="primary" onClick={handleSubmit}>
           저장
         </Button>
