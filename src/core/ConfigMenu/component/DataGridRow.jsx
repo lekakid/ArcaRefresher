@@ -264,7 +264,8 @@ function TextView({ rows, columns, onChange, onModeChange }) {
 
   const handleExit = useCallback(() => {
     try {
-      const rowStrings = text.split('\n');
+      // 빈 줄을 그대로 두면 id가 없는 행이 생긴다.
+      const rowStrings = text.split('\n').filter((line) => line.trim() !== '');
       const nextRows = rowStrings.map((rowString) => {
         const entries = rowString
           .split(DELIMITER)
