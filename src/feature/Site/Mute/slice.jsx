@@ -4,10 +4,9 @@ import { trimEmotURL } from './func';
 import info from './info';
 
 const defaultStorage = {
-  version: 2,
+  version: 3,
   contextRange: 'nickname',
   boardBarPos: 'beforebegin',
-  hideCountBar: false,
   hideMutedMark: false,
   muteIncludeReply: false,
   hideUserAd: false,
@@ -45,6 +44,13 @@ function updater(storage, defaultValue) {
       if (storage.boardBarPos === 'afterbegin')
         storage.boardBarPos = 'beforebegin';
       storage.version = 2;
+      return updater(storage, defaultValue);
+    }
+    case 2: {
+      // 카운트 바 숨김을 위치 설정에 합침
+      if (storage.hideCountBar) storage.boardBarPos = 'none';
+      delete storage.hideCountBar;
+      storage.version = 3;
       return storage;
     }
     default:

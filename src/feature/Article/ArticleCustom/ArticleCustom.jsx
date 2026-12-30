@@ -24,7 +24,7 @@ const styleEl = document.createElement('style');
 document.body.append(styleEl);
 
 function applyStyle(storage) {
-  const { hideDefaultImage, resizeImage, resizeVideo, hideUnvote } = storage;
+  const { hideDefaultImage, resizeImage, resizeVideo, unvoteButton } = storage;
 
   const styles = [];
 
@@ -51,7 +51,7 @@ function applyStyle(storage) {
   `);
 
   // 비추천 숨김
-  if (hideUnvote) {
+  if (unvoteButton === 'hide') {
     styles.push(`
       #rateDownForm { display: none; }
     `);
@@ -73,7 +73,7 @@ export default function ArticleCustom() {
     ignoreSpoilerFilter,
     removeBlur,
     ignoreExternalLinkWarning,
-    ratedownGuard,
+    unvoteButton,
   } = storage;
 
   const [article, setArticle] = useState(null);
@@ -167,9 +167,9 @@ export default function ArticleCustom() {
       window.removeEventListener(EVENT_COMMENT_REFRESH, releaseExternal);
   }, [article, ignoreExternalLinkWarning]);
 
-  // 비추천 방지
+  // 비추천 재확인
   useEffect(() => {
-    if (!article || !ratedownGuard) return undefined;
+    if (!article || unvoteButton !== 'confirm') return undefined;
 
     const ratedownButton = article.querySelector('#rateDown');
     if (!ratedownButton) return undefined;
@@ -188,7 +188,7 @@ export default function ArticleCustom() {
 
     ratedownButton.addEventListener('click', ratedownClick);
     return () => ratedownButton.removeEventListener('click', ratedownClick);
-  }, [article, ratedownGuard, confirm]);
+  }, [article, unvoteButton, confirm]);
 
   // 미리보기 훼이크 걷어내기
   useEffect(() => {

@@ -9,9 +9,22 @@ const styleEl = document.createElement('style');
 document.body.append(styleEl);
 
 function applyStyle(storage) {
-  const { categoryAlign, fixDarkModeWriteForm } = storage;
+  const { categoryAlign } = storage;
 
-  const styles = [];
+  // 다크모드에서 글작성 폼이 흰색으로 나오는 문제 강제 수정
+  const styles = [
+    `
+      .write-body .dark-theme.fr-box.fr-basic .fr-wrapper {
+        border: 1px solid var(--color-bd-outer); border-bottom: none; background: var(--color-bg-body);
+      }
+      .write-body .dark-theme.fr-box.fr-basic .fr-element {
+        color: var(--color-text);
+      }
+      .write-body .dark-theme .fr-second-toolbar {
+        background: #353535; border: 1px solid var(--color-bd-outer); color: var(--color-text);
+      }
+    `,
+  ];
 
   // 카테고리 선택 콤보박스 모양 개선 (모바일 제외)
   if (categoryAlign) {
@@ -33,22 +46,6 @@ function applyStyle(storage) {
         .article-write #article_write_form > .row { margin-bottom: 12px; }
         .article-write #article_write_form > * { grid-column: 1 / 3; }
       }
-    `);
-  }
-
-  // 다크모드에서 글작성 폼이 흰색으로 나오는 문제 강제 수정
-  if (fixDarkModeWriteForm) {
-    styles.push(`
-      .write-body .dark-theme.fr-box.fr-basic .fr-wrapper {
-        border: 1px solid var(--color-bd-outer); border-bottom: none; background: var(--color-bg-body);
-      }
-      .write-body .dark-theme.fr-box.fr-basic .fr-element {
-        color: var(--color-text);
-      }
-      .write-body .dark-theme .fr-second-toolbar {
-        background: #353535; border: 1px solid var(--color-bd-outer); color: var(--color-text);
-      }
-      
     `);
   }
 

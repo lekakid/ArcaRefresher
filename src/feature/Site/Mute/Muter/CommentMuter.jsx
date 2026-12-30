@@ -114,7 +114,7 @@ function CommentMuter() {
   const commentLoaded = useLoadChecker(COMMENT_LOADED);
 
   const filter = useSelector(filterSelector);
-  const { hideCountBar, hideMutedMark, muteIncludeReply, muteAllEmot } =
+  const { boardBarPos, hideMutedMark, muteIncludeReply, muteAllEmot } =
     useSelector((state) => state[info.id].storage);
   const [controlTarget, setControlTarget] = useState(undefined);
   const [countBarContainer, setCountBarContainer] = useState(undefined);
@@ -226,7 +226,7 @@ function CommentMuter() {
         renderContainer={countBarContainer}
         controlTarget={controlTarget}
         count={count}
-        hide={hideCountBar}
+        hide={boardBarPos === 'none'}
       />
     </>
   );

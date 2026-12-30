@@ -10,7 +10,7 @@ import info from './info';
 
 // 게시물 상단 메뉴
 export default function ArticleMenu() {
-  const { blockAll, blockDeleted, blockReported } = useSelector(
+  const { blockAll, blockModerated } = useSelector(
     (state) => state[info.id].storage,
   );
   const alertLoaded = useLoadChecker(DELETED_ALERT_LOADED);
@@ -22,8 +22,7 @@ export default function ArticleMenu() {
 
   if (!(
     blockAll ||
-    (alertLoaded && blockDeleted) ||
-    (document.referrer.includes('/reports/') && blockReported)
+    (blockModerated && (alertLoaded || document.referrer.includes('/reports/')))
   ))
     return null;
 

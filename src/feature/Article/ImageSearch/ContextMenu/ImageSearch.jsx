@@ -28,7 +28,6 @@ function ImageSearch() {
     contextMenuEnabled,
     openType,
     searchBySource,
-    searchGoogleMethod,
     searchIqdbMethod,
     searchAscii2DMethod,
     // 사이트
@@ -52,11 +51,12 @@ function ImageSearch() {
   const handleGoogle = () => {
     if (!showGoogle) return;
 
-    const url = {
-      lens: 'https://lens.google.com/uploadbyurl?hl=ko&re=df&st=1668437351496&ep=gsbubu&url=',
-      source: 'https://www.google.com/searchbyimage?client=app&image_url=',
-    };
-    open(`${url[searchGoogleMethod]}${encodeURIComponent(data)}`, openType);
+    open(
+      `https://lens.google.com/uploadbyurl?hl=ko&re=df&st=1668437351496&ep=gsbubu&url=${encodeURIComponent(
+        data,
+      )}`,
+      openType,
+    );
   };
 
   const handleYandex = () => {

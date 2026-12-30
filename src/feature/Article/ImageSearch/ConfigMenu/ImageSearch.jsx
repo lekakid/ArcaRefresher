@@ -13,7 +13,7 @@ import { BACKGROUND, FOREGROUND } from 'func/window';
 import info from '../info';
 
 function ImageSearch() {
-  const { showGoogle, showIqdb, showAscii2D } = useSelector(
+  const { showIqdb, showAscii2D } = useSelector(
     (state) => state[info.id].storage,
   );
 
@@ -39,17 +39,6 @@ function ImageSearch() {
       </ConfigSection>
       <ConfigSection title="사용할 검색 사이트">
         <SwitchRow divider primary="Google" name="showGoogle" />
-        <ConfigCollapse in={showGoogle}>
-          <SelectRow
-            divider
-            nested
-            primary="검색 방식"
-            name="searchGoogleMethod"
-          >
-            <MenuItem value="lens">구글 렌즈</MenuItem>
-            <MenuItem value="source">소스 검색</MenuItem>
-          </SelectRow>
-        </ConfigCollapse>
         <SwitchRow divider primary="Yandex" name="showYandex" />
         <SwitchRow divider primary="SauceNao" name="showSauceNao" />
         <SwitchRow divider primary="IQDB" name="showIqdb" />

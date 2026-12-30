@@ -33,7 +33,7 @@ const mediaBlockerStyles = (
 );
 
 export default function MediaBlocker() {
-  const { blockAll, blockDeleted, blockReported } = useSelector(
+  const { blockAll, blockModerated } = useSelector(
     (state) => state[info.id].storage,
   );
   const articleLoaded = useLoadChecker(ARTICLE_LOADED);
@@ -44,8 +44,8 @@ export default function MediaBlocker() {
     if (!articleLoaded) return undefined;
     if (!(
       blockAll ||
-      (alertLoaded && blockDeleted) ||
-      (document.referrer.includes('/reports/') && blockReported)
+      (blockModerated &&
+        (alertLoaded || document.referrer.includes('/reports/')))
     ))
       return undefined;
 
@@ -63,7 +63,7 @@ export default function MediaBlocker() {
       info.forEach(({ container }) => container.remove());
       setBlockImgList([]);
     };
-  }, [alertLoaded, articleLoaded, blockAll, blockDeleted, blockReported]);
+  }, [alertLoaded, articleLoaded, blockAll, blockModerated]);
 
   if (blockImgList.length === 0) return null;
 

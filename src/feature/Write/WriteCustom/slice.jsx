@@ -5,7 +5,6 @@ const defaultStorage = {
   version: 1,
   // 모양
   categoryAlign: true,
-  fixDarkModeWriteForm: true,
 };
 
 const slice = createConfigSlice(info, {

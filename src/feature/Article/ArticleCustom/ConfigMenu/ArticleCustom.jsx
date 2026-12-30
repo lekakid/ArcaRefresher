@@ -1,6 +1,12 @@
 import { memo } from 'react';
+import { MenuItem } from '@mui/material';
 
-import { ConfigSection, SliderRow, SwitchRow } from 'core/ConfigMenu/component';
+import {
+  ConfigSection,
+  SelectRow,
+  SliderRow,
+  SwitchRow,
+} from 'core/ConfigMenu/component';
 
 function ArticleCustom() {
   return (
@@ -19,7 +25,15 @@ function ArticleCustom() {
           opacityOnChange={0.6}
           name="resizeVideo"
         />
-        <SwitchRow divider primary="비추천 버튼 숨김" name="hideUnvote" />
+        <SelectRow
+          primary="비추천 버튼"
+          secondary="재확인을 선택하면 비추천하기 전에 확인 창이 표시됩니다."
+          name="unvoteButton"
+        >
+          <MenuItem value="show">표시</MenuItem>
+          <MenuItem value="confirm">재확인</MenuItem>
+          <MenuItem value="hide">숨김</MenuItem>
+        </SelectRow>
       </ConfigSection>
       <ConfigSection title="동작 설정">
         <SwitchRow
@@ -41,16 +55,9 @@ function ArticleCustom() {
         />
         <SwitchRow divider primary="블러 제거" name="removeBlur" />
         <SwitchRow
-          divider
           primary="외부 링크 오픈 시 경고 무시"
           secondary="새로고침 후에 적용됩니다."
           name="ignoreExternalLinkWarning"
-        />
-        <SwitchRow
-          divider
-          primary="비추천 방지"
-          secondary="비추천 버튼을 클릭하면 재확인 창이 표시됩니다."
-          name="ratedownGuard"
         />
       </ConfigSection>
     </>

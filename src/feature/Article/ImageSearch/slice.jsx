@@ -8,7 +8,6 @@ const defaultStorage = {
   contextMenuEnabled: true,
   openType: BACKGROUND,
   searchBySource: false,
-  searchGoogleMethod: 'lens',
   searchIqdbMethod: 'link',
   searchAscii2DMethod: 'link',
   // 사이트

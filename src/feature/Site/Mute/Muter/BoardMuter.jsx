@@ -122,7 +122,6 @@ function BoardMuter() {
   const rowNames = isGlobal ? channelNames : EMPTY_NAMES;
   const {
     boardBarPos,
-    hideCountBar,
     hideMutedMark,
     hideUserAd,
     hideServiceNotice,
@@ -155,7 +154,9 @@ function BoardMuter() {
   useLayoutEffect(() => {
     if (!controlTarget) return;
 
-    controlTarget.insertAdjacentElement(boardBarPos, countBarContainer);
+    // 숨김이어도 삭제된 항목 수는 표시하므로 컨테이너는 배치한다.
+    const position = boardBarPos === 'none' ? 'beforebegin' : boardBarPos;
+    controlTarget.insertAdjacentElement(position, countBarContainer);
     // eslint-disable-next-line react-hooks/immutability
     controlTarget.style.marginBottom = boardBarPos === 'afterend' ? '0' : '';
   }, [count?.all, controlTarget, countBarContainer, boardBarPos]);
@@ -331,7 +332,7 @@ function BoardMuter() {
           controlTarget={controlTarget}
           hideMutedToggleBtn
           count={count}
-          hide={hideCountBar}
+          hide={boardBarPos === 'none'}
         />
       )}
     </>

@@ -58,14 +58,14 @@ function CountBar({
       title: '뮤트 표시 숨기기',
       content: (
         <DialogContentText>
-          상단의 리프레셔 설정 &gt; 뮤트 &gt; 뮤트 카운터 바 숨김에서 다시
+          상단의 리프레셔 설정 &gt; 뮤트 &gt; [공통] 뮤트 카운트 바에서 다시
           복원할 수 있습니다.
         </DialogContentText>
       ),
     });
 
     if (result) {
-      dispatch($set({ key: 'hideCountBar', value: true }));
+      dispatch($set({ key: 'boardBarPos', value: 'none' }));
     }
   };
 

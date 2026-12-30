@@ -91,26 +91,22 @@ function Mute() {
         </SelectRow>
       </ConfigSection>
       <ConfigSection title="모양 설정">
-        <SwitchRow
+        <SelectRow
           divider
-          primary="[공통] 뮤트 카운트 바 숨김"
-          secondary="뮤트된 게시물이 몇개인지 표시되는 바를 제거합니다."
-          name="hideCountBar"
-        />
+          primary="[공통] 뮤트 카운트 바"
+          secondary="위치는 게시판에만 적용되고, 숨김은 댓글에도 적용됩니다."
+          name="boardBarPos"
+        >
+          <MenuItem value="beforebegin">게시판 위</MenuItem>
+          <MenuItem value="afterend">게시판 아래</MenuItem>
+          <MenuItem value="none">숨김</MenuItem>
+        </SelectRow>
         <SwitchRow
           divider
           primary="[공통] 뮤트 표시 숨김"
           secondary="댓글, 알림, 이용자 광고의 뮤트 처리 표시를 숨깁니다."
           name="hideMutedMark"
         />
-        <SelectRow
-          divider
-          primary="[게시판] 뮤트 카운트 바 위치"
-          name="boardBarPos"
-        >
-          <MenuItem value="beforebegin">게시판 위</MenuItem>
-          <MenuItem value="afterend">게시판 아래</MenuItem>
-        </SelectRow>
         <SwitchRow primary="[댓글] 답글도 같이 뮤트" name="muteIncludeReply" />
       </ConfigSection>
       <ConfigSection title="특정 컨텐츠">
