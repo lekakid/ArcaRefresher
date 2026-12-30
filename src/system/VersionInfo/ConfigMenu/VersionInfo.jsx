@@ -12,7 +12,7 @@ import {
   switchInstance,
   useInstances,
 } from 'system/SingleInstance/instances';
-import { useConfirm } from 'component';
+import { ConfirmDialog, useAsk } from 'component';
 import { COMMENT_LOSS_WARNING, isWritingComment } from 'func/comment';
 
 import Paragraphs from '../Paragraphs';
@@ -27,7 +27,7 @@ function VersionInfo() {
     (state) => state[info.id].storage,
   );
   const instances = useInstances();
-  const [confirm, confirmDialog] = useConfirm();
+  const [confirm, confirmDialog] = useAsk(ConfirmDialog);
   const selectable = instances.items.length > 1 && !!instances.runningId;
 
   const handleInstance = useCallback(

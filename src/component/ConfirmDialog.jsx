@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import {
   Button,
@@ -16,18 +16,19 @@ const defaultButtonList = [
   { label: '아니오', value: false, key: 'Escape', variant: 'contained' },
 ];
 
-function ConfirmDialogRenderer({
+function ConfirmDialog({
   open,
-  confirmRef,
+  onDone,
   title,
   content,
   buttonList = defaultButtonList,
+  maxWidth,
 }) {
   const handleBtnDown = useCallback(
     (value) => {
-      confirmRef.current(typeof value === 'function' ? value() : value);
+      onDone(typeof value === 'function' ? value() : value);
     },
-    [confirmRef],
+    [onDone],
   );
 
   // 알림 카드가 확인 창을 가리지 않게 한다
@@ -61,14 +62,15 @@ function ConfirmDialogRenderer({
     );
 
   return (
-    <Dialog open={open}>
+    <Dialog open={open} fullWidth={!!maxWidth} maxWidth={maxWidth}>
       <DialogTitle>{title}</DialogTitle>
       <DialogContent>{dialogContent}</DialogContent>
       <DialogActions>
-        {buttonList.map(({ variant, label, value }) => (
+        {buttonList.map(({ variant, color, label, value }) => (
           <Button
             key={label}
             variant={variant}
+            color={color}
             onClick={() => handleBtnDown(value)}
           >
             {label}
@@ -79,40 +81,21 @@ function ConfirmDialogRenderer({
   );
 }
 
-ConfirmDialogRenderer.propTypes = {
+ConfirmDialog.propTypes = {
   open: PropTypes.bool.isRequired,
-  confirmRef: PropTypes.object.isRequired,
+  onDone: PropTypes.func.isRequired,
   title: PropTypes.string.isRequired,
   content: PropTypes.oneOfType([PropTypes.string, PropTypes.node]).isRequired,
   buttonList: PropTypes.arrayOf(
     PropTypes.shape({
       label: PropTypes.string.isRequired,
       value: PropTypes.any.isRequired,
+      key: PropTypes.string,
       variant: PropTypes.string,
+      color: PropTypes.string,
     }),
   ),
+  maxWidth: PropTypes.oneOf(['xs', 'sm', 'md', 'lg', 'xl']),
 };
 
-export default function useConfirm() {
-  const confirmRef = useRef();
-  const [open, setOpen] = useState(false);
-  const [props, setProps] = useState(undefined);
-
-  const confirm = useCallback(
-    (p) =>
-      new Promise((resolve) => {
-        setProps(p);
-        confirmRef.current = (value) => {
-          resolve(value);
-          setOpen(false);
-        };
-        setOpen(true);
-      }),
-    [],
-  );
-  const confirmDialog = props && (
-    <ConfirmDialogRenderer {...props} open={open} confirmRef={confirmRef} />
-  );
-
-  return [confirm, confirmDialog];
-}
+export default ConfirmDialog;

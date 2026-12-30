@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import { IconButton, Portal, Tooltip } from '@mui/material';
 import ZoomInIcon from '@mui/icons-material/ZoomIn';
 
-import { useConfirm } from 'component';
+import { ConfirmDialog, useAsk } from 'component';
 import {
   ARTICLE_GIFS,
   ARTICLE_IMAGES,
@@ -63,7 +63,7 @@ applyStyle(store.getState()[info.id].storage);
 
 export default function ArticleCustom() {
   const articleLoaded = useLoadChecker(ARTICLE_LOADED);
-  const [confirm, confirmDialog] = useConfirm();
+  const [confirm, confirmDialog] = useAsk(ConfirmDialog);
 
   const storage = useSelector((state) => state[info.id].storage);
   const {

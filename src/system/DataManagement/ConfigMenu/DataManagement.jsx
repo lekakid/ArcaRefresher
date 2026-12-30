@@ -2,7 +2,14 @@ import { GM_deleteValue, GM_getValue, GM_listValues } from '$';
 import { memo, useCallback, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { useSelector, useStore } from 'react-redux';
-import { Alert, Button, ButtonGroup, Stack, TextField } from '@mui/material';
+import {
+  Alert,
+  Button,
+  ButtonGroup,
+  DialogContentText,
+  Stack,
+  TextField,
+} from '@mui/material';
 import CleaningServicesIcon from '@mui/icons-material/CleaningServices';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import FileUploadIcon from '@mui/icons-material/FileUpload';
@@ -15,13 +22,12 @@ import { clearAllCache } from 'store/cache';
 import { ConfigSection, CustomRow } from 'core/ConfigMenu/component';
 import configMenuInfo from 'core/ConfigMenu/info';
 import { useSnackbarAlert } from 'core/SnackbarAlert';
+import { ConfirmDialog, useAsk } from 'component';
 import { saveBlob } from 'func/download';
 
 import MergeDialog from '../../SettingSync/ConfigMenu/MergeDialog';
 import SettingSync from '../../SettingSync/ConfigMenu/SettingSync';
 import { getModuleName } from '../../SettingSync/ConfigMenu/messages';
-import ActionDialog from './ActionDialog';
-import useAsk from './useAsk';
 import useTask from './useTask';
 
 const moduleInfos = import.meta.glob(
@@ -83,8 +89,8 @@ function DataManagement() {
   const inputRef = useRef(null);
   const setSnack = useSnackbarAlert();
   const { busy, notice, setNotice, runTask } = useTask(open);
-  const [confirm, confirmRequest] = useAsk();
-  const [chooseItems, mergeRequest] = useAsk();
+  const [confirm, confirmDialog] = useAsk(ConfirmDialog);
+  const [chooseItems, mergeDialog] = useAsk(MergeDialog);
 
   const handleCleaner = useCallback(() => {
     runTask('clean', 'delete', async (signal) => {
@@ -102,8 +108,16 @@ function DataManagement() {
       const accepted = await confirm(
         {
           title: '데이터 정리',
-          content: <CleanContent data={data} />,
-          confirmLabel: '정리',
+          content: (
+            <DialogContentText component="div">
+              <CleanContent data={data} />
+            </DialogContentText>
+          ),
+          maxWidth: 'xs',
+          buttonList: [
+            { label: '취소', value: false, key: 'Escape' },
+            { label: '정리', value: true, variant: 'contained' },
+          ],
         },
         signal,
       );
@@ -119,9 +133,21 @@ function DataManagement() {
       const accepted = await confirm(
         {
           title: '설정 초기화',
-          content: resetContent,
-          confirmLabel: '초기화',
-          color: 'error',
+          content: (
+            <DialogContentText component="div">
+              {resetContent}
+            </DialogContentText>
+          ),
+          maxWidth: 'xs',
+          buttonList: [
+            { label: '취소', value: false, key: 'Escape' },
+            {
+              label: '초기화',
+              value: true,
+              variant: 'contained',
+              color: 'error',
+            },
+          ],
         },
         signal,
       );
@@ -247,13 +273,8 @@ function DataManagement() {
           </Stack>
         </CustomRow>
       </ConfigSection>
-      <MergeDialog
-        items={mergeRequest?.props.items ?? null}
-        source={mergeRequest?.props.source ?? 'file'}
-        onSubmit={(choices) => mergeRequest?.done(choices)}
-        onCancel={() => mergeRequest?.done(null)}
-      />
-      <ActionDialog request={confirmRequest} />
+      {mergeDialog}
+      {confirmDialog}
     </>
   );
 }

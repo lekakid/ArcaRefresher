@@ -15,7 +15,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import MenuIcon from '@mui/icons-material/Menu';
 
-import { useConfirm } from 'component';
+import { ConfirmDialog, useAsk } from 'component';
 
 import info from '../info';
 import {
@@ -44,7 +44,7 @@ function EditorContent({ subs, mobile, container }) {
   const { groupList, channelInfoTable } = useSelector(
     (state) => state[info.id].storage,
   );
-  const [confirm, confirmDialog] = useConfirm();
+  const [confirm, confirmDialog] = useAsk(ConfirmDialog);
   const listRef = useRef(null);
   const [selected, setSelected] = useState(ALL);
   const [selection, setSelection] = useState([]);

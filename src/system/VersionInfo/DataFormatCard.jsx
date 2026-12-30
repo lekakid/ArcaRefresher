@@ -9,7 +9,7 @@ import {
   resetIncompatibleData,
   restoreBackups,
 } from 'store/storage';
-import { NoticeCard, NOTICE_PRIORITY, useConfirm } from 'component';
+import { ConfirmDialog, NoticeCard, NOTICE_PRIORITY, useAsk } from 'component';
 import { COMMENT_LOSS_WARNING, isWritingComment } from 'func/comment';
 
 import Paragraphs from './Paragraphs';
@@ -68,7 +68,7 @@ function Card({ items }) {
     };
   });
   const [closed, close] = useReopenOnUnsaved(readDismissed(signature), matches);
-  const [confirm, confirmDialog] = useConfirm();
+  const [confirm, confirmDialog] = useAsk(ConfirmDialog);
 
   const restorable = items.filter(
     ({ backupVersion }) => backupVersion !== null,

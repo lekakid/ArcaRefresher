@@ -25,7 +25,7 @@ import {
   SwitchRow,
 } from 'core/ConfigMenu/component';
 
-import { useConfirm } from 'component';
+import { ConfirmDialog, useAsk } from 'component';
 import info from '../info';
 import { $setCurrent, $setPreset, $renamePreset } from '../slice';
 import PresetEditor from './PresetEditor';
@@ -128,7 +128,7 @@ const defaultPreset = {
 
 function ThemeCustomizer() {
   const dispatch = useDispatch();
-  const [confirm, confirmDialog] = useConfirm();
+  const [confirm, confirmDialog] = useAsk(ConfirmDialog);
   const mobile = useMediaQuery((theme) => theme.breakpoints.down('lg'));
 
   const { current: currentPresetKey, theme } = useSelector(

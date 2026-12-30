@@ -14,7 +14,7 @@ import CancelIcon from '@mui/icons-material/Cancel';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 
-import { useConfirm } from 'component';
+import { ConfirmDialog, useAsk } from 'component';
 
 import { $set } from '../slice';
 import info from '../info';
@@ -50,7 +50,7 @@ function CountBar({
     (state) => state[info.id].storage.hideMutedMark,
   );
 
-  const [confirm, confirmDialog] = useConfirm();
+  const [confirm, confirmDialog] = useAsk(ConfirmDialog);
   const dispatch = useDispatch();
 
   const handleHideCount = async () => {

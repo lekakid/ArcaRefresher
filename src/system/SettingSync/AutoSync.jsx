@@ -5,8 +5,8 @@ import { useSelector, useStore } from 'react-redux';
 import configMenuInfo from 'core/ConfigMenu/info';
 import { useSnackbarAlert } from 'core/SnackbarAlert';
 import { subscribeModified } from 'store/storage';
+import { useAsk } from 'component';
 
-import useAsk from '../DataManagement/ConfigMenu/useAsk';
 import { readAuto, subscribeAuto, writeAuto } from './autoState';
 import MergeDialog from './ConfigMenu/MergeDialog';
 import { STOPPED_MESSAGES, getErrorMessage } from './ConfigMenu/messages';
@@ -25,7 +25,7 @@ export default function AutoSync() {
   const setSnack = useSnackbarAlert();
   const [auto, setAuto] = useState(readAuto);
   const [reviewing, setReviewing] = useState(false);
-  const [chooseItems, mergeRequest] = useAsk();
+  const [chooseItems, mergeDialog] = useAsk(MergeDialog);
   const reviewRef = useRef(null);
   const wasOpen = useRef(open);
 
@@ -84,7 +84,8 @@ export default function AutoSync() {
     try {
       await runSync({
         store,
-        chooseItems: (items) => chooseItems({ items }, controller.signal),
+        chooseItems: (items) =>
+          chooseItems({ items, source: 'drive' }, controller.signal),
         signal: controller.signal,
       });
       setSnack({ type: 'success', msg: '동기화했습니다.' });
@@ -126,12 +127,5 @@ export default function AutoSync() {
     return snack.close;
   }, [conflictKey, review, setSnack]);
 
-  return (
-    <MergeDialog
-      items={mergeRequest?.props.items ?? null}
-      source="drive"
-      onSubmit={(choices) => mergeRequest?.done(choices)}
-      onCancel={() => mergeRequest?.done(null)}
-    />
-  );
+  return mergeDialog;
 }

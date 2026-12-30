@@ -189,21 +189,8 @@ MergeItem.propTypes = {
   onChange: PropTypes.func.isRequired,
 };
 
-function MergeDialogBody({ items, source, onSubmit, onCancel }) {
-  // 알림 카드가 창을 가리지 않게 한다
-  useEffect(() => blockNotices(), []);
-
-  const [state, setState] = useState(() => ({
-    items,
-    choices: getRecommended(items),
-  }));
-  // 그사이 설정이 바뀌어 다시 물으면 처음부터 고른다
-  if (state.items !== items) {
-    setState({ items, choices: getRecommended(items) });
-  }
-
-  const { choices } = state;
-  const setChoices = (next) => setState({ items, choices: next });
+function MergeDialogBody({ items, source, onDone }) {
+  const [choices, setChoices] = useState(() => getRecommended(items));
   const left = items.filter(({ id }) => !choices[id]).length;
   const { name, title, submit, description } = SOURCES[source];
   // 자동으로 정하지 못한 항목만 물을 때는 추천이 없다
@@ -265,11 +252,11 @@ function MergeDialogBody({ items, source, onSubmit, onCancel }) {
         ))}
       </DialogContent>
       <DialogActions>
-        <Button onClick={onCancel}>취소</Button>
+        <Button onClick={() => onDone(null)}>취소</Button>
         <Button
           variant="contained"
           disabled={left > 0}
-          onClick={() => onSubmit(choices)}
+          onClick={() => onDone(choices)}
         >
           {left > 0 ? `${left}개를 더 골라 주세요` : submit}
         </Button>
@@ -281,31 +268,29 @@ function MergeDialogBody({ items, source, onSubmit, onCancel }) {
 MergeDialogBody.propTypes = {
   items: PropTypes.arrayOf(itemShape).isRequired,
   source: sourceType,
-  onSubmit: PropTypes.func.isRequired,
-  onCancel: PropTypes.func.isRequired,
+  onDone: PropTypes.func.isRequired,
 };
 
-// items가 null이면 닫는다.
-function MergeDialog({ items, source, onSubmit, onCancel }) {
+// useAsk가 질문마다 새로 만든다. 취소하면 null로 답한다.
+function MergeDialog({ open, items, source, onDone }) {
+  // 알림 카드가 창을 가리지 않게 한다
+  useEffect(() => {
+    if (!open) return undefined;
+    return blockNotices();
+  }, [open]);
+
   return (
-    <Dialog open={!!items} fullWidth maxWidth="sm" onClose={onCancel}>
-      {items && (
-        <MergeDialogBody
-          items={items}
-          source={source}
-          onSubmit={onSubmit}
-          onCancel={onCancel}
-        />
-      )}
+    <Dialog open={open} fullWidth maxWidth="sm" onClose={() => onDone(null)}>
+      <MergeDialogBody items={items} source={source} onDone={onDone} />
     </Dialog>
   );
 }
 
 MergeDialog.propTypes = {
-  items: PropTypes.arrayOf(itemShape),
+  open: PropTypes.bool.isRequired,
+  items: PropTypes.arrayOf(itemShape).isRequired,
   source: sourceType,
-  onSubmit: PropTypes.func.isRequired,
-  onCancel: PropTypes.func.isRequired,
+  onDone: PropTypes.func.isRequired,
 };
 
 export default MergeDialog;

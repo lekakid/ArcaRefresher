@@ -7,6 +7,7 @@ import {
   Button,
   CircularProgress,
   Collapse,
+  DialogContentText,
   Divider,
   ListItemButton,
   ListItemText,
@@ -25,9 +26,8 @@ import configMenuInfo from 'core/ConfigMenu/info';
 import { useSnackbarAlert } from 'core/SnackbarAlert';
 import { subscribeModified } from 'store/storage';
 import { getModules } from 'store/sync';
+import { ConfirmDialog, useAsk } from 'component';
 
-import ActionDialog from '../../DataManagement/ConfigMenu/ActionDialog';
-import useAsk from '../../DataManagement/ConfigMenu/useAsk';
 import { startLogin } from '../auth';
 import { clearAuto, readAuto, subscribeAuto, writeAuto } from '../autoState';
 import SyncError from '../errors';
@@ -136,8 +136,8 @@ function SettingSync({ busy, notice, setNotice, runTask }) {
   const [status, setStatus] = useState(readStatus);
   const [dataOpen, setDataOpen] = useState(false);
   const [login, setLogin] = useState(null);
-  const [confirm, confirmRequest] = useAsk();
-  const [chooseItems, mergeRequest] = useAsk();
+  const [confirm, confirmDialog] = useAsk(ConfirmDialog);
+  const [chooseItems, mergeDialog] = useAsk(MergeDialog);
 
   const mounted = useRef(true);
   const loginRef = useRef(null);
@@ -307,9 +307,21 @@ function SettingSync({ busy, notice, setNotice, runTask }) {
       const accepted = await confirm(
         {
           title: 'Drive 데이터 삭제',
-          content: deleteContent,
-          confirmLabel: '삭제',
-          color: 'error',
+          content: (
+            <DialogContentText component="div">
+              {deleteContent}
+            </DialogContentText>
+          ),
+          maxWidth: 'xs',
+          buttonList: [
+            { label: '취소', value: false, key: 'Escape' },
+            {
+              label: '삭제',
+              value: true,
+              variant: 'contained',
+              color: 'error',
+            },
+          ],
         },
         signal,
       );
@@ -462,13 +474,8 @@ function SettingSync({ busy, notice, setNotice, runTask }) {
         onRetry={handleConnect}
         onCancel={handleCancelLogin}
       />
-      <MergeDialog
-        items={mergeRequest?.props.items ?? null}
-        source={mergeRequest?.props.source ?? 'drive'}
-        onSubmit={(choices) => mergeRequest?.done(choices)}
-        onCancel={() => mergeRequest?.done(null)}
-      />
-      <ActionDialog request={confirmRequest} />
+      {mergeDialog}
+      {confirmDialog}
     </>
   );
 }
