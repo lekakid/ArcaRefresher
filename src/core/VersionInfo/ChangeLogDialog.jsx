@@ -1,4 +1,4 @@
-import { GM_info, GM_openInTab } from '$';
+import { GM_info } from '$';
 import { useCallback, useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
@@ -16,9 +16,88 @@ import {
 } from '@mui/material';
 
 import { fetchChangeLog, pickChangeLog } from './changeLog';
-import { compare, getChangeLogUrl } from './func';
+import { compare } from './func';
 import info from './info';
 import { closeChangeLog } from './slice';
+
+function ChangeLogImage({ src, alt }) {
+  const [status, setStatus] = useState('loading');
+
+  if (status === 'error') {
+    return (
+      <Typography
+        variant="body2"
+        sx={{ marginY: 1, color: 'text.secondary' }}
+      >{`이미지를 불러오지 못했습니다: ${alt}`}</Typography>
+    );
+  }
+
+  return (
+    <Box
+      component="img"
+      // 화면에 가까워질 때만 받는다. src보다 먼저 지정해야 한다
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      src={src}
+      alt={alt}
+      onLoad={() => setStatus('done')}
+      onError={() => setStatus('error')}
+      sx={{
+        display: 'block',
+        maxWidth: '100%',
+        marginY: 1,
+        border: 1,
+        borderColor: 'divider',
+        borderRadius: 1,
+        // 받기 전에 높이가 0이면 모든 이미지가 화면 안에 들어와 한꺼번에 받는다
+        ...(status === 'loading' && { width: '100%', height: 300 }),
+      }}
+    />
+  );
+}
+
+ChangeLogImage.propTypes = {
+  src: PropTypes.string.isRequired,
+  alt: PropTypes.string.isRequired,
+};
+
+function ChangeLogBlock({ type, text, src }) {
+  switch (type) {
+    case 'heading':
+      return (
+        <Typography
+          component="h4"
+          variant="body2"
+          sx={{ marginTop: 2, marginBottom: 0.5, fontWeight: 'bold' }}
+        >
+          {text}
+        </Typography>
+      );
+    case 'item':
+      return (
+        <Typography
+          variant="body2"
+          sx={{ display: 'list-item', marginLeft: 3, marginY: 0.5 }}
+        >
+          {text}
+        </Typography>
+      );
+    case 'image':
+      return <ChangeLogImage src={src} alt={text} />;
+    default:
+      return (
+        <Typography variant="body2" sx={{ marginY: 1 }}>
+          {text}
+        </Typography>
+      );
+  }
+}
+
+ChangeLogBlock.propTypes = {
+  type: PropTypes.oneOf(['heading', 'item', 'image', 'text']).isRequired,
+  text: PropTypes.string.isRequired,
+  src: PropTypes.string,
+};
 
 function ChangeLogContent({ open, since, onRetry }) {
   const [result, setResult] = useState(null);
@@ -82,7 +161,7 @@ function ChangeLogContent({ open, since, onRetry }) {
         <Box key={index}>
           <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
             <Typography variant="h6">
-              {version === 'next' ? '다음 버전(개발 중)' : version}
+              {version === 'next' ? 'Nightly' : version}
             </Typography>
             {version !== 'next' &&
               since &&
@@ -90,16 +169,20 @@ function ChangeLogContent({ open, since, onRetry }) {
                 <Chip size="small" color="primary" label="새로움" />
               )}
           </Stack>
-          {sections.map(({ title, items }, sectionIndex) => (
+          {sections.map(({ title, blocks }, sectionIndex) => (
             <Box key={sectionIndex} sx={{ marginTop: 1 }}>
-              {title && <Typography variant="subtitle2">{title}</Typography>}
-              <Box component="ul" sx={{ marginY: 0.5, paddingLeft: 3 }}>
-                {items.map((item, itemIndex) => (
-                  <Typography key={itemIndex} component="li" variant="body2">
-                    {item}
-                  </Typography>
-                ))}
-              </Box>
+              {title && (
+                <Typography
+                  component="h3"
+                  variant="body1"
+                  sx={{ fontSize: '1.125rem', fontWeight: 'bold' }}
+                >
+                  {title}
+                </Typography>
+              )}
+              {blocks.map((block, blockIndex) => (
+                <ChangeLogBlock key={blockIndex} {...block} />
+              ))}
             </Box>
           ))}
         </Box>
@@ -128,10 +211,6 @@ export default function ChangeLogDialog() {
     setAttempt((count) => count + 1);
   }, []);
 
-  const handleDetail = useCallback(() => {
-    GM_openInTab(getChangeLogUrl(GM_info.script.version));
-  }, []);
-
   return (
     <Dialog
       fullWidth
@@ -152,7 +231,6 @@ export default function ChangeLogDialog() {
         />
       </DialogContent>
       <DialogActions>
-        <Button onClick={handleDetail}>자세히 보기</Button>
         <Button variant="contained" onClick={handleClose}>
           닫기
         </Button>
