@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import PropTypes from 'prop-types';
 import { useDispatch } from 'react-redux';
 
@@ -8,23 +7,15 @@ import { $setMemo } from '../slice';
 
 function MemoColor({ row: { id, msg, color } }) {
   const dispatch = useDispatch();
-  const [draft, setDraft] = useState(null);
 
   // 드래그하는 동안 계속 저장되지 않도록 선택 창을 닫을 때 저장한다.
-  const handleClose = () => {
-    if (draft !== null && draft !== color) {
-      dispatch($setMemo({ user: id, memo: { msg, color: draft } }));
+  const handleClose = (next) => {
+    if (next !== (color ?? '')) {
+      dispatch($setMemo({ user: id, memo: { msg, color: next } }));
     }
-    setDraft(null);
   };
 
-  return (
-    <ColorPickerButton
-      color={draft ?? color}
-      onChange={setDraft}
-      onClose={handleClose}
-    />
-  );
+  return <ColorPickerButton color={color} onClose={handleClose} />;
 }
 
 MemoColor.propTypes = {

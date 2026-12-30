@@ -17,10 +17,9 @@ import CloseIcon from '@mui/icons-material/Close';
 import FormatColorResetIcon from '@mui/icons-material/FormatColorReset';
 import InfoIcon from '@mui/icons-material/Info';
 
-import { AuthorTag } from 'component';
+import { AuthorTag, TwitterPicker } from 'component';
 import { ArcaUser } from 'func/user';
 
-import TwitterPicker from './TwitterPicker';
 import { collapseColons } from './cleanText';
 import info from './info';
 import { $setMemo, setInputUser } from './slice';
@@ -160,7 +159,6 @@ function MemoInput() {
           onKeyDown={handleSubmit}
         />
         <TwitterPicker
-          triangle="hide"
           color={color ?? userMemo?.color ?? ''}
           onChange={handleColorChange}
         />

@@ -1,13 +1,62 @@
-import { forwardRef, useCallback, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Button, IconButton, Popover } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
-import { Chrome as ChromePicker } from '@uiw/react-color';
+import { Button, Popover } from '@mui/material';
+
+import { ChromePicker } from './ColorPicker';
+
+const CHANGE_DELAY = 100;
 
 const ColorPickerButton = forwardRef(
-  ({ disabled, defaultColor = '', color, onOpen, onClose, onChange }, ref) => {
-    const [innerColor, setInnerColor] = useState(defaultColor);
+  (
+    {
+      disabled,
+      defaultColor = '',
+      color,
+      alpha = false,
+      onOpen,
+      onClose,
+      onChange,
+    },
+    ref,
+  ) => {
+    // 고르는 중인 색. null이면 부모의 color를 따른다.
+    const [draft, setDraft] = useState(null);
     const [anchorEl, setAnchorEl] = useState(null);
+    const pendingRef = useRef(null); // 아직 부모에 알리지 않은 색
+    const timerRef = useRef();
+    const onChangeRef = useRef(onChange);
+    const shown = draft ?? color ?? defaultColor;
+
+    // 타이머가 끝난 시점의 onChange를 부른다.
+    useEffect(() => {
+      onChangeRef.current = onChange;
+    });
+
+    const flush = useCallback(() => {
+      clearTimeout(timerRef.current);
+      const next = pendingRef.current;
+      pendingRef.current = null;
+      if (next === null || !onChangeRef.current) return;
+
+      onChangeRef.current(next);
+      setDraft(null);
+    }, []);
+
+    // 열린 채 사라져도 대기 중인 변경을 알린다.
+    useEffect(() => flush, [flush]);
+
+    // 드래그하는 동안 부모가 계속 갱신되지 않도록 변경이 멈추면 알린다.
+    const handleChange = (hex) => {
+      clearTimeout(timerRef.current);
+      pendingRef.current = hex;
+      setDraft(hex);
+      timerRef.current = setTimeout(flush, CHANGE_DELAY);
+    };
+
+    const handleReset = () => {
+      handleChange(defaultColor || '');
+      flush();
+    };
 
     const handleOpen = (e) => {
       onOpen?.();
@@ -15,22 +64,11 @@ const ColorPickerButton = forwardRef(
     };
 
     const handleClose = () => {
-      onClose?.();
+      flush();
+      onClose?.(shown);
+      setDraft(null);
       setAnchorEl(null);
     };
-
-    const handleChange = useCallback(
-      (c) => {
-        onChange?.(c.hex);
-        setInnerColor(c.hex);
-      },
-      [onChange],
-    );
-
-    const handleRemove = useCallback(() => {
-      onChange?.(defaultColor || '');
-      setInnerColor(defaultColor || '');
-    }, [defaultColor, onChange]);
 
     return (
       <>
@@ -41,11 +79,9 @@ const ColorPickerButton = forwardRef(
             margin: 0.5,
             minWidth: 32,
             minHeight: 32,
-            backgroundColor: color ?? innerColor,
-            '&:hover': {
-              backgroundColor: color ?? innerColor,
-            },
           }}
+          // sx로 넣으면 드래그하는 동안 색마다 CSS 클래스가 새로 생긴다.
+          style={{ backgroundColor: shown }}
           onClick={handleOpen}
         />
         <Popover
@@ -72,21 +108,11 @@ const ColorPickerButton = forwardRef(
           onClose={handleClose}
         >
           <ChromePicker
-            placement={null}
-            color={color ?? innerColor}
+            color={shown}
+            alpha={alpha}
             onChange={handleChange}
+            onReset={handleReset}
           />
-          <IconButton
-            size="small"
-            sx={{
-              marginTop: 0.5,
-              backgroundColor: (theme) => theme.palette.background.default,
-              boxShadow: (theme) => theme.shadows[2],
-            }}
-            onClick={handleRemove}
-          >
-            <DeleteIcon />
-          </IconButton>
         </Popover>
       </>
     );
@@ -97,6 +123,7 @@ ColorPickerButton.propTypes = {
   disabled: PropTypes.bool,
   defaultColor: PropTypes.string,
   color: PropTypes.string,
+  alpha: PropTypes.bool,
   onOpen: PropTypes.func,
   onClose: PropTypes.func,
   onChange: PropTypes.func,

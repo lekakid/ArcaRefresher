@@ -72,6 +72,7 @@ const PresetEditor = forwardRef(
                         disabled={disabled}
                         defaultColor={defaultPreset[key]}
                         color={preset[key]}
+                        alpha
                         onOpen={() => setOpacity(0)}
                         onClose={() => setOpacity(1)}
                         onChange={(color) => handleChange(key, color)}

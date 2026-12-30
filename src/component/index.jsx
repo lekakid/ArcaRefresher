@@ -1,4 +1,5 @@
 import AuthorTag from './AuthorTag';
+import { TwitterPicker } from './ColorPicker';
 import ColorPickerButton from './ColorPickerButton';
 import ConfirmDialog from './ConfirmDialog';
 import KeyIcon from './KeyIcon';
@@ -10,6 +11,7 @@ import useFolderSort, { folderSortSx } from './useFolderSort';
 export {
   AuthorTag,
   ColorPickerButton,
+  TwitterPicker,
   ConfirmDialog,
   KeyIcon,
   useAsk,
