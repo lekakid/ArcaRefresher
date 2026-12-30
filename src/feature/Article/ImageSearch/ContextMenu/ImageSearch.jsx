@@ -29,6 +29,8 @@ function ImageSearch() {
     openType,
     searchBySource,
     searchGoogleMethod,
+    searchIqdbMethod,
+    searchAscii2DMethod,
     // 사이트
     showGoogle,
     showYandex,
@@ -68,33 +70,41 @@ function ImageSearch() {
     );
   };
 
-  // 파일이나 양식이 필요한 사이트는 함께 검색하고 결과를 스낵 하나로 알린다.
+  // 파일을 올릴 수 있는 사이트. SauceNao는 링크 검색이 막혀(403) 업로드만 쓴다.
+  const uploadSites = {
+    SauceNao: {
+      formUrl: 'https://saucenao.com/search.php',
+      limit: 15 * 1024 * 1024,
+    },
+    IQDB: {
+      method: searchIqdbMethod,
+      linkUrl: 'https://iqdb.org/?url=',
+      formUrl: 'https://iqdb.org/',
+      limit: 8 * 1024 * 1024,
+    },
+    Ascii2D: {
+      method: searchAscii2DMethod,
+      linkUrl: 'https://ascii2d.net/search/url/',
+      formUrl: 'https://ascii2d.net/search/file',
+      inputSelector: '#file_upload input',
+      limit: 10 * 1024 * 1024,
+    },
+  };
+
+  // 파일을 올리는 사이트는 함께 검색하고 결과를 스낵 하나로 알린다.
   const searchWithForm = async (names) => {
     if (!names.length) return;
 
     const getFile = createFileLoader(data);
-    const searches = {
-      SauceNao: async () =>
-        openWithForm('https://saucenao.com/search.php', {
-          file: await getFile(15 * 1024 * 1024),
-        }),
-      IQDB: async () =>
-        openWithForm('https://iqdb.org/', {
-          file: await getFile(8 * 1024 * 1024),
-        }),
-      Ascii2D: () =>
-        openWithForm('https://ascii2d.net/search/uri', {
-          imageUrl: data,
-          inputSelector: 'form:not(#file_upload) input',
-        }),
-    };
 
     setSnack({ msg: `${names.join(', ')}에서 검색 중...` });
 
     const results = await Promise.all(
       names.map(async (name) => {
+        const { formUrl, inputSelector, limit } = uploadSites[name];
         try {
-          await searches[name]();
+          const file = await getFile(limit);
+          await openWithForm(formUrl, { inputSelector, file });
           return null;
         } catch (error) {
           console.error(error);
@@ -120,22 +130,34 @@ function ImageSearch() {
     setSnack({ msg, time: 5000 });
   };
 
+  // 링크 검색은 바로 열고, 파일 업로드는 모아서 한 번에 검색한다.
+  const searchSelectable = (names) => {
+    const uploads = names.filter((name) => {
+      const { method, linkUrl } = uploadSites[name];
+      if (method !== 'link') return true;
+
+      open(`${linkUrl}${encodeURIComponent(data)}`, openType);
+      return false;
+    });
+    searchWithForm(uploads);
+  };
+
   const handleSauceNao = () => {
     if (!showSauceNao) return;
 
-    searchWithForm(['SauceNao']);
+    searchSelectable(['SauceNao']);
   };
 
   const handleIqdb = () => {
     if (!showIqdb) return;
 
-    searchWithForm(['IQDB']);
+    searchSelectable(['IQDB']);
   };
 
   const handleAscii2D = () => {
     if (!showAscii2D) return;
 
-    searchWithForm(['Ascii2D']);
+    searchSelectable(['Ascii2D']);
   };
 
   const handleTraceMoe = () => {
@@ -159,7 +181,7 @@ function ImageSearch() {
   const handleAllOpen = () => {
     handleGoogle();
     handleYandex();
-    searchWithForm(
+    searchSelectable(
       [
         showSauceNao && 'SauceNao',
         showIqdb && 'IQDB',

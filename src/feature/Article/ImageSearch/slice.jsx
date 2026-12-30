@@ -9,6 +9,8 @@ const defaultStorage = {
   openType: BACKGROUND,
   searchBySource: false,
   searchGoogleMethod: 'lens',
+  searchIqdbMethod: 'link',
+  searchAscii2DMethod: 'link',
   // 사이트
   showGoogle: true,
   showYandex: true,

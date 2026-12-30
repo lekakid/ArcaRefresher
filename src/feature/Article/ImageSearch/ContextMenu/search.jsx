@@ -92,11 +92,11 @@ export function createFileLoader(imageUrl) {
 }
 
 /**
- * 검색 사이트의 양식을 가져와 파일이나 주소를 채운 뒤 새 창으로 제출한다.
+ * 검색 사이트의 양식을 가져와 파일을 채운 뒤 새 창으로 제출한다.
  */
 export async function openWithForm(
   searchUrl,
-  { inputSelector = 'input', imageUrl, file },
+  { inputSelector = 'input', file },
 ) {
   const targetUrl = new URL(searchUrl);
 
@@ -118,8 +118,7 @@ export async function openWithForm(
   }
 
   const inputList = [...response.querySelectorAll(inputSelector)];
-  const requiredType = file ? 'file' : 'url';
-  if (!inputList.some((input) => input.type === requiredType)) {
+  if (!inputList.some((input) => input.type === 'file')) {
     throw new SearchError('검색 양식을 찾지 못했습니다.');
   }
 
@@ -136,15 +135,10 @@ export async function openWithForm(
 
   for (const input of inputList) {
     // 파일 첨부
-    if (file && input.type === 'file') {
+    if (input.type === 'file') {
       const dataTransfer = new DataTransfer();
       dataTransfer.items.add(file);
       input.files = dataTransfer.files;
-    }
-
-    // URL 입력
-    if (imageUrl && input.type === 'url') {
-      input.value = imageUrl;
     }
 
     form.append(input);
