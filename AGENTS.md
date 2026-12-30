@@ -71,7 +71,7 @@
 - GM API는 `$`에서 import한다. `@grant`는 빌드할 때 자동으로 추가된다.
 - 외부 요청은 `func/http`의 `request`를 쓰고, 새 도메인은 `userscript.meta.js`의 `connect`에 추가한다.
 - 이미지 주소의 `expires`와 `key`는 파일 경로마다 한 쌍으로 발급되며, 게시물 이미지는 약 60분 뒤 만료되어 410을 받는다. 표시용, 원본, 썸네일은 경로와 `key`가 서로 다를 수 있으므로 섞어 쓰지 않는다. 이미지를 받을 때는 `downloadBlob`에 `ImageDownloader/Util`의 `createUrlRefresher`를 연결한다.
-- 게시물, 댓글, 디코딩 결과 등 외부에서 온 문자열을 `innerHTML`로 넣지 않는다. 텍스트로 넣거나, HTML이 필요하면 `Article/Base64/Decoder.jsx`의 정화 방식을 따른다.
+- 게시물, 댓글, 디코딩 결과 등 외부에서 온 문자열을 `innerHTML`로 넣지 않는다. 텍스트로 넣거나, 요소가 필요하면 `createElement`와 `textContent`로 만든다. 예시는 `Article/Base64/func/replaceText.jsx`.
 
 ## 코드 스타일
 
