@@ -25,7 +25,6 @@ function GalleryDialog() {
       fullWidth
       maxWidth={false}
       aria-labelledby={titleId}
-      onKeyDown={(e) => e.stopPropagation()}
       slotProps={{
         paper: {
           ref: setPaper,

@@ -18,8 +18,6 @@ function EditorDialog({ subs, open, onClose }) {
       fullWidth
       maxWidth="md"
       aria-labelledby={titleId}
-      // 사이트 단축키로 새지 않게 함
-      onKeyDown={(e) => e.stopPropagation()}
       slotProps={{ paper: { ref: setPaper, sx: { overflow: 'hidden' } } }}
       open={open}
       onClose={onClose}
