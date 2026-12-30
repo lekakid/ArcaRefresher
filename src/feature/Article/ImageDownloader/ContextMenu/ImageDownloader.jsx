@@ -22,9 +22,8 @@ function ImageDownloader() {
   const zipBusy = useSelector(selectDownloadBusy);
   const copying = useSelector(selectCopying);
   const contentInfo = useContent();
-  const { contextMenuEnabled, originToClipboard, fileName } = useSelector(
-    (state) => state[info.id].storage,
-  );
+  const { contextMenuEnabled, downloadOrigin, originToClipboard, fileName } =
+    useSelector((state) => state[info.id].storage);
 
   const target = useContextMenu(
     contextMenuEnabled ? `${ARTICLE_IMAGES}, ${ARTICLE_GIFS}` : null,
@@ -50,12 +49,13 @@ function ImageDownloader() {
 
   const handleDownload = () => {
     const { container, url, orig, ext, name } = data;
+    const isGif = ext === 'gif';
 
     enqueueImage(store, {
       kind: 'save',
       path: url.pathname,
       element: container,
-      url: orig,
+      url: downloadOrigin || isGif ? orig : url,
       // 누른 시점의 설정과 게시물 정보로 이름을 정한다.
       getFileName: () =>
         `${format(fileName, { content: contentInfo, name })}.${ext}`,
