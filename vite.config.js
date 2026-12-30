@@ -63,7 +63,7 @@ export default defineConfig(({ mode }) => {
       alias: srcAliases,
     },
     build: {
-      target: ['chrome117', 'firefox127'],
+      target: ['chrome146', 'firefox148'],
       minify: !isDebug,
       sourcemap: isDebug || isAnalyze,
       reportCompressedSize: false,
