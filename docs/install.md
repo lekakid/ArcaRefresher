@@ -2,11 +2,13 @@
 
 ## 지원 브라우저
 
-스크립트를 실행할 수 있는 Userscript 엔진이 필요합니다.
+Chrome 146 이상의 Chromium 브라우저 또는 Firefox 148 이상이 필요합니다.
 
-- VPN 기반 (모든 브라우저 호환): [AdGuard Windows & Mobile](https://adguard.com/ko/welcome.html)
-- Chromium 브라우저 (v117 이상): [Tampermonkey](https://chrome.google.com/webstore/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo?hl=ko)
-- Firefox 브라우저 (v127 이상): [Tampermonkey](https://addons.mozilla.org/ko/firefox/addon/tampermonkey/)
+스크립트를 실행할 수 있는 Userscript 엔진도 필요합니다.
+
+- VPN 기반: [AdGuard Windows & Mobile](https://adguard.com/ko/welcome.html)
+- Chromium 브라우저: [Tampermonkey](https://chrome.google.com/webstore/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo?hl=ko)
+- Firefox 브라우저: [Tampermonkey](https://addons.mozilla.org/ko/firefox/addon/tampermonkey/)
 
 ※ Tampermonkey, AdGuard 이외의 환경의 실행은 보장하지 않음  
 ※ AdGuard 환경이 스크립트 실행 속도가 가장 빠릅니다
@@ -25,7 +27,9 @@
 
    ![Tampermonkey의 스크립트 설치 화면](install/tampermonkey-install.png)
 
-4. [아카라이브](https://arca.live/b/breaking) 아무 채널에 접속하여 리프레셔 설정 버튼이 보이는지 확인합니다.
+4. [아카라이브](https://arca.live/b/breaking) 아무 채널에 접속하여 화면 오른쪽 아래에 리프레셔 설정 버튼이 보이는지 확인합니다.
+
+   ![화면 오른쪽 아래의 리프레셔 설정 버튼](install/config-button.png)
 
 ## AdGuard
 
@@ -37,4 +41,6 @@
 
    ![AdGuard의 확장 프로그램 설치 창](install/adguard-install.png)
 
-3. [아카라이브](https://arca.live/b/breaking) 아무 채널에 접속하여 리프레셔 설정 버튼이 보이는지 확인합니다.
+3. [아카라이브](https://arca.live/b/breaking) 아무 채널에 접속하여 화면 오른쪽 아래에 리프레셔 설정 버튼이 보이는지 확인합니다.
+
+   ![화면 오른쪽 아래의 리프레셔 설정 버튼](install/config-button.png)
