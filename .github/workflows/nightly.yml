@@ -41,7 +41,7 @@ jobs:
         run: |
           : "${VITE_GOOGLE_CLIENT_ID:?시크릿이 없어 배포를 중단합니다.}"
           : "${VITE_GOOGLE_CLIENT_SECRET:?시크릿이 없어 배포를 중단합니다.}"
-          pnpm run build:pre
+          pnpm run build
 
       - name: Remove Previous Nightly Pre-Release
         env:

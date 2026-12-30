@@ -56,7 +56,7 @@ jobs:
         run: |
           : "${VITE_GOOGLE_CLIENT_ID:?시크릿이 없어 배포를 중단합니다.}"
           : "${VITE_GOOGLE_CLIENT_SECRET:?시크릿이 없어 배포를 중단합니다.}"
-          pnpm run build
+          pnpm run build:release
 
       - name: Create GitHub Release
         if: ${{ steps.version.outputs.released == 'false' }}

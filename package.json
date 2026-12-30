@@ -17,8 +17,8 @@
     "postinstall": "husky install",
     "lint": "eslint .",
     "dev": "vite",
-    "build": "vite build",
-    "build:pre": "vite build --mode nightly",
+    "build": "vite build --mode nightly",
+    "build:release": "vite build",
     "analyze": "vite build --mode analyze",
     "fix": "bash script/deploy.sh patch",
     "min": "bash script/deploy.sh minor"

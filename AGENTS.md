@@ -8,8 +8,8 @@
 - `pnpm run dev`: 개발 서버(포트 3000, 사용 중이면 다음 빈 포트). 열린 페이지에서 개발용 스크립트를 설치한다.
 - `pnpm run lint`: ESLint
 - `pnpm exec prettier --check "src/**/*.jsx"`: 포맷 검사
-- `pnpm run build`: 릴리스 빌드(`dist/ArcaRefresher.user.js`)
-- `pnpm run build:pre`: 나이틀리 빌드(`dist/ArcaRefresher.nightly.user.js`)
+- `pnpm run build`: 나이틀리 빌드(`dist/ArcaRefresher.nightly.user.js`)
+- `pnpm run build:release`: 릴리스 빌드(`dist/ArcaRefresher.user.js`)
 
 자동 테스트는 없다. 수정 후 린트, 포맷 검사, 빌드를 통과시키고, 동작이 바뀌는 수정은 실제 사이트에서 직접 확인한다. 확인한 화면과 결과, 확인하지 못한 동작을 보고에 적는다.
 
