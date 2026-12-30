@@ -5,22 +5,26 @@ export const SearchContext = createContext({ tokens: [], labels: [] });
 
 const MATCH = '[data-config-match]';
 const COLLAPSE = '[data-config-collapse]';
-// 바로 뒤의 ConfigCollapse에 일치하는 하위 설정이 있는 상위 설정
-const PARENT = `:has(+ ${COLLAPSE} ${MATCH})`;
+// 자신이나 하위 설정이 일치해, 바로 뒤의 ConfigCollapse와 함께 보이는 상위 설정
+const PARENT = `:is(${MATCH}:has(+ ${COLLAPSE}), :has(+ ${COLLAPSE} ${MATCH}))`;
+// 상위 설정이 일치해 모든 하위 설정이 보이는 ConfigCollapse
+const EXPANDED = `${MATCH} + ${COLLAPSE}`;
 // 뒤에 보이는 행이 남아 있는 요소
 const FOLLOWED = `:has(~ ${MATCH}, ~ * ${MATCH})`;
 
 function getRowSx(matched, divider) {
   // 마지막으로 보이는 행에는 구분선을 긋지 않는다
   const dividerSelector = divider
-    ? `&${PARENT}, &${FOLLOWED}, ${COLLAPSE}${FOLLOWED} &`
+    ? `&${PARENT}, &${FOLLOWED}, ${COLLAPSE}${FOLLOWED} &, ${EXPANDED} &:not(:last-child)`
     : `&${PARENT}`;
 
   return {
     borderBottom: 'none',
     [dividerSelector]: { borderBottom: '1px solid', borderColor: 'divider' },
-    // 하위 설정이 일치하면 상위 설정도 함께 보여준다
-    ...(!matched && { [`&:not(${PARENT})`]: { display: 'none' } }),
+    // 상위 설정과 하위 설정 중 한쪽이 일치하면 다른 쪽도 함께 보여준다
+    ...(!matched && {
+      [`&:not(${PARENT}, ${EXPANDED} *)`]: { display: 'none' },
+    }),
   };
 }
 
