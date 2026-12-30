@@ -29,6 +29,8 @@ function wrap(listener) {
 }
 
 const SITE_SCRIPT = /^https:\/\/([\w-]+\.)?arca\.live\//;
+// Cloudflare Rocket Loader. 우리보다 늦게 실행되면 addEventListener를 다시 감싸 호출 위치에 끼어든다
+const PROXY_SCRIPT = /^https:\/\/([\w-]+\.)?arca\.live\/cdn-cgi\//;
 
 function getCallerUrl() {
   const frames = (new Error().stack || '')
@@ -39,7 +41,8 @@ function getCallerUrl() {
     )
     .filter(Boolean);
 
-  return frames[2] ?? '';
+  // 앞의 둘은 이 함수와 아래의 addEventListener
+  return frames.slice(2).find((url) => !PROXY_SCRIPT.test(url)) ?? '';
 }
 
 proto.addEventListener = function (type, listener, options) {
