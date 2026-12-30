@@ -43,6 +43,16 @@ function getStatusText(connected, cycle, pauseReasons) {
   return cycle ? '새 게시물 확인, 곧 새로고침' : '새 게시물 알림 대기 중';
 }
 
+// progress 위치에서 시작해 delay 동안 나머지를 도는 애니메이션 스타일
+function getSpinStyle({ delay, progress, paused }) {
+  const duration = delay / (1 - progress);
+  return {
+    animationDuration: `${duration}ms`,
+    animationDelay: `${-progress * duration}ms`,
+    animationPlayState: paused ? 'paused' : 'running',
+  };
+}
+
 function RefreshIndicator({ pos, placement, cycle, connected, pauseReasons }) {
   const title = (
     <>
@@ -64,7 +74,7 @@ function RefreshIndicator({ pos, placement, cycle, connected, pauseReasons }) {
   );
 
   // 바깥 요소는 유지해야 상태가 바뀌어도 툴팁이 닫히지 않는다.
-  // 고리는 cycle마다 key를 바꿔 다시 마운트해야 애니메이션이 처음부터 시작한다
+  // 고리는 cycle마다 key를 바꿔 다시 마운트해야 애니메이션이 정해진 위치에서 시작한다
   return (
     <Tooltip
       arrow
@@ -80,7 +90,7 @@ function RefreshIndicator({ pos, placement, cycle, connected, pauseReasons }) {
         <StyledRing
           key={cycle?.id ?? 'idle'}
           spinning={Boolean(cycle)}
-          style={cycle ? { animationDuration: `${cycle.delay}ms` } : undefined}
+          style={cycle ? getSpinStyle(cycle) : undefined}
         />
       </StyledAnchor>
     </Tooltip>
@@ -94,6 +104,8 @@ RefreshIndicator.propTypes = {
     id: PropTypes.number,
     delay: PropTypes.number,
     interval: PropTypes.number,
+    progress: PropTypes.number,
+    paused: PropTypes.bool,
   }),
   connected: PropTypes.bool,
   pauseReasons: PropTypes.arrayOf(PropTypes.string),

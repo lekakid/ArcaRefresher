@@ -29,8 +29,10 @@ export function createRefreshTimer({
   let started = false;
   let disposed = false;
   let requesting = false;
-  let counting = false; // onCycle에 null이 아닌 값을 알린 상태
+  let cycle = null; // 마지막으로 onCycle에 알린 값
   let cycleId = 0;
+  let countedAt = 0; // cycle을 세기 시작한 시각
+  let progress = 0; // 지금 기한에서 일시정지 전까지 표시한 진행률(0~1)
 
   // 요청을 시작한 뒤에 생긴 일
   let notified = false; // 새 게시물 알림
@@ -41,9 +43,19 @@ export function createRefreshTimer({
   const withJitter = (ms) => ms * (1 + random() * JITTER);
 
   function stopCounting() {
-    if (!counting) return;
-    counting = false;
+    progress = 0;
+    if (!cycle) return;
+    cycle = null;
     onCycle(null);
+  }
+
+  // 멈춘 위치에서 이어서 표시할 수 있도록 진행률을 남긴다
+  function pauseCounting() {
+    if (!cycle) return;
+    const ratio = Math.min(1, (Date.now() - countedAt) / cycle.delay);
+    progress += (1 - progress) * ratio;
+    cycle = { ...cycle, paused: true };
+    onCycle(cycle);
   }
 
   function clearTimer() {
@@ -56,8 +68,12 @@ export function createRefreshTimer({
     if (!started || disposed || requesting) return;
 
     clearTimer();
-    if (isPaused || deadline === null) {
+    if (deadline === null) {
       stopCounting();
+      return;
+    }
+    if (isPaused) {
+      pauseCounting();
       return;
     }
 
@@ -69,11 +85,19 @@ export function createRefreshTimer({
       return;
     }
     cycleId += 1;
-    counting = true;
-    onCycle({ id: cycleId, delay, interval: REFRESH_STEPS[level] });
+    countedAt = Date.now();
+    cycle = {
+      id: cycleId,
+      delay,
+      interval: REFRESH_STEPS[level],
+      progress,
+      paused: false,
+    };
+    onCycle(cycle);
   }
 
   function schedule(delay) {
+    stopCounting(); // 기한이 새로 정해지면 처음부터 표시
     deadline = Date.now() + delay;
     arm();
   }

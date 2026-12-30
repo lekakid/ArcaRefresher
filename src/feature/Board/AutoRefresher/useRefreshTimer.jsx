@@ -6,7 +6,13 @@ import { createRefreshTimer } from './refreshTimer';
  * 새로고침 타이머를 React에 연결합니다. enabled인 동안 타이머 하나를 유지합니다.
  *
  * @returns {{
- *   cycle: ?{ id: number, delay: number, interval: number },
+ *   cycle: ?{
+ *     id: number,
+ *     delay: number,
+ *     interval: number,
+ *     progress: number,
+ *     paused: boolean
+ *   },
  *   notify: () => void,
  *   restart: () => void
  * }}
