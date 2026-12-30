@@ -21,7 +21,9 @@ Tampermonkey 확장프로그램에서 동작하는 [아카라이브](https://arc
 
 ## 설치법
 
-[설치 안내](docs/install.md)를 참고바랍니다.
+[설치 안내](https://github.com/lekakid/ArcaRefresher/blob/master/docs/install.md)를 참고바랍니다.
+
+개발 중인 다음 버전(나이틀리)의 안내는 [이 문서](docs/install.md)에 있습니다.
 
 ## 업데이트 내역
 
