@@ -1,5 +1,6 @@
 import createConfigSlice from 'store/createConfigSlice';
 import { deleteValue, getValue, setValue } from 'store/storage';
+import { list } from 'store/sync/rules';
 import info from './info';
 
 const defaultStorage = {
@@ -42,6 +43,7 @@ migrateLegacyStorage();
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  sync: { rules: { keyTable: list('action') } },
   reducers: {
     $setKey(state, action) {
       const { action: updatedAction, key: updatedKey } = action.payload;

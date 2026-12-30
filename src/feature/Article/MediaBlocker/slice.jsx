@@ -31,6 +31,7 @@ function updater(storage, defaultValue) {
 const slice = createConfigSlice(info, {
   defaultStorage,
   updater,
+  sync: {},
 });
 
 export default slice.entry;

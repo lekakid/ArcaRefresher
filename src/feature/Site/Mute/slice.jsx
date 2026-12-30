@@ -1,4 +1,5 @@
 import createConfigSlice from 'store/createConfigSlice';
+import { map, set } from 'store/sync/rules';
 
 import { trimEmotURL } from './func';
 import info from './info';
@@ -61,6 +62,16 @@ function updater(storage, defaultValue) {
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  sync: {
+    rules: {
+      user: set,
+      keyword: set,
+      channel: set,
+      // bundle과 url은 순서가 짝이라 묶음 단위로 다룬다.
+      emoticon: map(),
+      category: map(map()),
+    },
+  },
   updater,
   reducers: {
     $addUser(state, action) {

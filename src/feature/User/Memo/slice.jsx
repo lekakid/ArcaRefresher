@@ -1,5 +1,6 @@
 import { deleteValue, getValue } from 'store/storage';
 import createConfigSlice from 'store/createConfigSlice';
+import { map } from 'store/sync/rules';
 import info from './info';
 
 const defaultStorage = {
@@ -40,6 +41,7 @@ function formatUpdater(storage, defaultValue) {
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  sync: { rules: { memo: map() } },
   updater: formatUpdater,
   initialState: {
     inputUser: null,

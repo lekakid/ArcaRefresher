@@ -7,6 +7,7 @@ const defaultStorage = {
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  sync: {},
 });
 
 export default slice.entry;

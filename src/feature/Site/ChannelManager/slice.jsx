@@ -1,4 +1,5 @@
 import createConfigSlice from 'store/createConfigSlice';
+import { map, record, set } from 'store/sync/rules';
 import info from './info';
 
 const defaultStorage = {
@@ -10,8 +11,33 @@ const defaultStorage = {
 /** 저장된 정보가 없는 채널의 기본값 */
 export const defaultChannelInfo = { memo: '', groups: [], best: false, cut: 0 };
 
+// 병합으로 사라진 그룹을 채널에서도 뺀다.
+function normalize(storage) {
+  const groupList = new Set(storage.groupList);
+  const channelInfoTable = Object.fromEntries(
+    Object.entries(storage.channelInfoTable)
+      .filter(([, data]) => data && typeof data === 'object')
+      .map(([channel, data]) => {
+        const groups = Array.isArray(data.groups) ? data.groups : [];
+        return [
+          channel,
+          { ...data, groups: groups.filter((name) => groupList.has(name)) },
+        ];
+      }),
+  );
+
+  return { ...storage, channelInfoTable };
+}
+
 const slice = createConfigSlice(info, {
   defaultStorage,
+  sync: {
+    rules: {
+      groupList: set,
+      channelInfoTable: map(record({ groups: set })),
+    },
+    normalize,
+  },
   initialState: {
     navChannelInfo: {
       subs: [],

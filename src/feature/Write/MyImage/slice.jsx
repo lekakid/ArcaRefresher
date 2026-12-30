@@ -1,4 +1,5 @@
 import createConfigSlice from 'store/createConfigSlice';
+import { list, map, set } from 'store/sync/rules';
 import info from './info';
 import sortFolders from './sortFolders';
 
@@ -40,8 +41,35 @@ function formatUpdater(storage, defaultValue) {
   }
 }
 
+// 병합으로 사라진 폴더를 가리키는 이름을 지우고, 공용 폴더를 항상 남긴다.
+function normalize(storage) {
+  const imgList = Object.fromEntries([
+    ['_shared_', []],
+    ...Object.entries(storage.imgList).filter(([, images]) =>
+      Array.isArray(images),
+    ),
+  ]);
+  const exists = (name) => Object.hasOwn(imgList, name);
+
+  return {
+    ...storage,
+    imgList,
+    folderOrder: storage.folderOrder.filter(exists),
+    channelFolders: storage.channelFolders.filter(exists),
+  };
+}
+
 const slice = createConfigSlice(info, {
   defaultStorage,
+  sync: {
+    exclude: ['firstLoad'],
+    rules: {
+      imgList: map(list('url')),
+      folderOrder: set,
+      channelFolders: set,
+    },
+    normalize,
+  },
   updater: formatUpdater,
   initialState: { galleryOpen: false },
   reducers: {

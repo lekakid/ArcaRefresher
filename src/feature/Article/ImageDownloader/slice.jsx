@@ -24,6 +24,7 @@ export const isPending = (save) =>
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  sync: {},
   initialState: {
     open: false,
     // 진행 중이거나 마지막으로 끝난 ZIP 다운로드

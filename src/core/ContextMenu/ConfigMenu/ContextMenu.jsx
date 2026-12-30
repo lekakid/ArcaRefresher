@@ -14,6 +14,8 @@ import { KeyIcon } from 'component';
 import { ConfigSection, CustomRow, SelectRow } from 'core/ConfigMenu/component';
 
 import info from '../info';
+import { getInteractionType, SHIFT_CLICK_SUPPORTED } from '../interactionType';
+import { $set } from '../slice';
 
 const label = {
   r: {
@@ -31,13 +33,26 @@ const label = {
 };
 
 function View() {
-  const { interactionType } = useSelector((state) => state[info.id].storage);
+  const interactionType = useSelector((state) =>
+    getInteractionType(state[info.id].storage.interactionType),
+  );
 
   return (
     <ConfigSection>
-      <SelectRow primary="메뉴 호출 방식" name="interactionType">
+      <SelectRow
+        primary="메뉴 호출 방식"
+        secondary={
+          SHIFT_CLICK_SUPPORTED
+            ? undefined
+            : 'Firefox에서는 Shift + R Click을 쓸 수 없습니다. 조합 키가 필요하면 Ctrl + R Click을 선택해 주세요.'
+        }
+        value={interactionType}
+        action={(value) => $set({ key: 'interactionType', value })}
+      >
         <MenuItem value="r">R Click</MenuItem>
-        <MenuItem value="sr">Shift + R Click</MenuItem>
+        <MenuItem value="sr" disabled={!SHIFT_CLICK_SUPPORTED}>
+          Shift + R Click
+        </MenuItem>
         <MenuItem value="cr">Ctrl + R Click</MenuItem>
       </SelectRow>
       <CustomRow keywords={['리프레셔 메뉴', '브라우저 메뉴']}>

@@ -28,9 +28,12 @@ function restart(snack, changes) {
 
 // 자리가 없을 때 닫을 알림을 고른다.
 function pickVictim(snacks) {
+  // 누를 것이 있는 알림은 다른 알림이 없을 때만 닫는다.
+  const plain = snacks.filter(({ actionLabel }) => !actionLabel);
   return (
-    snacks.find(({ type }) => type === 'success' || type === 'info') ??
-    snacks.find(({ type }) => type === 'error') ??
+    plain.find(({ type }) => type === 'success' || type === 'info') ??
+    plain.find(({ type }) => type === 'error') ??
+    plain[0] ??
     snacks[0]
   );
 }
@@ -38,7 +41,8 @@ function pickVictim(snacks) {
 function addSnack(state, payload) {
   const same = findSame(state, payload);
   if (same) {
-    restart(same, { id: payload.id, time: payload.time });
+    const { id, time, actionLabel } = payload;
+    restart(same, { id, time, actionLabel });
     return;
   }
 
@@ -55,7 +59,7 @@ export const slice = createSlice({
       addSnack(state, action.payload);
     },
     updateSnack(state, action) {
-      const { id, type, msg, time } = action.payload;
+      const { id, type, msg, time, actionLabel } = action.payload;
       const own = findOpen(state, id);
       if (!own) {
         addSnack(state, action.payload);
@@ -65,11 +69,11 @@ export const slice = createSlice({
       const same = findSame(state, action.payload);
       if (same && same !== own) {
         own.open = false;
-        restart(same, { id, time });
+        restart(same, { id, time, actionLabel });
         return;
       }
 
-      restart(own, { type, msg, time });
+      restart(own, { type, msg, time, actionLabel });
     },
     closeSnack(state, action) {
       // 이미 닫혔거나 주인이 바뀌었으면 아무것도 하지 않는다.

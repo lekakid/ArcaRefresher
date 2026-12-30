@@ -11,6 +11,7 @@ const defaultStorage = {
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  sync: {},
   initialState: {
     mousePos: null,
     triggerList: [],
@@ -29,6 +30,6 @@ const slice = createConfigSlice(info, {
   },
 });
 
-export const { setOpen, addTrigger, removeTrigger } = slice.actions;
+export const { $set, setOpen, addTrigger, removeTrigger } = slice.actions;
 
 export default slice.entry;

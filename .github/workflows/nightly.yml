@@ -35,7 +35,13 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build
-        run: pnpm run build:pre
+        env:
+          VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
+          VITE_GOOGLE_CLIENT_SECRET: ${{ secrets.VITE_GOOGLE_CLIENT_SECRET }}
+        run: |
+          : "${VITE_GOOGLE_CLIENT_ID:?시크릿이 없어 배포를 중단합니다.}"
+          : "${VITE_GOOGLE_CLIENT_SECRET:?시크릿이 없어 배포를 중단합니다.}"
+          pnpm run build:pre
 
       - name: Remove Previous Nightly Pre-Release
         env:

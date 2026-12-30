@@ -10,6 +10,7 @@ const defaultStorage = {
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  sync: {},
   initialState: {
     temporaryDisabled: false,
   },

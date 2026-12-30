@@ -16,6 +16,8 @@ const common = {
     'iqdb.org',
     'ascii2d.net',
     'raw.githubusercontent.com',
+    'oauth2.googleapis.com',
+    'www.googleapis.com',
   ],
   noframes: true,
   'run-at': 'document-body',

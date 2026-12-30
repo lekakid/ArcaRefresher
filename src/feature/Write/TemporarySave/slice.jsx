@@ -12,6 +12,8 @@ const defaultStorage = {
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  // 작성 중인 글은 올리지 않는다.
+  sync: { exclude: ['tempArticleList'] },
   initialState: {
     currentSlot: null,
     loadOpen: false,

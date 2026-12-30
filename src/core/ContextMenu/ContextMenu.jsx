@@ -6,6 +6,7 @@ import { ModuleLoadBoundary } from 'core/ModuleLoadBoundary';
 
 import { MenuContext } from './hooks/useContextMenu';
 import info from './info';
+import { getInteractionType } from './interactionType';
 import { setOpen } from './slice';
 
 const contextMenuInfos = import.meta.glob(
@@ -31,7 +32,9 @@ const SHORT_KEY_CODE = /^(Key[A-Z]|Digit[0-9])$/;
 
 function ContextMenu() {
   const dispatch = useDispatch();
-  const { interactionType } = useSelector((state) => state[info.id].storage);
+  const interactionType = useSelector((state) =>
+    getInteractionType(state[info.id].storage.interactionType),
+  );
   const { mousePos, triggerList } = useSelector((state) => state[info.id]);
 
   const gestureRef = useRef({ right: false, count: 0 });

@@ -1,19 +1,14 @@
-import { createSlice } from '@reduxjs/toolkit';
-
-import { getValue } from 'store/storage';
+import createConfigSlice from 'store/createConfigSlice';
+import { map } from 'store/sync/rules';
 import info from './info';
 
 const defaultStorage = {
   color: {},
 };
 
-const initialState = {
-  storage: getValue(info.id, defaultStorage),
-};
-
-export const slice = createSlice({
-  name: info.id,
-  initialState,
+const slice = createConfigSlice(info, {
+  defaultStorage,
+  sync: { rules: { color: map(map()) } },
   reducers: {
     $setCategoryStyle(state, action) {
       const { channel, category, value } = action.payload;
@@ -29,4 +24,4 @@ export const slice = createSlice({
 
 export const { $setCategoryStyle, $setStyle } = slice.actions;
 
-export default [info.id, slice.reducer];
+export default slice.entry;

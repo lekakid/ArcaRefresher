@@ -31,6 +31,7 @@ const defaultStorage = {
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  sync: {},
   reducers: {
     // 모양
     $setNotifyPosition(state, action) {

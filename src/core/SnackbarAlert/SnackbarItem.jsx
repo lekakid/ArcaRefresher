@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { useDispatch } from 'react-redux';
 import {
   Box,
+  Button,
   CircularProgress,
   Collapse,
   Fade,
@@ -14,6 +15,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import ErrorIcon from '@mui/icons-material/Error';
 import InfoIcon from '@mui/icons-material/Info';
 
+import handlers from './handlers';
 import { closeSnack, removeSnack } from './slice';
 
 const ICONS = {
@@ -101,7 +103,7 @@ function usePulse(element, { rev, type, msg }) {
 
 export default function SnackbarItem({ snack, paused, onHover, onFocusKey }) {
   const dispatch = useDispatch();
-  const { key, id, type, msg, time, rev, open } = snack;
+  const { key, id, type, msg, time, rev, open, actionLabel } = snack;
   const [element, setElement] = useState(null);
   const [mountedOpen] = useState(open);
 
@@ -110,8 +112,20 @@ export default function SnackbarItem({ snack, paused, onHover, onFocusKey }) {
   }, [dispatch, id]);
 
   const handleExited = useCallback(() => {
+    handlers.delete(id);
     dispatch(removeSnack(key));
-  }, [dispatch, key]);
+  }, [dispatch, id, key]);
+
+  const handleDismiss = () => {
+    handlers.get(id)?.onClose?.();
+    handleClose();
+  };
+
+  const handleAction = () => {
+    const action = handlers.get(id)?.action;
+    handleClose();
+    action?.onClick();
+  };
 
   // 화면에 나오기 전에 닫힌 알림은 퇴장 애니메이션이 없으므로 바로 제거한다.
   useEffect(() => {
@@ -180,13 +194,25 @@ export default function SnackbarItem({ snack, paused, onHover, onFocusKey }) {
               }}
             >
               {msg}
+              {actionLabel && (
+                <Box>
+                  <Button
+                    size="small"
+                    color={type === 'loading' ? 'primary' : type}
+                    sx={{ minWidth: 0, ml: '-5px', mt: '4px' }}
+                    onClick={handleAction}
+                  >
+                    {actionLabel}
+                  </Button>
+                </Box>
+              )}
             </Box>
             <IconButton
               size="small"
               aria-label="닫기"
               // 버튼(30px)의 중심을 문구 첫 줄(22px)의 중심에 맞춘다.
               sx={{ flexShrink: 0, my: '-4px', p: '5px' }}
-              onClick={handleClose}
+              onClick={handleDismiss}
             >
               <CloseIcon sx={{ fontSize: 20 }} />
             </IconButton>
@@ -206,6 +232,7 @@ SnackbarItem.propTypes = {
     time: PropTypes.number,
     rev: PropTypes.number.isRequired,
     open: PropTypes.bool.isRequired,
+    actionLabel: PropTypes.string,
   }).isRequired,
   paused: PropTypes.bool.isRequired,
   onHover: PropTypes.func.isRequired,

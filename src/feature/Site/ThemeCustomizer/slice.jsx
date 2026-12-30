@@ -1,4 +1,5 @@
 import createConfigSlice from 'store/createConfigSlice';
+import { map } from 'store/sync/rules';
 import info from './info';
 
 const defaultStorage = {
@@ -53,8 +54,15 @@ function updater(storage, defaultValue) {
   }
 }
 
+// 병합으로 사라진 프리셋은 선택을 해제한다.
+function normalize(storage) {
+  if (Object.hasOwn(storage.theme, storage.current)) return storage;
+  return { ...storage, current: '' };
+}
+
 const slice = createConfigSlice(info, {
   defaultStorage,
+  sync: { rules: { theme: map() }, normalize },
   updater,
   reducers: {
     $setCurrent(state, action) {
