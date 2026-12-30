@@ -1,15 +1,25 @@
-import { cloneElement, useCallback, useState } from 'react';
+import {
+  cloneElement,
+  useCallback,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
 import { Button, Snackbar } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import SaveIcon from '@mui/icons-material/Save';
 
+import { isSaveBlocked, subscribeSaveBlocked } from 'store/storage';
+
 import { $addArticle, setCurrentSlot } from '../slice';
 import info from '../info';
 
+const getBlocked = () => isSaveBlocked(info.id);
+
 function SaveButton({ editor, saveAs = false, ...btnPropsFromGroup }) {
   const dispatch = useDispatch();
+  const blocked = useSyncExternalStore(subscribeSaveBlocked, getBlocked);
   const { currentSlot } = useSelector((state) => state[info.id]);
   const [snack, setSnack] = useState(false);
 
@@ -32,11 +42,12 @@ function SaveButton({ editor, saveAs = false, ...btnPropsFromGroup }) {
   }, []);
 
   const startIcon = !saveAs ? <SaveIcon /> : <AddIcon />;
-  const text = !saveAs ? '저장' : '사본으로 저장';
+  const saveText = blocked ? '저장할 수 없음' : '저장';
+  const text = !saveAs ? saveText : '사본으로 저장';
   const btnProps = {
     ...btnPropsFromGroup,
     startIcon,
-    disabled: saveAs && !currentSlot,
+    disabled: blocked || (saveAs && !currentSlot),
     onClick: handleClick,
     children: text,
   };

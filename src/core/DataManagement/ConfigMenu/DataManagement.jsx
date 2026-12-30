@@ -40,8 +40,8 @@ function DataManagement() {
         <>
           <Typography>다음 데이터들을 삭제합니다.</Typography>
           <Typography variant="caption">
-            _v0, _v1 등의 이름을 가진 데이터는 백업데이터로 삭제해도 문제되지
-            않습니다.
+            _v0, _v1 등의 이름을 가진 데이터는 업데이트 전 백업입니다. 삭제하면
+            이전 버전으로 되돌렸을 때 복원할 수 없습니다.
           </Typography>
           <TextField
             sx={{ my: 2 }}

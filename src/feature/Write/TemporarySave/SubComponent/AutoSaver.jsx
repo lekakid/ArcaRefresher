@@ -29,7 +29,8 @@ function AutoSaver({ editor }) {
       const date = new Date();
       const title = rawTitle || `${date.toLocaleString()}에 자동 저장됨`;
 
-      dispatch($addArticle({ slot: currentSlot, title, content }));
+      // auto는 저장하지 않는 값으로, 저장 실패 알림에서 자동 저장을 구분한다
+      dispatch($addArticle({ slot: currentSlot, title, content, auto: true }));
     }, autoSaveTime * 1000);
 
     return () => clearInterval(timer);

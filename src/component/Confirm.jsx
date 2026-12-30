@@ -9,6 +9,8 @@ import {
   DialogTitle,
 } from '@mui/material';
 
+import { blockNotices } from './noticeStore';
+
 const defaultButtonList = [
   { label: '예', value: true, key: 'Enter' },
   { label: '아니오', value: false, key: 'Escape', variant: 'contained' },
@@ -27,6 +29,12 @@ function ConfirmDialogRenderer({
     },
     [confirmRef],
   );
+
+  // 알림 카드가 확인 창을 가리지 않게 한다
+  useEffect(() => {
+    if (!open) return undefined;
+    return blockNotices();
+  }, [open]);
 
   useEffect(() => {
     if (!open) return undefined;

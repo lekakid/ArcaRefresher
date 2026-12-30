@@ -16,6 +16,12 @@ export function getInstallId() {
   return id;
 }
 
+// 버전 불일치 감지에 쓰는 키라 저장을 막으면 안 된다.
+const VERSION_INFO_KEY = '__VersionInfo__';
+
+// 이 스크립트보다 높은 버전으로 저장돼 있어 저장하지 않는 키
+const incompatibleKeys = new Map();
+
 /**
  * 설정 값을 가져옵니다.
  * @param {string}   key            키 값
@@ -37,6 +43,14 @@ export function getValue(key, defaultValue, updater) {
   }
 
   if (defaultValue === undefined) return value;
+
+  if (key !== VERSION_INFO_KEY && currentVersion > targetVersion) {
+    incompatibleKeys.set(key, {
+      key,
+      storedVersion: currentVersion,
+      knownVersion: targetVersion,
+    });
+  }
   return { ...defaultValue, ...value };
 }
 
@@ -95,6 +109,73 @@ export function resetValues() {
   values.filter((v) => v !== INSTALL_ID_KEY).forEach((v) => GM_deleteValue(v));
 }
 
+// 스크립트가 아는 버전 이하의 백업 중 가장 높은 번호. 없으면 null
+function findBackupVersion(key, knownVersion) {
+  const prefix = `${key}_v`;
+  const versions = GM_listValues()
+    .filter((name) => name.startsWith(prefix))
+    .map((name) => name.slice(prefix.length))
+    .filter((suffix) => /^\d+$/.test(suffix))
+    .map(Number)
+    .filter((version) => version <= knownVersion);
+
+  return versions.length > 0 ? Math.max(...versions) : null;
+}
+
+/**
+ * 호환되지 않아 저장하지 않는 키 목록을 반환합니다.
+ * @return {{key: string, storedVersion: number, knownVersion: number, backupVersion: (number|null)}[]}
+ */
+export function getIncompatibleData() {
+  return [...incompatibleKeys.values()].map((item) => ({
+    ...item,
+    backupVersion: findBackupVersion(item.key, item.knownVersion),
+  }));
+}
+
+// 다른 탭에서 이미 해결한 키를 다시 건드리지 않도록 현재 저장값을 확인한다.
+function getUnresolvedData(keys) {
+  return keys
+    .filter((key) => incompatibleKeys.has(key))
+    .map((key) => ({
+      ...incompatibleKeys.get(key),
+      value: GM_getValue(key),
+    }))
+    .filter(({ value, knownVersion }) => value?.version > knownVersion);
+}
+
+/**
+ * 업데이트 전 백업으로 되돌립니다. 백업이 없는 키는 건너뜁니다. 새로고침해야 적용됩니다.
+ */
+export function restoreBackups(keys) {
+  getUnresolvedData(keys).forEach(({ key, knownVersion, value }) => {
+    const backupVersion = findBackupVersion(key, knownVersion);
+    if (backupVersion === null) return;
+
+    GM_setValue(`${key}_v${value.version}`, value);
+    GM_setValue(key, GM_getValue(`${key}_v${backupVersion}`));
+  });
+}
+
+/**
+ * 호환되지 않는 데이터를 지웁니다. 백업은 남깁니다. 새로고침해야 적용됩니다.
+ */
+export function resetIncompatibleData(keys) {
+  getUnresolvedData(keys).forEach(({ key }) => GM_deleteValue(key));
+}
+
+const unsavedListeners = new Set();
+
+/**
+ * 이 탭에서 바꿨지만 저장하지 못한 액션을 알립니다.
+ * listener는 저장 액션을 처리하는 도중에 불리므로 dispatch하지 않아야 합니다.
+ * @return {function} 구독 해제 함수
+ */
+export function subscribeUnsaved(listener) {
+  unsavedListeners.add(listener);
+  return () => unsavedListeners.delete(listener);
+}
+
 const pendingWrites = new Map();
 
 let pageHidden = false;
@@ -127,9 +208,28 @@ function cancelPendingWrites() {
 }
 
 let disabled = false;
+const saveBlockedListeners = new Set();
+
 export function disableStorageSync() {
   flushPendingWrites();
   disabled = true;
+  saveBlockedListeners.forEach((listener) => listener());
+}
+
+/**
+ * 버전이 다르거나 데이터가 호환되지 않아 저장하지 않는 상태인지 확인합니다.
+ */
+export function isSaveBlocked(key) {
+  return disabled || incompatibleKeys.has(key);
+}
+
+/**
+ * 저장이 막히는 순간을 알립니다.
+ * @return {function} 구독 해제 함수
+ */
+export function subscribeSaveBlocked(listener) {
+  saveBlockedListeners.add(listener);
+  return () => saveBlockedListeners.delete(listener);
 }
 
 export function createMonkeySyncMiddleware() {
@@ -153,10 +253,12 @@ export function createMonkeySyncMiddleware() {
       // 버전이 다름 등으로 동기화 중단
       if (disabled) return;
 
+      const key = actionMessage.type.split('/')[0];
+      if (incompatibleKeys.has(key)) return;
+
       // 동기화 액션 전파
       store.dispatch(actionMessage);
 
-      const key = actionMessage.type.split('/')[0];
       const slice = store.getState()[key];
       if (pendingWrites.has(key) && slice?.storage) {
         scheduleWrite(key, slice.storage);
@@ -164,20 +266,25 @@ export function createMonkeySyncMiddleware() {
     });
 
     return (next) => (action) => {
-      // 버전이 다름 등으로 동기화 중단된 경우
-      if (disabled) return next(action);
-
       // BroadcastChannel에서 받은 액션인 경우
       if (action.$windowId) return next(action);
 
       // $액션이 아닌 경우
       if (!action.type.includes('/$')) return next(action);
 
+      const key = action.type.split('/')[0];
       const result = next(action);
+
+      // 버전이 다름 등으로 동기화가 중단됐거나 호환되지 않는 데이터는
+      // 화면에만 반영한다
+      if (isSaveBlocked(key)) {
+        unsavedListeners.forEach((listener) => listener(action));
+        return result;
+      }
+
       const currentState = store.getState();
 
       // 저장소에 저장
-      const key = action.type.split('/')[0];
       const slice = currentState[key];
       if (slice?.storage) scheduleWrite(key, slice.storage);
 

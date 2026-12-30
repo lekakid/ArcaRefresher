@@ -101,6 +101,7 @@ function acquire() {
     id: getInstallId(),
     kind: GM_info.script.name.includes('Nightly') ? 'nightly' : 'release',
     handler: GM_info.scriptHandler,
+    version: GM_info.script.version,
   };
 
   const list = getInstanceList();

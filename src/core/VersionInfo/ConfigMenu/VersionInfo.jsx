@@ -7,6 +7,13 @@ import HelpIcon from '@mui/icons-material/Help';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 
 import { ConfigSection, BaseRow, SelectRow } from 'core/ConfigMenu/component';
+import {
+  getFullName,
+  switchInstance,
+  useInstances,
+} from 'core/SingleInstance/instances';
+import { Paragraphs, useConfirm } from 'component';
+import { COMMENT_LOSS_WARNING, isWritingComment } from 'func/comment';
 
 import info from '../info';
 import { $setCheckedVersion, $setNotiLevel, openChangeLog } from '../slice';
@@ -18,11 +25,39 @@ function VersionInfo() {
   const { lastVersion, checkedVersion, notiLevel } = useSelector(
     (state) => state[info.id].storage,
   );
+  const instances = useInstances();
+  const [confirm, confirmDialog] = useConfirm();
+  const selectable = instances.items.length > 1 && !!instances.runningId;
+
+  const handleInstance = useCallback(
+    async (e) => {
+      const id = e.target.value;
+      if (id === instances.runningId) return;
+
+      const result = await confirm({
+        title: '실행할 리프레셔를 바꾸시겠습니까?',
+        content: (
+          <Paragraphs
+            lines={[
+              '변경하면 페이지가 새로고침됩니다.',
+              isWritingComment() && COMMENT_LOSS_WARNING,
+            ]}
+          />
+        ),
+        buttonList: [
+          { label: '취소', value: false, key: 'Escape', variant: 'text' },
+          { label: '변경', value: true, variant: 'contained' },
+        ],
+      });
+      if (result) switchInstance(id);
+    },
+    [instances.runningId, confirm],
+  );
 
   const handleChangeLog = useCallback(() => {
     const { version } = GM_info.script;
     dispatch(openChangeLog(checkedVersion));
-    // 다운그레이드와 저장 중단 상태의 알림은 건드리지 않는다
+    // 다운그레이드와 저장 중단 상태에서는 확인 처리하지 않는다
     if (lastVersion === version && compare(version, checkedVersion).diff > 0) {
       dispatch($setCheckedVersion(version));
     }
@@ -64,6 +99,7 @@ function VersionInfo() {
           </Box>
         </BaseRow>
         <SelectRow
+          divider={selectable}
           primary="업데이트 알림 수준"
           value={notiLevel}
           onChange={handleNotiLevel}
@@ -72,6 +108,19 @@ function VersionInfo() {
           <MenuItem value={TYPE_MINOR}>기능 업데이트 마다</MenuItem>
           <MenuItem value={TYPE_PATCH}>핫픽스 업데이트 마다</MenuItem>
         </SelectRow>
+        {selectable && (
+          <SelectRow
+            primary="실행할 리프레셔"
+            value={instances.runningId}
+            onChange={handleInstance}
+          >
+            {instances.items.map((item) => (
+              <MenuItem key={item.id} value={item.id}>
+                {getFullName(item)}
+              </MenuItem>
+            ))}
+          </SelectRow>
+        )}
       </ConfigSection>
       <ConfigSection title="문의">
         <BaseRow
@@ -103,6 +152,7 @@ function VersionInfo() {
           <OpenInNewIcon />
         </BaseRow>
       </ConfigSection>
+      {confirmDialog}
     </>
   );
 }
