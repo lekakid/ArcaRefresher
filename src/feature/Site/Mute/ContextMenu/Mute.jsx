@@ -128,8 +128,9 @@ function Mute() {
         }
       } catch (e) {
         setSnack({
+          type: 'error',
           msg: `${e.message}\n개발자 도구(F12)의 콘솔(Console)창 캡쳐와 함께 문의바랍니다.`,
-          time: 3000,
+          time: 10000,
         });
         console.error(e);
       }
@@ -163,8 +164,9 @@ function Mute() {
         );
       } catch (e) {
         setSnack({
+          type: 'error',
           msg: `${e.message}\n개발자 도구(F12)의 콘솔(Console)창 캡쳐와 함께 문의바랍니다.`,
-          time: 3000,
+          time: 10000,
         });
         console.error(e);
       }
@@ -187,8 +189,9 @@ function Mute() {
         );
       } catch (e) {
         setSnack({
+          type: 'error',
           msg: `${e.message}\n개발자 도구(F12)의 콘솔(Console)창 캡쳐와 함께 문의바랍니다.`,
-          time: 3000,
+          time: 10000,
         });
         console.error(e);
       }
@@ -213,8 +216,9 @@ function Mute() {
         );
       } catch (e) {
         setSnack({
+          type: 'error',
           msg: `${e.message}\n개발자 도구(F12)의 콘솔(Console)창 캡쳐와 함께 문의바랍니다.`,
-          time: 3000,
+          time: 10000,
         });
         console.error(e);
       }

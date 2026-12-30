@@ -10,6 +10,8 @@ const notices = new Map();
 const listeners = new Set();
 let blockers = 0;
 let topId = null;
+let noticeHeight = 0;
+let heightOwner = null;
 
 function update() {
   let next = null;
@@ -60,4 +62,33 @@ export function blockNotices() {
     blockers -= 1;
     update();
   };
+}
+
+function updateHeight(height) {
+  if (height === noticeHeight) return;
+
+  noticeHeight = height;
+  listeners.forEach((listener) => listener());
+}
+
+export function getNoticeHeight() {
+  return noticeHeight;
+}
+
+/**
+ * 보이는 알림 카드의 높이를 알립니다. subscribeNotice로 변경을 구독합니다.
+ */
+export function setNoticeHeight(id, height) {
+  heightOwner = id;
+  updateHeight(height);
+}
+
+/**
+ * 자신이 알린 높이만 0으로 되돌립니다.
+ */
+export function clearNoticeHeight(id) {
+  if (heightOwner !== id) return;
+
+  heightOwner = null;
+  updateHeight(0);
 }

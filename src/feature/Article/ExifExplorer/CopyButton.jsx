@@ -10,10 +10,10 @@ function useCopy(text) {
   return async () => {
     try {
       await navigator.clipboard.writeText(text);
-      setSnack({ msg: '클립보드에 복사했습니다.', time: 3000 });
+      setSnack({ type: 'success', msg: '클립보드에 복사했습니다.' });
     } catch (error) {
       console.warn('[ExifExplorer] 복사 실패', error);
-      setSnack({ msg: '복사에 실패했습니다.', time: 3000 });
+      setSnack({ type: 'error', msg: '복사하지 못했습니다.' });
     }
   };
 }

@@ -42,14 +42,15 @@ function BoardCustom() {
       `https://arca.live/api/scrap?slug=${channel.id}&articleId=${data.articleId}`,
     ).then((r) => r.json());
     if (!response.result) {
-      setSnack({ msg: '스크랩 실패 (서버 오류?)', time: 3000 });
+      setSnack({ type: 'error', msg: '스크랩하지 못했습니다. (서버 오류?)' });
       return;
     }
 
-    setSnack({
-      msg: `스크랩 ${response.isScrap ? '되었습니다' : '취소되었습니다'}.`,
-      time: 3000,
-    });
+    setSnack(
+      response.isScrap
+        ? { type: 'success', msg: '스크랩했습니다.' }
+        : { type: 'info', msg: '스크랩을 취소했습니다.' },
+    );
   };
 
   if (!data) return null;

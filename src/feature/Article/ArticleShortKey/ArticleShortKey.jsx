@@ -30,21 +30,22 @@ function scrap({ content, setSnack }) {
     .then((r) => r.json())
     .then((json) => {
       if (!json.result) {
-        setSnack({ msg: '스크랩 실패 (서버 오류?)', time: 3000 });
+        setSnack({ type: 'error', msg: '스크랩하지 못했습니다. (서버 오류?)' });
         return;
       }
 
-      setSnack({
-        msg: `스크랩 ${json.isScrap ? '되었습니다' : '취소되었습니다'}.`,
-        time: 3000,
-      });
+      setSnack(
+        json.isScrap
+          ? { type: 'success', msg: '스크랩했습니다.' }
+          : { type: 'info', msg: '스크랩을 취소했습니다.' },
+      );
 
       document.querySelector('#scrapForm .result').textContent = json.isScrap
         ? '스크랩 됨'
         : '스크랩';
     })
     .catch(() => {
-      setSnack({ msg: '스크랩 실패 (서버 오류?)', time: 3000 });
+      setSnack({ type: 'error', msg: '스크랩하지 못했습니다. (서버 오류?)' });
     });
 }
 

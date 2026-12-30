@@ -1,4 +1,4 @@
-import { useEffect, useId, useSyncExternalStore } from 'react';
+import { useEffect, useId, useState, useSyncExternalStore } from 'react';
 import PropTypes from 'prop-types';
 import {
   Box,
@@ -10,7 +10,13 @@ import {
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 
-import { getTopNoticeId, registerNotice, subscribeNotice } from './noticeStore';
+import {
+  clearNoticeHeight,
+  getTopNoticeId,
+  registerNotice,
+  setNoticeHeight,
+  subscribeNotice,
+} from './noticeStore';
 
 /**
  * 화면 아래 가운데에 띄우는 알림 카드. 밖을 클릭하거나 Escape를 눌러도 닫히지 않는다.
@@ -36,12 +42,35 @@ export default function NoticeCard({
     return registerNotice(id, priority);
   }, [open, id, priority]);
 
+  const visible = open && topId === id;
+  const [card, setCard] = useState(null);
+
+  // 스낵바가 겹치지 않도록 보이는 카드의 높이를 알린다.
+  useEffect(() => {
+    if (!visible || !card) return undefined;
+
+    // offsetHeight는 등장 애니메이션의 transform에 영향받지 않는다.
+    const report = () => setNoticeHeight(id, card.offsetHeight);
+    report();
+    const observer = new ResizeObserver(report);
+    observer.observe(card);
+
+    return () => {
+      observer.disconnect();
+      clearNoticeHeight(id);
+    };
+  }, [visible, card, id]);
+
   return (
     <Snackbar
       anchorOrigin={{ horizontal: 'center', vertical: 'bottom' }}
-      open={open && topId === id}
+      open={visible}
     >
-      <Card sx={{ width, maxWidth: 'calc(100vw - 16px)' }} elevation={6}>
+      <Card
+        ref={setCard}
+        sx={{ width, maxWidth: 'calc(100vw - 16px)' }}
+        elevation={6}
+      >
         <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, p: 2 }}>
           <Box
             sx={{

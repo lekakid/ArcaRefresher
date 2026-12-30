@@ -41,8 +41,9 @@ function UserProfile() {
   const handleCopyId = async () => {
     try {
       await navigator.clipboard.writeText(`@${data.toString()}`);
+      setSnack({ type: 'success', msg: '이용자 ID를 복사했습니다.' });
     } catch (error) {
-      setSnack({ msg: '클립보드 액세스 권한이 없습니다.', time: 3000 });
+      setSnack({ type: 'error', msg: '클립보드 액세스 권한이 없습니다.' });
       console.error(error);
     }
   };

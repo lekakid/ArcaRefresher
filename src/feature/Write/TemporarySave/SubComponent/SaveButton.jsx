@@ -1,15 +1,11 @@
-import {
-  cloneElement,
-  useCallback,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import { cloneElement, useCallback, useSyncExternalStore } from 'react';
 import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
-import { Button, Snackbar } from '@mui/material';
+import { Button } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import SaveIcon from '@mui/icons-material/Save';
 
+import { useSnackbarAlert } from 'core/SnackbarAlert';
 import { isSaveBlocked, subscribeSaveBlocked } from 'store/storage';
 
 import { $addArticle, setCurrentSlot } from '../slice';
@@ -21,7 +17,7 @@ function SaveButton({ editor, saveAs = false, ...btnPropsFromGroup }) {
   const dispatch = useDispatch();
   const blocked = useSyncExternalStore(subscribeSaveBlocked, getBlocked);
   const { currentSlot } = useSelector((state) => state[info.id]);
-  const [snack, setSnack] = useState(false);
+  const setSnack = useSnackbarAlert();
 
   const handleClick = useCallback(() => {
     if (!editor) return;
@@ -34,12 +30,8 @@ function SaveButton({ editor, saveAs = false, ...btnPropsFromGroup }) {
     const slot = saveAs ? timestamp : currentSlot || timestamp;
     if (!currentSlot) dispatch(setCurrentSlot(slot));
     dispatch($addArticle({ slot, title, content }));
-    setSnack(true);
-  }, [currentSlot, dispatch, editor, saveAs]);
-
-  const handleSnackClose = useCallback(() => {
-    setSnack(false);
-  }, []);
+    setSnack({ type: 'success', msg: '저장했습니다.' });
+  }, [currentSlot, dispatch, editor, saveAs, setSnack]);
 
   const startIcon = !saveAs ? <SaveIcon /> : <AddIcon />;
   const saveText = blocked ? '저장할 수 없음' : '저장';
@@ -52,17 +44,7 @@ function SaveButton({ editor, saveAs = false, ...btnPropsFromGroup }) {
     children: text,
   };
 
-  return (
-    <>
-      {cloneElement(<Button />, btnProps)}
-      <Snackbar
-        open={snack}
-        autoHideDuration={3000}
-        onClose={handleSnackClose}
-        message="저장되었습니다."
-      />
-    </>
-  );
+  return cloneElement(<Button />, btnProps);
 }
 
 SaveButton.propTypes = {

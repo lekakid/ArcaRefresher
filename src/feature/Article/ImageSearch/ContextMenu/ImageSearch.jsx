@@ -97,7 +97,12 @@ function ImageSearch() {
 
     const getFile = createFileLoader(data);
 
-    setSnack({ msg: `${names.join(', ')}에서 검색 중...` });
+    const searchTarget =
+      names.length > 1 ? `${names.length}개 사이트` : names[0];
+    const snack = setSnack({
+      type: 'loading',
+      msg: `${searchTarget}에서 검색 중...`,
+    });
 
     const results = await Promise.all(
       names.map(async (name) => {
@@ -117,7 +122,7 @@ function ImageSearch() {
 
     const failures = results.filter(Boolean);
     if (!failures.length) {
-      setSnack();
+      snack.close();
       return;
     }
 
@@ -126,8 +131,8 @@ function ImageSearch() {
     );
     const msg = isSameReason
       ? `${failures.map(({ name }) => name).join(', ')}: ${failures[0].reason}`
-      : failures.map(({ name, reason }) => `${name}: ${reason}`).join(' / ');
-    setSnack({ msg, time: 5000 });
+      : failures.map(({ name, reason }) => `${name}: ${reason}`).join('\n');
+    snack.update({ type: 'error', msg });
   };
 
   // 링크 검색은 바로 열고, 파일 업로드는 모아서 한 번에 검색한다.
