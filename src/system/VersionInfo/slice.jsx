@@ -26,7 +26,8 @@ const current = getValue(info.id, defaultStorage);
 const initialState = {
   storage: prev ?? current,
   // since는 창에서 '신규'를 판정할 기준 버전
-  changeLog: { open: false, since: '' },
+  // list는 자동으로 연 창이 보여줄 목록. null이면 수동으로 연 창
+  changeLog: { open: false, since: '', list: null },
 };
 
 export const slice = createSlice({
@@ -43,7 +44,11 @@ export const slice = createSlice({
       state.storage.notiLevel = action.payload;
     },
     openChangeLog(state, action) {
-      state.changeLog = { open: true, since: action.payload };
+      state.changeLog = { open: true, since: action.payload, list: null };
+    },
+    openAutoChangeLog(state, action) {
+      const { since, list } = action.payload;
+      state.changeLog = { open: true, since, list };
     },
     closeChangeLog(state) {
       state.changeLog.open = false;
@@ -56,6 +61,7 @@ export const {
   $setCheckedVersion,
   $setNotiLevel,
   openChangeLog,
+  openAutoChangeLog,
   closeChangeLog,
 } = slice.actions;
 

@@ -15,10 +15,10 @@ import {
   Typography,
 } from '@mui/material';
 
-import { fetchChangeLog, pickChangeLog } from './changeLog';
+import { fetchChangeLog, isPreview, pickChangeLog } from './changeLog';
 import { compare } from './func';
 import info from './info';
-import { closeChangeLog } from './slice';
+import { $setCheckedVersion, closeChangeLog } from './slice';
 
 function ChangeLogImage({ src, alt }) {
   const [status, setStatus] = useState('loading');
@@ -140,9 +140,19 @@ function ChangeLogContent({ open, since, onRetry }) {
     );
   }
 
+  const list = pickChangeLog(result.list, GM_info.script.version, isPreview());
+  return <ChangeLogList list={list} since={since} />;
+}
+
+ChangeLogContent.propTypes = {
+  open: PropTypes.bool.isRequired,
+  since: PropTypes.string.isRequired,
+  onRetry: PropTypes.func.isRequired,
+};
+
+// since가 없으면 '신규'를 표시하지 않는다
+function ChangeLogList({ list, since }) {
   const installed = GM_info.script.version;
-  const preview = installed.includes('nightly') || import.meta.env.DEV;
-  const list = pickChangeLog(result.list, installed, preview);
   // next는 preview일 때만 목록에 남는다
   const found = list.some(
     ({ version }) =>
@@ -191,21 +201,34 @@ function ChangeLogContent({ open, since, onRetry }) {
   );
 }
 
-ChangeLogContent.propTypes = {
-  open: PropTypes.bool.isRequired,
-  since: PropTypes.string.isRequired,
-  onRetry: PropTypes.func.isRequired,
+ChangeLogList.propTypes = {
+  list: PropTypes.arrayOf(
+    PropTypes.shape({
+      version: PropTypes.string.isRequired,
+      sections: PropTypes.arrayOf(PropTypes.object).isRequired,
+    }),
+  ).isRequired,
+  since: PropTypes.string,
 };
 
 export default function ChangeLogDialog() {
   const dispatch = useDispatch();
-  const { open, since } = useSelector((state) => state[info.id].changeLog);
+  const { open, since, list } = useSelector(
+    (state) => state[info.id].changeLog,
+  );
+  const lastVersion = useSelector(
+    (state) => state[info.id].storage.lastVersion,
+  );
   // 다시 시도할 때 내용을 새로 마운트한다
   const [attempt, setAttempt] = useState(0);
 
   const handleClose = useCallback(() => {
     dispatch(closeChangeLog());
-  }, [dispatch]);
+    // 자동으로 연 창은 닫을 때 확인 처리한다. 저장이 중단된 탭은 제외한다
+    if (list && lastVersion === GM_info.script.version) {
+      dispatch($setCheckedVersion(GM_info.script.version));
+    }
+  }, [list, lastVersion, dispatch]);
 
   const handleRetry = useCallback(() => {
     setAttempt((count) => count + 1);
@@ -222,12 +245,16 @@ export default function ChangeLogDialog() {
     >
       <DialogTitle>변경사항</DialogTitle>
       <DialogContent dividers>
-        <ChangeLogContent
-          key={attempt}
-          open={open}
-          since={since}
-          onRetry={handleRetry}
-        />
+        {list ? (
+          <ChangeLogList list={list} />
+        ) : (
+          <ChangeLogContent
+            key={attempt}
+            open={open}
+            since={since}
+            onRetry={handleRetry}
+          />
+        )}
       </DialogContent>
       <DialogActions>
         <Button variant="contained" onClick={handleClose}>

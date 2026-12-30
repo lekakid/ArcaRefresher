@@ -1,5 +1,5 @@
 import { GM_info } from '$';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { disableStorageSync } from 'store/storage';
@@ -7,10 +7,10 @@ import { disableStorageSync } from 'store/storage';
 import ChangeLogDialog from './ChangeLogDialog';
 import DataFormatCard from './DataFormatCard';
 import StorageStoppedCard from './StorageStoppedCard';
-import UpdateCard from './UpdateCard';
 import info from './info';
-import { $setCheckedVersion, $setLastVersion, openChangeLog } from './slice';
+import { $setCheckedVersion, $setLastVersion } from './slice';
 import { compare } from './func';
+import useAutoChangeLog from './useAutoChangeLog';
 
 export default function VersionInfo() {
   const dispatch = useDispatch();
@@ -51,27 +51,16 @@ export default function VersionInfo() {
     dispatch($setCheckedVersion(GM_info.script.version));
   }, [lastVersion, diff, updated, dispatch]);
 
-  const handleChangeLog = useCallback(() => {
-    // 확인 처리하면 checkedVersion이 바뀌므로 창에 먼저 넘긴다
-    dispatch(openChangeLog(checkedVersion));
-    dispatch($setCheckedVersion(GM_info.script.version));
-  }, [checkedVersion, dispatch]);
-
-  const handleClose = useCallback(() => {
-    dispatch($setCheckedVersion(GM_info.script.version));
-  }, [dispatch]);
+  useAutoChangeLog(
+    updated,
+    lastVersion === GM_info.script.version,
+    checkedVersion,
+  );
 
   return (
     <>
       <StorageStoppedCard stopped={stopped} />
       <DataFormatCard />
-      {updated && (
-        <UpdateCard
-          since={checkedVersion}
-          onChangeLog={handleChangeLog}
-          onClose={handleClose}
-        />
-      )}
       <ChangeLogDialog />
     </>
   );

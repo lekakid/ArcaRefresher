@@ -1,3 +1,5 @@
+import { GM_info } from '$';
+
 import { request } from 'func/http';
 
 import { compare } from './func';
@@ -106,6 +108,11 @@ export function parseChangeLog(text) {
   });
 
   return result;
+}
+
+// next 항목까지 보여줄 설치본인지 확인한다
+export function isPreview() {
+  return GM_info.script.version.includes('nightly') || import.meta.env.DEV;
 }
 
 /**
