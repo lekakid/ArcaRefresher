@@ -45,8 +45,32 @@ function getCallerUrl() {
   return frames.slice(2).find((url) => !PROXY_SCRIPT.test(url)) ?? '';
 }
 
+let skipped = false;
+
+/**
+ * 콜백이 실행되는 동안 등록하는 이벤트는 호출 위치를 조회하지 않고 차단 대상에서 뺍니다.
+ *
+ * 스크립트 시작 중에 호출 위치를 조회하면 수십 ms가 걸리므로 createRoot에 사용합니다.
+ * @template T
+ * @param {function(): T} callback  동기 함수. 사이트 코드를 실행하지 않아야 합니다.
+ * @return {T}                      콜백의 반환값
+ */
+export function skipKeyBlock(callback) {
+  skipped = true;
+  try {
+    return callback();
+  } finally {
+    skipped = false;
+  }
+}
+
 proto.addEventListener = function (type, listener, options) {
-  if (EVENT_KEYS.has(type) && listener && SITE_SCRIPT.test(getCallerUrl())) {
+  if (
+    !skipped &&
+    EVENT_KEYS.has(type) &&
+    listener &&
+    SITE_SCRIPT.test(getCallerUrl())
+  ) {
     return originalAdd.call(this, type, wrap(listener), options);
   }
   return originalAdd.call(this, type, listener, options);
