@@ -11,6 +11,11 @@ import { findAction, toKeyMap } from './keyMap';
 import keyFilter from './keyFilter';
 import info from './info';
 
+// 스크립트가 띄운 창과 메뉴 안에서 누른 키인지 확인
+function isInModal(e) {
+  return !!e.target.closest?.('.MuiModal-root');
+}
+
 export default function ShortKey() {
   const content = useContent();
   const setBlocker = useArcaShortKeyBlocker();
@@ -19,8 +24,16 @@ export default function ShortKey() {
   const { enabled, keyTable } = useSelector((state) => state[info.id].storage);
 
   useEffect(() => {
-    if (!enabled) return undefined;
-    if (configOpen) return undefined;
+    // 설정 창에서는 단축키 사용 여부와 관계없이 사이트 단축키를 모두 막는다
+    if (configOpen) {
+      setBlocker(true);
+      return () => setBlocker(false);
+    }
+    // 단축키를 사용하지 않아도 창 안에서 누른 키는 사이트에 전달하지 않는다
+    if (!enabled) {
+      setBlocker(isInModal);
+      return () => setBlocker(false);
+    }
 
     let page;
     if (content.article) page = 'article';
@@ -29,6 +42,8 @@ export default function ShortKey() {
     const keyMap = toKeyMap(keyTable);
 
     setBlocker((e) => {
+      if (isInModal(e)) return true;
+
       // 검색창 등 텍스트 입력칸 (막을 경우 게시물 에디터 등의 일부 동작을 방해함)
       if (e.target.matches('input, textarea, [contenteditable]')) return false;
 
@@ -39,8 +54,7 @@ export default function ShortKey() {
     });
 
     const eventListener = (e) => {
-      // MUI 컴포넌트 내에서
-      if (e.target.closest('.MuiModal-root, .MuiPopper-root')) return;
+      if (isInModal(e)) return;
 
       // 검색창 등 텍스트 입력칸
       if (e.target.matches('input, textarea, [contenteditable]')) return;

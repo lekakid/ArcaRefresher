@@ -389,7 +389,6 @@ function ConfigMenuDialog() {
       fullWidth
       maxWidth="md"
       keepMounted
-      onKeyDown={(e) => e.stopPropagation()}
       slotProps={{
         backdrop: {
           invisible: opacity !== 1,

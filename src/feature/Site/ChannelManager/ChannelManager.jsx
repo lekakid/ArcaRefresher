@@ -349,8 +349,6 @@ export default function ChannelManager() {
             disableScrollLock
             open={open.subs}
             onClose={handleSubClose}
-            // 사이트 단축키로 새지 않게 함
-            onKeyDown={(e) => e.stopPropagation()}
             slotProps={{
               paper: {
                 sx: {

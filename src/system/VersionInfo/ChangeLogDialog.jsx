@@ -217,7 +217,6 @@ export default function ChangeLogDialog() {
       maxWidth="sm"
       // 설정 창 위에 띄운다
       sx={{ zIndex: (theme) => theme.zIndex.modal + 1 }}
-      onKeyDown={(e) => e.stopPropagation()}
       open={open}
       onClose={handleClose}
     >
