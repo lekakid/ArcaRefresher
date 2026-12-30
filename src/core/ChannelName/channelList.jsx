@@ -1,6 +1,7 @@
 /**
  * 채널 목록(/channels) 요청. 이름과 아이콘 갱신이 결과를 함께 쓴다.
  */
+import { releaseDocument } from 'func/dom';
 import { request } from 'func/http';
 import { getSignature } from 'func/imageUrl';
 
@@ -26,10 +27,12 @@ async function fetchList() {
       ...response.querySelectorAll('.board-item a.title[data-channel-name]'),
     ].map((a) => [getSlug(a), a.dataset.channelName]),
   );
+  const icons = readIcons(response);
+  releaseDocument(response);
   if (Object.keys(names).length === 0)
     throw new Error('채널을 찾지 못했습니다.');
 
-  return { names, icons: readIcons(response) };
+  return { names, icons };
 }
 
 // 가장 먼저 만료되는 아이콘 주소의 시각

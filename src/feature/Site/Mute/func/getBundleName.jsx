@@ -1,4 +1,4 @@
-import { getDocument } from 'func/dom';
+import { getDocument, releaseDocument } from 'func/dom';
 
 export default async function getBundleName(bundleId) {
   const response = await fetch(`/e/${bundleId}`);
@@ -12,6 +12,7 @@ export default async function getBundleName(bundleId) {
 
   const text = await response.text();
   const bundleDocument = getDocument(text);
+  releaseDocument(bundleDocument);
 
   return bundleDocument.title;
 }

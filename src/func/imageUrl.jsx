@@ -1,4 +1,4 @@
-import { getDocument } from 'func/dom';
+import { getDocument, releaseDocument } from 'func/dom';
 
 /** 게시물의 이미지, 영상 주소가 담기는 속성 */
 export const URL_ATTRIBUTES = ['src', 'data-src', 'data-originalurl', 'poster'];
@@ -53,7 +53,10 @@ export async function readArticleAddresses(response) {
     (name) => `.article-content [${name}]`,
   ).join(', ');
 
-  return [...page.querySelectorAll(selector)].flatMap((element) =>
+  const addresses = [...page.querySelectorAll(selector)].flatMap((element) =>
     URL_ATTRIBUTES.map((name) => element.getAttribute(name)),
   );
+  releaseDocument(page);
+
+  return addresses;
 }

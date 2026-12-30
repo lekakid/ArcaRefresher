@@ -7,6 +7,7 @@ import { ARTICLE_IMAGES } from 'constants/selector';
 import { ContextMenuItem } from 'core/ContextMenu/component';
 import { useContextMenu } from 'core/ContextMenu/hooks';
 import { useSnackbarAlert } from 'core/SnackbarAlert';
+import { releaseDocument } from 'func/dom';
 import { request } from 'func/http';
 import { open } from 'func/window';
 
@@ -27,7 +28,10 @@ async function openWithForm(
   // 사이트 검색 input 추출
   const inputList = await request(targetUrl.origin, {
     responseType: 'document',
-  }).then(({ response }) => [...response.querySelectorAll(inputSelector)]);
+  }).then(({ response }) => {
+    releaseDocument(response);
+    return [...response.querySelectorAll(inputSelector)];
+  });
 
   // 폼 생성
   const form = document.createElement('form');

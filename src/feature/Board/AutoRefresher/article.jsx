@@ -1,6 +1,6 @@
 import { unsafeWindow } from '$';
 import { BOARD_NOTICES, BOARD_ITEMS } from 'constants/selector';
-import { getDocument } from 'func/dom';
+import { getDocument, releaseDocument } from 'func/dom';
 
 export async function getNewArticle() {
   try {
@@ -10,6 +10,8 @@ export async function getNewArticle() {
     const refreshedDocument = getDocument(await response.text());
     const notices = [...refreshedDocument.querySelectorAll(BOARD_NOTICES)];
     const articles = [...refreshedDocument.querySelectorAll(BOARD_ITEMS)];
+    [...notices, ...articles].forEach((row) => row.remove());
+    releaseDocument(refreshedDocument);
 
     return { notices, articles };
   } catch (error) {
