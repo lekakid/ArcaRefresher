@@ -50,6 +50,15 @@ version="v$(node -p "require('./package.json').version")"
 if [ "$1" != "preminor" ] ; then
   # -b: CRLF 줄바꿈을 그대로 둔다
   sed -b -i "s/^## {next}[[:blank:]]*\(\r\?\)$/## ${version#v}\1/" CHANGELOG.md
+
+  # _next 폴더의 이미지를 배포할 버전의 폴더로 옮긴다
+  if [ -n "$(git ls-files docs/changelog/_next)" ] ; then
+    mkdir -p "docs/changelog/${version#v}"
+    git mv docs/changelog/_next/* "docs/changelog/${version#v}/"
+    # 빈 폴더가 남으면 지운다
+    rmdir docs/changelog/_next 2>/dev/null || true
+    sed -b -i "s#(docs/changelog/_next/#(docs/changelog/${version#v}/#" CHANGELOG.md
+  fi
   git add CHANGELOG.md
 fi
 

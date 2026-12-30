@@ -13,7 +13,7 @@
 
 - 설정을 내 Google Drive에 저장해 여러 브라우저에서 함께 쓸 수 있는 기능이 추가됩니다. 설정의 '데이터 관리'에서 이용할 수 있습니다.
 
-  ![데이터 관리의 Google Drive 동기화](docs/changelog/setting-sync.png)
+  ![데이터 관리의 Google Drive 동기화](docs/changelog/_next/setting-sync.png)
 
 #### 데이터 관리
 
@@ -73,19 +73,19 @@
 
 - 게시물 이미지의 EXIF 정보를 볼 수 있는 기능이 추가됩니다.
 
-  ![우클릭 메뉴의 EXIF 뷰어](docs/changelog/exif-menu.png)
+  ![우클릭 메뉴의 EXIF 뷰어](docs/changelog/4.0.0/exif-menu.png)
 
-  ![EXIF 뷰어](docs/changelog/exif-viewer.png)
+  ![EXIF 뷰어](docs/changelog/4.0.0/exif-viewer.png)
 
 #### 자짤
 
 - 3년 만에 자짤 미리보기가 부활했습니다. 모든 이미지가 즉시 보이게 되는 건 아니지만, 자짤이 쓰인 게시물을 열면 하나씩 복원됩니다.
 
-  ![이미지로 보면서 자짤 관리](docs/changelog/myimage-gallery.gif)
+  ![이미지로 보면서 자짤 관리](docs/changelog/4.0.0/myimage-gallery.gif)
 
 - 자짤을 저장할 때 창의 모양과 경험이 개선됩니다.
 
-  ![자짤 저장 창](docs/changelog/myimage-save.png)
+  ![자짤 저장 창](docs/changelog/4.0.0/myimage-save.png)
 
 - 폴더의 이름과 순서를 바꿀 수 있게 됩니다.
 - 채널 폴더로 지정하면 폴더의 아이콘과 이름이 채널 정보로 표시됩니다.
@@ -101,11 +101,11 @@
 
 - 이미지별 진행 상황을 보여주는 팝업이 추가됩니다.
 
-  ![다운로드 진행 팝업](docs/changelog/download-popup.gif)
+  ![다운로드 진행 팝업](docs/changelog/4.0.0/download-popup.gif)
 
 - 우클릭 메뉴로 이미지를 저장하거나 복사하면 하나씩 차례로 받고, 이미지 위에 진행 상황이 표시됩니다.
 
-  ![이미지 위 진행 상황](docs/changelog/image-save.png)
+  ![이미지 위 진행 상황](docs/changelog/4.0.0/image-save.png)
 
 #### 이미지 검색
 
@@ -117,7 +117,7 @@
 - 사이트 웹 소켓 연결 상태에 따라 새로고침 동작 방식이 바뀌도록 개선됩니다.
 - 새로고침 링에 마우스를 올리고 있으면 동작 상태를 확인할 수 있습니다.
 
-  ![연결 상태 툴팁](docs/changelog/autorefresh-tooltip.png)
+  ![연결 상태 툴팁](docs/changelog/4.0.0/autorefresh-tooltip.png)
 
 - 웹 소켓이 연결되어 있다면 새 게시물 알림을 받고 5초 후에 새로고침됩니다.
 - 웹 소켓이 연결되어 있지 않다면 확인되는 게시물 빈도에 따라 새로고침 빈도가 자동으로 결정됩니다.
@@ -128,19 +128,19 @@
 
 - MZ한 설정 검색 기능이 추가됩니다.
 
-  ![설정 검색](docs/changelog/config-search.gif)
+  ![설정 검색](docs/changelog/4.0.0/config-search.gif)
 
 #### 단축키
 
 - 키가 겹치는 동작을 알려주는 기능이 추가됩니다.
 
-  ![키가 겹치는 동작 표시](docs/changelog/shortkey-conflict.png)
+  ![키가 겹치는 동작 표시](docs/changelog/4.0.0/shortkey-conflict.png)
 
 #### 우클릭 메뉴
 
 - 우클릭 메뉴를 연 상태에서 키 하나만 누르면 항목이 바로 실행됩니다. 누를 키는 항목 오른쪽에 표시됩니다.
 
-  ![키가 표시된 우클릭 메뉴](docs/changelog/contextmenu-shortkey.png)
+  ![키가 표시된 우클릭 메뉴](docs/changelog/4.0.0/contextmenu-shortkey.png)
 
 - 이미지 검색 사이트는 메뉴에 보이는 순서대로 숫자 키가 배정됩니다.
 
@@ -148,7 +148,7 @@
 
 - 프리셋 목록에 채널 이름이 표시됩니다.
 
-  ![채널 이름이 표시된 프리셋 목록](docs/changelog/theme-presets.png)
+  ![채널 이름이 표시된 프리셋 목록](docs/changelog/4.0.0/theme-presets.png)
 
 #### 뮤트
 
@@ -159,14 +159,14 @@
 - 화면 아래 알림이 성공, 오류, 안내, 진행 중을 색과 아이콘으로 구분하고 닫기 버튼이 생깁니다.
 - 알림이 여러 개 뜨면 최대 3개까지 쌓여서 표시됩니다.
 
-  ![쌓여서 표시된 알림](docs/changelog/snackbar.png)
+  ![쌓여서 표시된 알림](docs/changelog/4.0.0/snackbar.png)
 
 #### 버전 정보
 
 - 변경사항을 스크립트 안에서 볼 수 있게 되었습니다.
 - 리프레셔 채널에서는 더 이상 변경사항을 작성하지 않습니다. 안녕!
 
-  ![변경사항 창](docs/changelog/changelog.png)
+  ![변경사항 창](docs/changelog/4.0.0/changelog.png)
 
 - 업데이트, 새로고침 알림의 모양이 알아보기 쉽게 개선됩니다.
 - 다른 탭과 버전이 달라 저장이 멈춘 상태에서 설정을 바꾸면 다시 알려줍니다.
@@ -176,7 +176,7 @@
 
 - 리프레셔를 중복 설치해도 하나만 실행되고, 사용할 쪽을 알림이나 설정의 버전 정보에서 고를 수 있습니다.
 
-  ![중복 설치 알림](docs/changelog/duplicate-install.png)
+  ![중복 설치 알림](docs/changelog/4.0.0/duplicate-install.png)
 
 ### 기타 변경점
 
