@@ -33,7 +33,7 @@
  *   };
  *
  * 제공 함수
- *   open(path, { storage })      새 탭을 열고 상단 메뉴에 "리프레셔"가 보이면 page(puppeteer)를 돌려준다.
+ *   open(path, { storage })      새 탭을 열고 "리프레셔 설정" 버튼이 생기면 page(puppeteer)를 돌려준다.
  *                                storage는 { 저장 키: 값 } 형식의 GM 저장소 초깃값이다.
  *                                첫 로드 전에 한 번만 넣으며 reload 때 다시 넣지 않는다.
  *                                열린 탭의 상태와 어긋나지 않게 다른 탭을 닫고 넣는다.
@@ -79,7 +79,7 @@ import { findMonitor } from './monitor.js';
 const ORIGIN = 'https://arca.live';
 const DEV_PORT = 3000;
 const DEV_PORT_COUNT = 20;
-const APP_SELECTOR = '.navbar-nav ::-p-text(리프레셔)';
+const APP_SELECTOR = '.nav-control [title="리프레셔 설정"]';
 const APP_TIMEOUT = 60000;
 const ERROR_DIALOG_TEXT = '모듈을 불러오는 중 처리하지 못하는 문제가 발생';
 const STATE_CHANGING_PATH =

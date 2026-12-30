@@ -1,11 +1,11 @@
 import ConfigMenuDialog from './internal/ConfigMenuDialog';
-import HeaderButton from './internal/HeaderButton';
+import ControlButton from './internal/ControlButton';
 
 function ConfigMenu() {
   return (
     <>
       <ConfigMenuDialog />
-      <HeaderButton />
+      <ControlButton />
     </>
   );
 }

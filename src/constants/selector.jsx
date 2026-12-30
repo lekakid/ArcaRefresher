@@ -11,6 +11,8 @@ export const FULL_LOADED = 'footer';
 
 // 게시판 등 컨테이너 자체
 export const NAVIGATION_MENU = 'ul.navbar-nav';
+export const NAV_CONTROL = '.nav-control';
+export const NAV_CONTROL_SITE_CONFIG = '.nav-control .bi-gear-fill';
 export const BOARD_IN_ARTICLE = 'div.included-article-list .list-table';
 export const BOARD = 'div.article-list .list-table';
 export const ARTICLE = '.article-wrapper';
