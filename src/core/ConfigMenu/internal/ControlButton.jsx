@@ -1,19 +1,19 @@
 import { useLayoutEffect } from 'react';
 import ReactDOM from 'react-dom';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 
 import { NAV_CONTROL, NAV_CONTROL_SITE_CONFIG } from 'constants/selector';
 import { useLoadChecker } from 'core/LoadChecker';
 
+import controlEl from './controlEl';
 import RefresherIcon from './RefresherIcon';
-import { setOpen } from '../slice';
-
-// 렌더 컨테이너
-const controlEl = document.createElement('li');
+import info from '../info';
+import { $setMovedNoticeDone, setOpen } from '../slice';
 
 export default function ControlButton() {
   const dispatch = useDispatch();
   const controlLoaded = useLoadChecker(NAV_CONTROL);
+  const { movedNoticeDone } = useSelector((state) => state[info.id].storage);
   const siteConfigLoaded = useLoadChecker(NAV_CONTROL_SITE_CONFIG);
 
   // 사이트 설정 버튼은 사이트 스크립트가 나중에 맨 앞에 넣으므로, 생기면 다시 맨 앞으로 옮긴다.
@@ -47,6 +47,8 @@ export default function ControlButton() {
       aria-label="리프레셔 설정"
       onClick={(e) => {
         e.preventDefault();
+        // 새 위치를 아는 것이므로 안내하지 않는다.
+        if (!movedNoticeDone) dispatch($setMovedNoticeDone(true));
         dispatch(setOpen(true));
       }}
     >
