@@ -3,7 +3,12 @@ import { useCallback, useRef, memo } from 'react';
 import { ListItemText, TextField, Typography } from '@mui/material';
 import LaunchIcon from '@mui/icons-material/Launch';
 
-import { importValues, exportValues, resetValues } from 'store/storage';
+import {
+  INSTALL_ID_KEY,
+  importValues,
+  exportValues,
+  resetValues,
+} from 'store/storage';
 import { clearAllCache } from 'store/cache';
 import { ConfigSection, BaseRow } from 'core/ConfigMenu/component';
 import { useConfirm } from 'component';
@@ -21,7 +26,9 @@ function DataManagement() {
 
   const handleCleaner = useCallback(async () => {
     const keys = GM_listValues();
-    const uselessKeys = keys.filter((key) => !idList.includes(key));
+    const uselessKeys = keys.filter(
+      (key) => key !== INSTALL_ID_KEY && !idList.includes(key),
+    );
     const uselessData = uselessKeys.reduce(
       (acc, key) => ({ ...acc, [key]: GM_getValue(key) }),
       {},

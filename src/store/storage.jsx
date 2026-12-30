@@ -1,4 +1,20 @@
 import { GM_deleteValue, GM_getValue, GM_listValues, GM_setValue } from '$';
+import { createSyncChannel } from './channel';
+
+// 설치본마다 다른 값이라 내보내기, 가져오기, 초기화, 데이터 정리에서 제외한다.
+export const INSTALL_ID_KEY = '__INSTALL_ID__';
+
+/**
+ * 이 설치본의 ID를 반환합니다. 없으면 만들어 저장합니다.
+ */
+export function getInstallId() {
+  let id = GM_getValue(INSTALL_ID_KEY);
+  if (!id) {
+    id = crypto.randomUUID();
+    GM_setValue(INSTALL_ID_KEY, id);
+  }
+  return id;
+}
 
 /**
  * 설정 값을 가져옵니다.
@@ -46,7 +62,7 @@ export function deleteValue(key) {
  */
 export function exportValues() {
   flushPendingWrites();
-  const keys = GM_listValues();
+  const keys = GM_listValues().filter((key) => key !== INSTALL_ID_KEY);
 
   const data = keys.reduce(
     (acc, key) => ({ ...acc, [key]: GM_getValue(key) }),
@@ -64,6 +80,7 @@ export function importValues(JSONString) {
 
   cancelPendingWrites();
   Object.entries(data).forEach(([key, value]) => {
+    if (key === INSTALL_ID_KEY) return;
     GM_setValue(key, value);
   });
 }
@@ -75,7 +92,7 @@ export function resetValues() {
   cancelPendingWrites();
   const values = GM_listValues();
 
-  values.forEach((v) => GM_deleteValue(v));
+  values.filter((v) => v !== INSTALL_ID_KEY).forEach((v) => GM_deleteValue(v));
 }
 
 const pendingWrites = new Map();
@@ -116,8 +133,7 @@ export function disableStorageSync() {
 }
 
 export function createMonkeySyncMiddleware() {
-  const channel = new BroadcastChannel(`AR_SYNC_MONKEY`);
-  const currentWindowId = crypto.randomUUID();
+  const channel = createSyncChannel(getInstallId());
 
   const handleHide = () => {
     pageHidden = true;
@@ -133,10 +149,7 @@ export function createMonkeySyncMiddleware() {
   });
 
   return (store) => {
-    channel.onmessage = ({ data: actionMessage }) => {
-      // 현재 창이랑 같은 동기화 액션 무시
-      if (actionMessage.$windowId === currentWindowId) return;
-
+    channel.subscribe((actionMessage) => {
       // 버전이 다름 등으로 동기화 중단
       if (disabled) return;
 
@@ -148,7 +161,7 @@ export function createMonkeySyncMiddleware() {
       if (pendingWrites.has(key) && slice?.storage) {
         scheduleWrite(key, slice.storage);
       }
-    };
+    });
 
     return (next) => (action) => {
       // 버전이 다름 등으로 동기화 중단된 경우
@@ -169,9 +182,7 @@ export function createMonkeySyncMiddleware() {
       if (slice?.storage) scheduleWrite(key, slice.storage);
 
       // BroadcastChannel로 동기화할 액션 전파
-      const actionMessage = { ...action };
-      actionMessage.$windowId = currentWindowId;
-      channel.postMessage(actionMessage);
+      channel.post(action);
 
       return result;
     };
