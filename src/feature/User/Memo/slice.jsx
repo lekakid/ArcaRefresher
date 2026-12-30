@@ -4,18 +4,34 @@ import { map } from 'store/sync/rules';
 import info from './info';
 
 const defaultStorage = {
-  version: 1,
+  version: 2,
   contextRange: 'nickname',
   variant: 'badge',
   memoAsBtn: true,
   memo: {},
 };
 
+const isObject = (value) =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+
+// 닉네임은 캐시(nicks.jsx)로 옮겼다. 원격, 가져온 파일에도 쓰므로 여기서는 지우기만 한다.
+function removeNick(memo) {
+  return Object.fromEntries(
+    Object.entries(memo).map(([key, item]) => {
+      if (!isObject(item)) return [key, item];
+
+      const rest = { ...item };
+      delete rest.nick;
+      return [key, rest];
+    }),
+  );
+}
+
 function formatUpdater(storage, defaultValue) {
-  // version 0 => 1
   const version = storage?.version || 0;
 
   switch (version) {
+    // version 0 => 1
     case 0: {
       const memo = Object.fromEntries(
         Object.entries(storage?.memo ?? {}).map(([key, msg]) => [key, { msg }]),
@@ -31,6 +47,13 @@ function formatUpdater(storage, defaultValue) {
       const updateStorage = { ...storage };
       updateStorage.memo = memo;
       updateStorage.version = 1;
+      return formatUpdater(updateStorage, defaultValue);
+    }
+    // version 1 => 2
+    case 1: {
+      const updateStorage = { ...storage, version: 2 };
+      // 없는 memo를 빈 객체로 만들면 병합에서 삭제로 보인다.
+      if (isObject(storage.memo)) updateStorage.memo = removeNick(storage.memo);
       return updateStorage;
     }
     default:
@@ -56,10 +79,6 @@ const slice = createConfigSlice(info, {
 
       state.storage.memo[user] = memo;
     },
-    $updateMemoNick(state, action) {
-      const { user, nick } = action.payload;
-      state.storage.memo[user].nick = nick;
-    },
     $setMemoList(state, action) {
       state.storage.memo = action.payload;
     },
@@ -69,7 +88,6 @@ const slice = createConfigSlice(info, {
   },
 });
 
-export const { $setMemo, $updateMemoNick, $setMemoList, setInputUser } =
-  slice.actions;
+export const { $setMemo, $setMemoList, setInputUser } = slice.actions;
 
 export default slice.entry;

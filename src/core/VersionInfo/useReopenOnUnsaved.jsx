@@ -4,7 +4,6 @@ import { subscribeUnsaved } from 'store/storage';
 
 // 이용자가 바꾼 것이 아니라 스크립트가 스스로 저장하는 액션
 const AUTOMATIC_ACTIONS = new Set([
-  'Memo/$updateMemoNick',
   'MyImage/$setSource',
   'TemporarySave/$removeArticle',
   '__VersionInfo__/$setLastVersion',

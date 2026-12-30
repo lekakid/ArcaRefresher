@@ -14,7 +14,8 @@ import {
 
 import MemoInput from './MemoInput';
 import info from './info';
-import { $updateMemoNick, setInputUser } from './slice';
+import { updateNicks } from './nicks';
+import { setInputUser } from './slice';
 
 function Memo() {
   const dispatch = useDispatch();
@@ -71,20 +72,18 @@ function Memo() {
     const page = parseInt(search.get('p'), 10);
     if (page > 1) return;
 
-    const dupTable = {};
+    // 이용자마다 처음 나온 닉네임만 쓴다.
+    const found = new Map();
 
     [...document.querySelectorAll(USER_INFO_WITHOUT_NOTICE)].forEach((e) => {
       const user = new ArcaUser(e);
-      const { nick } = user;
       const id = user.toUID();
 
-      if (!dupTable[id] && memo[id] && memo[id].nick !== nick) {
-        dispatch($updateMemoNick({ user: id, nick }));
-      }
-      // 이미 갱신처리한 이용자의 갱신 처리 방지
-      dupTable[id] = true;
+      if (Object.hasOwn(memo, id) && !found.has(id)) found.set(id, user.nick);
     });
-  }, [loaded, memo, dispatch]);
+
+    updateNicks(Object.fromEntries(found), memo);
+  }, [loaded, memo]);
 
   // 메모 색상 처리
   useLayoutEffect(() => {

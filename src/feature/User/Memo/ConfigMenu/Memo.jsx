@@ -1,4 +1,4 @@
-import { useCallback, useRef, memo } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, memo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   Button,
@@ -7,7 +7,6 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
-import { createSelector } from '@reduxjs/toolkit';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 
 import {
@@ -17,20 +16,28 @@ import {
   DataGridRow,
   SwitchRow,
 } from 'core/ConfigMenu/component';
+import { useOpenState } from 'core/ConfigMenu/hooks';
 import { saveBlob } from 'func/download';
 import { FOREGROUND, open } from 'func/window';
 
 import info from '../info';
+import { readNicks } from '../nicks';
 import { $setMemo, $setMemoList } from '../slice';
 
+const HALF_ID = /^#[0-9]{8}$/;
+const IP_ID = /^[0-9]{1,3}\.[0-9]{1,3}$/;
+
 function userRenderer(params) {
-  let uid = params.row.id;
+  const { id, nick } = params.row;
+  let uid = id;
   let hideBtn = false;
-  if (uid.includes('#')) {
-    uid = `${params.row.nick}${params.row.id}`;
+  if (HALF_ID.test(id)) {
+    uid = `${nick}${id}`;
+    // 프로필 주소에 닉네임이 필요하다.
+    hideBtn = !nick;
   }
-  if (uid.includes('.')) {
-    uid = `${params.row.nick}(${params.row.id})`;
+  if (IP_ID.test(id)) {
+    uid = nick ? `${nick}(${id})` : id;
     hideBtn = true;
   }
 
@@ -84,23 +91,37 @@ const columnVisibilityModel = {
   nick: false,
 };
 
-const memoRowsSelector = createSelector(
-  (state) => state[info.id].storage.memo,
-  (memo) =>
-    Object.entries(memo).map(([key, { msg = '', color = '', nick = '' }]) => ({
-      id: key,
-      msg,
-      color,
-      nick,
-    })),
-);
-
 function Memo() {
   const dispatch = useDispatch();
 
   const memoData = useSelector((state) => state[info.id].storage.memo);
-  const memoRows = useSelector(memoRowsSelector);
+  const isOpen = useOpenState();
+  const [nicks, setNicks] = useState({});
   const inputRef = useRef();
+
+  // 설정 창은 닫혀도 남아 있으므로 열 때마다 다시 읽는다.
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    let ignore = false;
+    readNicks().then((value) => {
+      if (!ignore) setNicks(value);
+    });
+    return () => {
+      ignore = true;
+    };
+  }, [isOpen, memoData]);
+
+  const memoRows = useMemo(
+    () =>
+      Object.entries(memoData).map(([key, { msg = '', color = '' }]) => ({
+        id: key,
+        msg,
+        color,
+        nick: Object.hasOwn(nicks, key) ? nicks[key] : '',
+      })),
+    [memoData, nicks],
+  );
 
   const handleImportMobile = useCallback(
     (e) => {
@@ -140,7 +161,6 @@ function Memo() {
   );
 
   const handleExportMobile = useCallback(() => {
-    const ipRegex = /^[0-9]{1,3}\.[0-9]{1,3}$/;
     const data = memoRows.map(({ id, msg }) => {
       const row = {
         userType: 0,
@@ -148,7 +168,7 @@ function Memo() {
         memoText: msg,
       };
 
-      if (ipRegex.test(id)) row.userType = 2;
+      if (IP_ID.test(id)) row.userType = 2;
       if (id.startsWith('#')) row.userType = 1;
 
       return row;
@@ -163,17 +183,17 @@ function Memo() {
   }, [memoRows]);
 
   const handleChangeMemoRow = useCallback(
-    ({ id, msg, color, nick }) => {
-      dispatch($setMemo({ user: id, memo: { msg, color, nick } }));
+    ({ id, msg, color }) => {
+      dispatch($setMemo({ user: id, memo: { msg, color } }));
     },
     [dispatch],
   );
 
   const handleChangeMemoRows = useCallback(
     (updatedRows) => {
-      const entries = updatedRows.map(({ id, msg, color, nick }) => [
+      const entries = updatedRows.map(({ id, msg, color }) => [
         id,
-        { msg, color, nick },
+        { msg, color },
       ]);
       dispatch($setMemoList(Object.fromEntries(entries)));
     },
