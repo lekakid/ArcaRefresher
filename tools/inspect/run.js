@@ -69,6 +69,7 @@
  *   - arca.live로 가는 GET/HEAD/OPTIONS 이외 요청, 구독·알림·로그아웃·스크랩 주소는 항상 막고
  *     끝에 목록을 출력한다(/cdn-cgi/ 제외). 전용 프로필에서는 확장 프로그램의 요청도 막는다.
  *     끄는 방법은 없다. WebSocket 메시지는 막지 못한다.
+ *   - 주입 방식의 다른 출처 GM_xmlhttpRequest는 Node가 보내며(gm.js) 위 규칙을 똑같이 적용한다.
  *   - 403/429/503이나 Cloudflare 확인 화면이 나오면 전체를 멈춘다(종료 코드 2). 바로 다시 실행하지 않는다.
  *   - 모든 탭은 같은 프로필을 쓴다(탭 간 동기화 확인 가능). 전용 프로필을 쓰지 않으면
  *     실행마다 새로 만든다.
@@ -93,7 +94,12 @@ import {
   setWindowPosition,
   watchFirefoxLogs,
 } from './firefox.js';
-import { createInjectionSource, STORAGE_PREFIX } from './gm.js';
+import {
+  createInjectionSource,
+  createRelay,
+  RELAY_NAME,
+  STORAGE_PREFIX,
+} from './gm.js';
 import { findMonitor } from './monitor.js';
 import {
   chromeOpensPagesOnStartup,
@@ -432,7 +438,7 @@ async function checkRunningInstance(page, print) {
   }
 }
 
-function createHelpers(source) {
+function createHelpers({ source, connect } = {}) {
   // 전용 프로필에는 이전 실행의 GM 저장값이 남아 있어 첫 open에서 비운다.
   let clearStorage = loginMode;
   let loginChecked = false;
@@ -480,7 +486,12 @@ function createHelpers(source) {
         Object.entries(storage ?? {}).map(([k, v]) => [k, JSON.stringify(v)]),
       );
     }
-    if (source) await page.evaluateOnNewDocument(source);
+    if (source) {
+      const relay = createRelay({ connect, allowRequest, allowResponse });
+      await page.exposeFunction(RELAY_NAME, relay);
+      page.on('close', relay.abortAll);
+      await page.evaluateOnNewDocument(source);
+    }
 
     const response = await page
       .goto(url.href, {
@@ -672,7 +683,10 @@ async function loadUserscript() {
   if (!code.startsWith('// ==UserScript==') || !version) {
     fail(`dev 서버의 응답이 유저스크립트가 아닙니다. ${hint}`);
   }
-  return createInjectionSource(code, version);
+  const connect = [...code.matchAll(/^\/\/ @connect\s+(\S+)/gm)].map(
+    (match) => match[1],
+  );
+  return { source: createInjectionSource(code, version), connect };
 }
 
 /** --tampermonkey로 설치할 파일. 없으면 빌드 방법을 알리고 끝낸다. */
@@ -871,7 +885,7 @@ async function main() {
     checkProfile(executable);
   }
   const puppeteer = await loadPuppeteer(dedicated);
-  const source = tampermonkeyMode ? undefined : await loadUserscript();
+  const userscript = tampermonkeyMode ? undefined : await loadUserscript();
   fs.rmSync(outputDir, { recursive: true, force: true });
 
   ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK'].forEach((signal) => {
@@ -916,7 +930,7 @@ async function main() {
   }
   watchBrowser();
 
-  await check(createHelpers(source));
+  await check(createHelpers(userscript));
   await finish(0);
 }
 
