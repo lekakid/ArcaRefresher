@@ -33,7 +33,7 @@ import ClearIcon from '@mui/icons-material/Clear';
 import SearchIcon from '@mui/icons-material/Search';
 
 import { ModuleLoadBoundary } from 'core/ModuleLoadBoundary';
-import { coreGroup, menuGroup } from 'core/group';
+import { menuGroup } from 'core/group';
 
 import DrawerGroup from './DrawerGroup';
 import DrawerItem from './DrawerItem';
@@ -46,12 +46,12 @@ import {
 } from '../hooks';
 import info from '../info';
 
-// 그룹 정보 (feature/{GROUP_NAME}/group.jsx, core/group.jsx)
+// 그룹 정보 (feature/{GROUP_NAME}/group.jsx, system/group.jsx, core/group.jsx)
 const groupInfos = import.meta.glob(
-  ['/src/feature/*/group.jsx', '!/src/feature/_*/**'],
+  ['/src/feature/*/group.jsx', '/src/system/group.jsx', '!/src/feature/_*/**'],
   { eager: true, import: 'default' },
 );
-const groupList = [...Object.values(groupInfos), menuGroup, coreGroup].sort(
+const groupList = [...Object.values(groupInfos), menuGroup].sort(
   (a, b) => a.order - b.order,
 );
 
@@ -64,9 +64,14 @@ const coreMenuInfos = import.meta.glob(['/src/core/*/ConfigMenu/index.jsx'], {
   eager: true,
   import: 'default',
 });
+const systemMenuInfos = import.meta.glob(
+  ['/src/system/*/ConfigMenu/index.jsx'],
+  { eager: true, import: 'default' },
+);
 const menuList = [
   ...Object.values(menuInfos),
   ...Object.values(coreMenuInfos),
+  ...Object.values(systemMenuInfos),
 ].sort((a, b) => {
   // 그룹 정렬
   if (a.group.order - b.group.order > 0) return 1;

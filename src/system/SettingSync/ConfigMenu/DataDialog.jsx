@@ -75,7 +75,7 @@ const getOrder = (id) => {
   return index < 0 ? ORDER.length : index;
 };
 
-// 기능은 폴더 경로의 분류를 따르고, 그 밖(core)은 리프레셔 메뉴로 묶는다.
+// 기능은 폴더 경로의 분류를 따르고, 그 밖(core, system)은 리프레셔 메뉴로 묶는다.
 function getGroups() {
   const groupById = new Map(
     Object.entries(featureInfos).map(([path, { id }]) => {

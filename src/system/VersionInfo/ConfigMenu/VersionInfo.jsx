@@ -11,7 +11,7 @@ import {
   getFullName,
   switchInstance,
   useInstances,
-} from 'core/SingleInstance/instances';
+} from 'system/SingleInstance/instances';
 import { useConfirm } from 'component';
 import { COMMENT_LOSS_WARNING, isWritingComment } from 'func/comment';
 

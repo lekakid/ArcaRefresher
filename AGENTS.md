@@ -17,7 +17,8 @@
 
 ## 구조
 
-- `src/core/{모듈}`: 다른 기능이 가져다 쓰거나, 다른 기능의 파일을 수집하는 핵심 모듈. id는 `__이름__` 형식
+- `src/core/{모듈}`: 다른 기능이 가져다 쓰거나, 다른 기능의 파일을 모아 화면이나 동작을 제공하는 기반 모듈. id는 `__이름__` 형식
+- `src/system/{모듈}`: 버전, 데이터, 설치본처럼 스크립트 자체를 관리하는 모듈. id는 `__이름__` 형식. `core`와 `feature`에서 직접 import하지 않는다
 - `src/feature/{그룹}/{기능}`: 빼도 다른 기능에 영향이 없는 개별 기능. 그룹은 Site, Board, Article, Write, User
 - `src/store`: Redux 스토어, 저장과 탭 간 동기화, 캐시(IndexedDB)
 - `src/constants`: 사이트 선택자(`selector.jsx`), 커스텀 이벤트(`event.jsx`)

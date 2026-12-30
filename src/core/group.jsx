@@ -7,9 +7,3 @@ export const menuGroup = {
   label: '리프레셔 메뉴',
   order: 5,
 };
-
-/** @type {GroupInfo} */
-export const coreGroup = {
-  id: '__Core__',
-  order: 99,
-};

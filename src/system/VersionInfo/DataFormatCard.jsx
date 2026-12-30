@@ -18,7 +18,12 @@ import useReopenOnUnsaved from './useReopenOnUnsaved';
 const DISMISS_KEY = 'AR_DATA_FORMAT_DISMISSED';
 
 const moduleInfos = import.meta.glob(
-  ['/src/core/*/info.jsx', '/src/feature/*/*/info.jsx', '!/src/feature/_*/**'],
+  [
+    '/src/core/*/info.jsx',
+    '/src/system/*/info.jsx',
+    '/src/feature/*/*/info.jsx',
+    '!/src/feature/_*/**',
+  ],
   { eager: true, import: 'default' },
 );
 const nameMap = new Map(

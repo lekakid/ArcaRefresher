@@ -25,7 +25,12 @@ import useAsk from './useAsk';
 import useTask from './useTask';
 
 const moduleInfos = import.meta.glob(
-  ['/src/core/*/info.jsx', '/src/feature/*/*/info.jsx', '!/src/feature/_*/**'],
+  [
+    '/src/core/*/info.jsx',
+    '/src/system/*/info.jsx',
+    '/src/feature/*/*/info.jsx',
+    '!/src/feature/_*/**',
+  ],
   { eager: true, import: 'default' },
 );
 const idList = Object.values(moduleInfos).map(({ id }) => id);

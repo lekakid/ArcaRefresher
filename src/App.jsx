@@ -8,6 +8,7 @@ import { light, dark } from 'theme';
 
 import Feature from 'feature';
 import Core from 'core';
+import System from 'system';
 
 export default function App() {
   const browserDarkMode = useMediaQuery('(prefers-color-scheme: dark)');
@@ -29,6 +30,7 @@ export default function App() {
       <StyledEngineProvider injectFirst>
         <ThemeProvider theme={browserDarkMode || arcaDarkMode ? dark : light}>
           <Core />
+          <System />
           <Feature />
         </ThemeProvider>
       </StyledEngineProvider>
