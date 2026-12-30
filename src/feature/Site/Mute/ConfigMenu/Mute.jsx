@@ -151,7 +151,6 @@ function Mute() {
         <TextFieldRow
           divider
           primary="검사할 채널"
-          secondary="채널 slug(주소의 ai 등)나 이름의 일부만 같아도 뮤트됩니다. 정확히 지정하려면 ^ai$처럼 적으세요. 모음 게시판(베스트 라이브 등), 채널 목록, 상단 메뉴, 이용자 광고에 적용됩니다."
           multiline
           manualSave
           value={channelList.join('\n')}
