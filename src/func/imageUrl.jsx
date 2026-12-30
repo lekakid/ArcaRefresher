@@ -1,4 +1,4 @@
-import { getDocument } from 'func/http';
+import { getDocument } from 'func/dom';
 
 /** 게시물의 이미지, 영상 주소가 담기는 속성 */
 export const URL_ATTRIBUTES = ['src', 'data-src', 'data-originalurl', 'poster'];

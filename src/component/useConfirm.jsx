@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from '@mui/material';
 
-import { blockNotices } from './noticeStore';
+import { blockNotices } from './Notice';
 
 const defaultButtonList = [
   { label: '예', value: true, key: 'Enter' },
@@ -93,7 +93,7 @@ ConfirmDialogRenderer.propTypes = {
   ),
 };
 
-function useConfirm() {
+export default function useConfirm() {
   const confirmRef = useRef();
   const [open, setOpen] = useState(false);
   const [props, setProps] = useState(undefined);
@@ -116,5 +116,3 @@ function useConfirm() {
 
   return [confirm, confirmDialog];
 }
-
-export { useConfirm };

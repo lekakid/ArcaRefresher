@@ -1,8 +1,8 @@
 import { useCallback } from 'react';
 
-import { useConfirm } from 'component';
+import { isWritingComment } from 'func/comment';
 
-import { isWritingComment } from './comment';
+import useConfirm from './useConfirm';
 
 /**
  * 새로고침해도 되는지 확인합니다. 작성 중인 댓글이 없으면 묻지 않습니다.
@@ -10,7 +10,7 @@ import { isWritingComment } from './comment';
  * @return {[function(): Promise<boolean>, React.ReactNode]}
  *  [확인 함수, 화면에 함께 그릴 확인 창]
  */
-export function useReloadConfirm() {
+export default function useReloadConfirm() {
   const [confirm, confirmDialog] = useConfirm();
 
   const confirmReload = useCallback(async () => {

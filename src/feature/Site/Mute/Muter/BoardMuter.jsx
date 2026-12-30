@@ -13,7 +13,7 @@ import { useChannelNames } from 'core/ChannelName';
 import { getSlug } from 'core/ChannelName/parse';
 import { useContent } from 'core/ContentCollector';
 import { ArcaUser } from 'func/user';
-import { serializeText } from 'func/emoji';
+import { serializeText } from 'func/dom';
 
 import CountBar from './CountBar';
 import { filterContent, matchChannel, trimEmotURL } from '../func';

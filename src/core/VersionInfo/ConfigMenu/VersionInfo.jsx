@@ -12,9 +12,10 @@ import {
   switchInstance,
   useInstances,
 } from 'core/SingleInstance/instances';
-import { Paragraphs, useConfirm } from 'component';
+import { useConfirm } from 'component';
 import { COMMENT_LOSS_WARNING, isWritingComment } from 'func/comment';
 
+import Paragraphs from '../Paragraphs';
 import info from '../info';
 import { $setCheckedVersion, $setNotiLevel, openChangeLog } from '../slice';
 import { TYPE_MINOR, TYPE_NONE, TYPE_PATCH, compare } from '../func';

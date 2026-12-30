@@ -15,7 +15,7 @@ import {
   NAVIGATION_LOADED,
 } from 'constants/selector';
 import { getCategoryId } from 'func/category';
-import { serializeText } from 'func/emoji';
+import { serializeText } from 'func/dom';
 import { ArcaUser } from 'func/user';
 
 import { useLoadChecker } from 'core/LoadChecker';

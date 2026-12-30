@@ -9,8 +9,7 @@ import {
 } from '@mui/material';
 import LayersIcon from '@mui/icons-material/Layers';
 
-import { NoticeCard, NOTICE_PRIORITY } from 'component';
-import { useReloadConfirm } from 'func/reload';
+import { NoticeCard, NOTICE_PRIORITY, useReloadConfirm } from 'component';
 
 import { markCurrentNoticed, switchInstance, useInstances } from './instances';
 import { getNoticedIds } from './lock';

@@ -1,16 +1,12 @@
 import { GM_xmlhttpRequest } from '$';
 
+import { getDocument } from 'func/dom';
+
 // 이어받기에 쓰는 조각 크기와 제한값
 const CHUNK_SIZE = 5 * 1024 * 1024;
 const CHUNK_TIMEOUT = 120 * 1000;
 const MAX_RETRY = 4;
 const MAX_RETRY_AFTER = 60 * 1000;
-
-const parser = new DOMParser();
-
-export function getDocument(source) {
-  return parser.parseFromString(source, 'text/html');
-}
 
 /**
  *

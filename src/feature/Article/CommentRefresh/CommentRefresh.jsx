@@ -12,7 +12,7 @@ import {
 } from 'constants/selector';
 import { EVENT_COMMENT_REFRESH } from 'constants/event';
 import { useLoadChecker } from 'core/LoadChecker';
-import { getDocument } from 'func/http';
+import { getDocument } from 'func/dom';
 
 const commentRefreshStyles = (
   <GlobalStyles

@@ -1,4 +1,4 @@
-import { getDocument } from 'func/http';
+import { getDocument } from 'func/dom';
 
 export default async function getBundleName(bundleId) {
   const response = await fetch(`/e/${bundleId}`);

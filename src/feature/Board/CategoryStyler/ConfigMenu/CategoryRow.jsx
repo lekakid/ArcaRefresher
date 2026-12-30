@@ -8,7 +8,8 @@ import NoMeetingRoomIcon from '@mui/icons-material/NoMeetingRoom';
 import ReplayIcon from '@mui/icons-material/Replay';
 
 import { ColorPickerButton } from 'component';
-import { getContrastYIQ } from 'func/color';
+
+import { getContrastYIQ } from '../color';
 
 const DEFAULT_CATEGORY_CONFIG = {
   badge: '',

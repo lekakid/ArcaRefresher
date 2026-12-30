@@ -9,9 +9,10 @@ import {
   resetIncompatibleData,
   restoreBackups,
 } from 'store/storage';
-import { NoticeCard, NOTICE_PRIORITY, Paragraphs, useConfirm } from 'component';
+import { NoticeCard, NOTICE_PRIORITY, useConfirm } from 'component';
 import { COMMENT_LOSS_WARNING, isWritingComment } from 'func/comment';
 
+import Paragraphs from './Paragraphs';
 import useReopenOnUnsaved from './useReopenOnUnsaved';
 
 const DISMISS_KEY = 'AR_DATA_FORMAT_DISMISSED';

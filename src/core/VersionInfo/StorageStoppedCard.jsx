@@ -3,8 +3,7 @@ import PropTypes from 'prop-types';
 import { Button } from '@mui/material';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 
-import { NoticeCard, NOTICE_PRIORITY } from 'component';
-import { useReloadConfirm } from 'func/reload';
+import { NoticeCard, NOTICE_PRIORITY, useReloadConfirm } from 'component';
 
 import useReopenOnUnsaved from './useReopenOnUnsaved';
 

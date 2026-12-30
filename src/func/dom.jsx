@@ -1,3 +1,9 @@
+const parser = new DOMParser();
+
+export function getDocument(source) {
+  return parser.parseFromString(source, 'text/html');
+}
+
 export function serializeText(rootElement) {
   try {
     const result = [...rootElement.childNodes]

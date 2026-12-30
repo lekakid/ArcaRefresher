@@ -1,6 +1,6 @@
 import { unsafeWindow } from '$';
 import { BOARD_NOTICES, BOARD_ITEMS } from 'constants/selector';
-import { getDocument } from 'func/http';
+import { getDocument } from 'func/dom';
 
 export async function getNewArticle() {
   try {
