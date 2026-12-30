@@ -9,7 +9,9 @@ import { downloadBlob } from 'func/http';
 
 import { createUrlRefresher, format } from '../Util';
 import {
+  selectCopying,
   selectDownloadBusy,
+  selectSaving,
   setDownloadStatus,
   startDownload,
   updateDownloadItem,
@@ -39,8 +41,15 @@ function DownloadWidget({ infoList, onDownloadStart }) {
     // 목록을 먼저 비워 effect가 다시 실행돼도 중복 다운로드되지 않게 한다.
     onDownloadStart();
 
-    // 다운로드는 동시에 하나만 한다.
-    if (selectDownloadBusy(store.getState())) return;
+    // 다운로드는 동시에 하나만 하고, 우클릭 저장, 복사와 겹치지 않는다.
+    const state = store.getState();
+    if (
+      selectDownloadBusy(state) ||
+      selectSaving(state) ||
+      selectCopying(state)
+    ) {
+      return;
+    }
 
     let fileName = `.${zipExtension}`;
     let formatError = null;

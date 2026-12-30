@@ -4,8 +4,9 @@
  * 실제 Tampermonkey와 다른 점:
  * - 격리 환경이 없다. 유저스크립트와 페이지가 같은 window를 쓴다.
  * - 저장은 페이지의 localStorage에 접두사를 붙여 한다.
- * - GM_xmlhttpRequest는 fetch 기반이라 CORS 제한을 받고 진행률을 알리지 않는다.
+ * - GM_xmlhttpRequest는 fetch 기반이라 CORS 제한을 받는다.
  *   responseHeaders에도 CORS가 노출하는 헤더만 담긴다.
+ *   진행률(onprogress)과 중단(abort, onabort)은 흉내 낸다.
  * - GM_openInTab으로 연 탭에는 유저스크립트가 주입되지 않는다.
  */
 export const STORAGE_PREFIX = '__gm:';
@@ -43,32 +44,75 @@ function bootstrap(prefix, version, userscript) {
       timeout,
       responseType,
     } = details;
+    const controller = new AbortController();
     (async () => {
       const response = await fetch(url, {
         method,
         headers,
         body: data,
-        signal: timeout ? AbortSignal.timeout(timeout) : undefined,
+        signal: timeout
+          ? AbortSignal.any([controller.signal, AbortSignal.timeout(timeout)])
+          : controller.signal,
       });
-      const text = await response.clone().text();
+      const responseHeaders = [...response.headers]
+        .map(([name, value]) => `${name}: ${value}\r\n`)
+        .join('');
+
+      let blob;
+      if (details.onprogress && response.body) {
+        const total = Number(response.headers.get('content-length')) || 0;
+        const reader = response.body.getReader();
+        const chunks = [];
+        let loaded = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (controller.signal.aborted) return;
+          chunks.push(value);
+          loaded += value.byteLength;
+          details.onprogress({
+            loaded,
+            total,
+            lengthComputable: total > 0,
+            status: response.status,
+            responseHeaders,
+          });
+        }
+        blob = new Blob(chunks, {
+          type: response.headers.get('content-type') ?? '',
+        });
+      } else {
+        blob = await response.blob();
+      }
+
+      const text = await blob.text();
       let body = text;
-      if (responseType === 'blob') body = await response.blob();
-      if (responseType === 'arraybuffer') body = await response.arrayBuffer();
+      if (responseType === 'blob') body = blob;
+      if (responseType === 'arraybuffer') body = await blob.arrayBuffer();
       if (responseType === 'json') body = JSON.parse(text);
+      if (controller.signal.aborted) return;
       details.onload?.({
         status: response.status,
         statusText: response.statusText,
         finalUrl: response.url,
-        responseHeaders: [...response.headers]
-          .map(([name, value]) => `${name}: ${value}\r\n`)
-          .join(''),
+        responseHeaders,
         response: body,
         responseText: text,
       });
     })().catch((error) => {
+      // 중단한 요청은 onabort로만 알린다.
+      if (controller.signal.aborted) return;
       if (error.name === 'TimeoutError') details.ontimeout?.(error);
       else details.onerror?.(error);
     });
+
+    return {
+      abort: () => {
+        if (controller.signal.aborted) return;
+        controller.abort();
+        details.onabort?.();
+      },
+    };
   };
 
   // vite-plugin-monkey의 dev 코드는 window에서 GM API를 찾는다.

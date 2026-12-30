@@ -9,7 +9,13 @@ import { useLoadChecker } from 'core/LoadChecker';
 import ImageSelector from './internal/ImageSelector';
 import DownloadWidget from './internal/DownloadWidget';
 import DownloadPopup from './internal/DownloadPopup';
-import { selectDownloadBusy, setOpen } from './slice';
+import SaveIndicator from './internal/SaveIndicator';
+import {
+  selectCopying,
+  selectDownloadBusy,
+  selectSaving,
+  setOpen,
+} from './slice';
 import info from './info';
 
 const hideButtonStyles = (
@@ -29,6 +35,8 @@ export default function ImageDownloader() {
   const { enabled } = useSelector((state) => state[info.id].storage);
   const open = useSelector((state) => state[info.id].open);
   const busy = useSelector(selectDownloadBusy);
+  const saving = useSelector(selectSaving);
+  const copying = useSelector(selectCopying);
   const [container] = useState(() => document.createElement('div'));
   const [downloadInfoList, setDownloadInfoList] = useState([]);
 
@@ -69,7 +77,7 @@ export default function ImageDownloader() {
               }}
               size="small"
               startIcon={<PhotoLibraryIcon />}
-              disabled={open || busy}
+              disabled={open || busy || saving || copying}
               onClick={() => dispatch(setOpen(true))}
             >
               리프레셔 다운로더
@@ -86,6 +94,7 @@ export default function ImageDownloader() {
         onDownloadStart={() => setDownloadInfoList([])}
       />
       <DownloadPopup />
+      <SaveIndicator />
     </>
   );
 }

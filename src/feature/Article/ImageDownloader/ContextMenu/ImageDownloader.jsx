@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useSelector } from 'react-redux';
+import { useSelector, useStore } from 'react-redux';
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import GetAppIcon from '@mui/icons-material/GetApp';
 import ImageIcon from '@mui/icons-material/Image';
@@ -7,19 +7,20 @@ import ImageIcon from '@mui/icons-material/Image';
 import { ARTICLE_GIFS, ARTICLE_IMAGES } from 'constants/selector';
 import { ContextMenuItem } from 'core/ContextMenu/component';
 import { useContextMenu } from 'core/ContextMenu/hooks';
-import { useSnackbarAlert } from 'core/SnackbarAlert';
 import { useContent } from 'core/ContentCollector';
-import { saveBlob } from 'func/download';
-import { downloadBlob } from 'func/http';
 
-import { convertToPng } from 'func/image';
 import { ImageInfo } from '../Model';
-import { createUrlRefresher, format } from '../Util';
+import { format } from '../Util';
+import { enqueueImage } from '../internal/saveQueue';
+import { selectCopying, selectDownloadBusy } from '../slice';
 import info from '../info';
 
-function ImageDownloader() {
-  const setSnack = useSnackbarAlert();
+const ZIP_NOTE = ' (ZIP 받는 중)';
 
+function ImageDownloader() {
+  const store = useStore();
+  const zipBusy = useSelector(selectDownloadBusy);
+  const copying = useSelector(selectCopying);
   const contentInfo = useContent();
   const { contextMenuEnabled, originToClipboard, fileName } = useSelector(
     (state) => state[info.id].storage,
@@ -35,64 +36,30 @@ function ImageDownloader() {
     return new ImageInfo(target);
   }, [target]);
 
+  // 클립보드 쓰기는 사용자 동작 안에서 호출해야 하므로 비동기 작업을 앞에 두지 않는다.
   const handleClipboard = () => {
-    (async () => {
-      const { orig, thumb, ext } = data;
+    const { container, url, orig, thumb, ext } = data;
 
-      try {
-        setSnack({ msg: '이미지를 다운로드 중...' });
-
-        const isGif = ext === 'gif';
-        const url = originToClipboard && !isGif ? orig : thumb;
-        const response = await downloadBlob(url, {
-          refreshUrl: createUrlRefresher().refresh,
-        });
-        const blob = await convertToPng(response);
-
-        await navigator.clipboard.write([
-          new ClipboardItem({
-            [blob.type]: blob,
-          }),
-        ]);
-        setSnack({
-          msg: '클립보드에 이미지가 복사되었습니다.',
-          time: 3000,
-        });
-      } catch (error) {
-        console.warn('다운로드 실패', orig, error);
-        setSnack({
-          msg: '이미지 다운로드에 실패했습니다.',
-          time: 3000,
-        });
-      }
-    })();
+    enqueueImage(store, {
+      kind: 'copy',
+      path: url.pathname,
+      element: container,
+      url: originToClipboard && ext !== 'gif' ? orig : thumb,
+    });
   };
 
   const handleDownload = () => {
-    (async () => {
-      const { orig, ext, name: uploadName } = data;
+    const { container, url, orig, ext, name } = data;
 
-      try {
-        setSnack({ msg: '이미지를 다운로드 중...' });
-
-        const blob = await downloadBlob(orig, {
-          refreshUrl: createUrlRefresher().refresh,
-        });
-
-        const name = format(fileName, {
-          content: contentInfo,
-          name: uploadName,
-        });
-        saveBlob(blob, `${name}.${ext}`);
-        setSnack();
-      } catch (error) {
-        console.warn(`[ImageDownload] ${uploadName} 다운로드 실패`, error);
-        setSnack({
-          msg: '이미지 다운로드에 실패했습니다.',
-          time: 3000,
-        });
-      }
-    })();
+    enqueueImage(store, {
+      kind: 'save',
+      path: url.pathname,
+      element: container,
+      url: orig,
+      // 누른 시점의 설정과 게시물 정보로 이름을 정한다.
+      getFileName: () =>
+        `${format(fileName, { content: contentInfo, name })}.${ext}`,
+    });
   };
 
   const handleCopyURL = () => {
@@ -100,18 +67,24 @@ function ImageDownloader() {
   };
 
   if (!data) return null;
+
+  let copyNote = copying ? ' (복사 중)' : '';
+  if (zipBusy) copyNote = ZIP_NOTE;
+
   return (
     <>
       <ContextMenuItem
         icon={<AssignmentIcon />}
-        primary="클립보드로 복사"
+        primary={`클립보드로 복사${copyNote}`}
         shortKey="KeyC"
+        disabled={zipBusy || copying}
         onClick={handleClipboard}
       />
       <ContextMenuItem
         icon={<GetAppIcon />}
-        primary="이미지 저장"
+        primary={zipBusy ? `이미지 저장${ZIP_NOTE}` : '이미지 저장'}
         shortKey="KeyS"
+        disabled={zipBusy}
         onClick={handleDownload}
       />
       <ContextMenuItem

@@ -9,7 +9,10 @@ const MAX_RETRY = 4;
 const MAX_RETRY_AFTER = 60 * 1000;
 
 /**
- *
+ * GM_xmlhttpRequest를 Promise로 감싼다.
+ * @param {string|URL} url 요청할 주소
+ * @param {object} [options]
+ * @param {AbortSignal} [options.signal] 중단하면 요청을 끊고 signal.reason으로 거부한다.
  */
 export function request(
   url,
@@ -20,10 +23,24 @@ export function request(
     data = null,
     onprogress = null,
     headers,
+    signal,
   } = {},
 ) {
   return new Promise((resolve, reject) => {
-    GM_xmlhttpRequest({
+    if (signal?.aborted) {
+      reject(signal.reason);
+      return;
+    }
+
+    let handle = null;
+    const handleAbort = () => {
+      // 먼저 거부해 abort()가 부르는 콜백이 결과를 바꾸지 못하게 한다.
+      reject(signal.reason);
+      handle?.abort?.();
+    };
+    const release = () => signal?.removeEventListener('abort', handleAbort);
+
+    handle = GM_xmlhttpRequest({
       url,
       method,
       timeout,
@@ -34,6 +51,10 @@ export function request(
       onprogress,
       ...(headers && { headers }),
       onload: (response) => {
+        release();
+        // 중단한 뒤에 늦게 온 응답은 버린다.
+        if (signal?.aborted) return;
+
         if (responseType === 'document') {
           resolve({
             ...response,
@@ -44,12 +65,15 @@ export function request(
         resolve(response);
       },
       ontimeout: (error) => {
+        release();
         reject(error);
       },
       onerror: (error) => {
+        release();
         reject(error);
       },
     });
+    signal?.addEventListener('abort', handleAbort, { once: true });
   });
 }
 
@@ -79,6 +103,67 @@ export function parseRetryAfter(value) {
 }
 
 /**
+ * downloadBlob을 보류하고 이어가는 컨트롤러를 만든다. downloadBlob 한 번에 하나씩 만들어 쓴다.
+ *
+ * - pause(): 받던 요청을 끊고 보류한다. 새 요청을 보내지 않는 상태가 되면 true로,
+ *   멈추기 전에 받기가 끝나면(성공, 실패 모두) false로 이행한다.
+ *   서버의 재시도 대기 중이면 대기가 끝난 뒤에 이행한다.
+ * - resume(): 완성된 조각 다음부터 이어받는다.
+ *
+ * 나머지 속성과 함수는 downloadBlob이 쓴다.
+ */
+export function createPauser() {
+  let paused = false;
+  let parked = false;
+  let ended = false;
+  // 진행 중인 요청의 AbortController
+  let controller = null;
+  let wake = null;
+  const waiters = [];
+  const settle = (value) => {
+    waiters.splice(0).forEach((resolve) => resolve(value));
+  };
+
+  return {
+    pause() {
+      if (ended) return Promise.resolve(false);
+      paused = true;
+      if (parked) return Promise.resolve(true);
+
+      return new Promise((resolve) => {
+        waiters.push(resolve);
+        controller?.abort();
+      });
+    },
+    resume() {
+      paused = false;
+      parked = false;
+      settle(false);
+      wake?.();
+    },
+
+    get paused() {
+      return paused;
+    },
+    createSignal() {
+      controller = new AbortController();
+      return controller.signal;
+    },
+    park() {
+      parked = true;
+      settle(true);
+      return new Promise((resolve) => {
+        wake = resolve;
+      });
+    },
+    end() {
+      ended = true;
+      settle(false);
+    },
+  };
+}
+
+/**
  * 파일을 조각으로 나누어 차례로 받는다. 끊기면 받지 못한 조각부터 이어받는다.
  * @param {string|URL} url 받을 파일의 주소
  * @param {object} [options]
@@ -88,10 +173,21 @@ export function parseRetryAfter(value) {
  * @param {(url: string|URL) => Promise<string|URL|null>} [options.refreshUrl]
  *   주소가 만료되면(HTTP 410) 현재 주소로 호출한다. 새 주소를 주면 받던 위치부터 이어받고,
  *   null을 주거나 던지면 실패한다. 새 주소로 조각을 하나도 받지 못하고 다시 만료되면 실패한다.
+ * @param {ReturnType<typeof createPauser>} [options.pauser]
+ *   받기를 보류하고 이어갈 때 쓴다. 보류로 끊긴 요청은 재시도 횟수에 넣지 않고 기다리지도 않으며,
+ *   완성된 조각은 유지하고 loaded를 그만큼으로 되돌려 알린다.
  * @returns {Promise<Blob>} 전체 파일
  * @throws {Error} 재시도할 수 없거나 재시도 횟수를 넘긴 경우
  */
-export async function downloadBlob(url, { onProgress, refreshUrl } = {}) {
+export async function downloadBlob(url, options = {}) {
+  try {
+    return await receiveBlob(url, options);
+  } finally {
+    options.pauser?.end();
+  }
+}
+
+async function receiveBlob(url, { onProgress, refreshUrl, pauser }) {
   let source = url;
   // 주소를 바꾼 뒤 아직 조각을 받지 못했는지 여부
   let refreshed = false;
@@ -134,6 +230,13 @@ export async function downloadBlob(url, { onProgress, refreshUrl } = {}) {
   };
 
   while (total === null || received < total) {
+    // 확인과 요청 사이에 await가 없어야 보류를 놓치지 않는다.
+    while (pauser?.paused) {
+      notify(received, total);
+      await pauser.park();
+    }
+    const signal = pauser?.createSignal();
+
     const end = received + CHUNK_SIZE - 1;
     const requestHeaders = { Range: `bytes=${received}-${end}` };
     if (etag) requestHeaders['If-Range'] = etag;
@@ -147,6 +250,7 @@ export async function downloadBlob(url, { onProgress, refreshUrl } = {}) {
         responseType: 'blob',
         timeout: CHUNK_TIMEOUT,
         headers: requestHeaders,
+        signal,
         ...(onProgress && {
           onprogress: (event) => {
             if (active) handleProgress(event);
@@ -157,6 +261,9 @@ export async function downloadBlob(url, { onProgress, refreshUrl } = {}) {
       cause = error;
     }
     active = false;
+
+    // 보류하려고 끊은 요청은 실패로 세지 않는다.
+    if (signal?.aborted && cause === signal.reason) continue;
 
     const status = response?.status ?? 0;
     const headers = parseHeaders(response?.responseHeaders);
