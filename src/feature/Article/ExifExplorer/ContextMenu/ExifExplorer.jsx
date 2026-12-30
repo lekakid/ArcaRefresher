@@ -33,6 +33,7 @@ function ExifExplorer() {
         <ContextMenuItem
           icon={<InfoIcon />}
           primary="EXIF 뷰어"
+          shortKey="KeyE"
           onClick={showDialog}
         />
       )}

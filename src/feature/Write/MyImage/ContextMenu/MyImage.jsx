@@ -40,6 +40,7 @@ function MyImage() {
         <ContextMenuItem
           icon={<PhotoLibraryIcon />}
           primary="자짤 저장…"
+          shortKey="KeyF"
           onClick={showDialog}
         />
       )}

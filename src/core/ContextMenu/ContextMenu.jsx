@@ -26,6 +26,9 @@ function getKeyCombine(event) {
   return combine;
 }
 
+// 메뉴 항목의 단축키로 쓸 수 있는 키
+const SHORT_KEY_CODE = /^(Key[A-Z]|Digit[0-9])$/;
+
 function ContextMenu() {
   const dispatch = useDispatch();
   const { interactionType } = useSelector((state) => state[info.id].storage);
@@ -105,6 +108,27 @@ function ContextMenu() {
     dispatch(setOpen(null));
   }, [dispatch]);
 
+  const handleKeyDown = (e) => {
+    if (!mousePos) return;
+    // 메뉴 항목에서 연 창은 포털이어도 React 이벤트가 여기까지 올라온다.
+    // 실제 DOM 안에서 발생한 입력만 처리한다.
+    if (!e.currentTarget.contains(e.target)) return;
+    // 방향키, Enter, Escape, Tab 등은 MUI에 맡긴다.
+    if (!SHORT_KEY_CODE.test(e.code)) return;
+
+    // 사이트의 단축키와 메뉴의 글자 탐색이 함께 실행되지 않게 한다.
+    e.stopPropagation();
+
+    if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) return;
+
+    const item = e.currentTarget.querySelector(`[data-shortkey="${e.code}"]`);
+    if (!item) return;
+
+    // 동작으로 열린 창의 입력칸에 글자가 입력되지 않게 한다.
+    e.preventDefault();
+    if (!e.repeat) item.click();
+  };
+
   const [left, top] = mousePos || [0, 0];
 
   return (
@@ -120,6 +144,7 @@ function ContextMenu() {
       transitionDuration={{ enter: 150, exit: 0 }}
       open={!!mousePos}
       onClose={handleClose}
+      onKeyDownCapture={handleKeyDown}
     >
       <List sx={{ paddingY: 0.5 }}>
         <MenuItem dense disabled>

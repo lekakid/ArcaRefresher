@@ -21,6 +21,7 @@ function Base64() {
     <ContextMenuItem
       icon={<FastRewindIcon />}
       primary="복호화 임시해제"
+      shortKey="KeyV"
       onClick={handleClick}
     />
   );

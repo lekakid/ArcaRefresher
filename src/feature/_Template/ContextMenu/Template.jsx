@@ -24,6 +24,9 @@ function ContextMenu() {
     <ContextMenuItem
       icon={<PersonIcon />}
       primary="MENU_NAME"
+      // 메뉴가 열린 상태에서 누르면 실행되는 키(e.code, 생략 가능).
+      // 한 메뉴에 함께 나올 수 있는 다른 기능의 키와 겹치지 않게 고릅니다.
+      shortKey="KeyR"
       onClick={handleClick}
     />
   );

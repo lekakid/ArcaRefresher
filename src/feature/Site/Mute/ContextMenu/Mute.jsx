@@ -251,11 +251,13 @@ function Mute() {
         <ContextMenuItem
           icon={<BlockIcon />}
           primary={`아카콘 묶음 뮤트${muted ? ' 해제' : ''}`}
+          shortKey="KeyZ"
           onClick={muted ? handleUnmuteEmotBundle : handleMuteEmotBundle}
         />
         <ContextMenuItem
           icon={<BlockIcon />}
           primary={`이 아카콘만 뮤트${muted ? ' 해제' : ''}`}
+          shortKey="KeyX"
           onClick={muted ? handleUnmuteSingleEmot : handleMuteSingleEmot}
         />
       </>
@@ -268,6 +270,7 @@ function Mute() {
       <ContextMenuItem
         icon={exist ? <RedoIcon /> : <BlockIcon />}
         primary={exist ? '사용자 뮤트 해제' : '사용자 뮤트'}
+        shortKey="KeyB"
         onClick={handleUser}
       />
     );
@@ -284,11 +287,13 @@ function Mute() {
         <ContextMenuItem
           icon={config?.mutePreview ? <RedoIcon /> : <BlockIcon />}
           primary={config?.mutePreview ? '미리보기 뮤트 해제' : '미리보기 뮤트'}
+          shortKey="KeyZ"
           onClick={handleCategory('mutePreview')}
         />
         <ContextMenuItem
           icon={config?.muteArticle ? <RedoIcon /> : <BlockIcon />}
           primary={config?.muteArticle ? '게시물 뮤트 해제' : '게시물 뮤트'}
+          shortKey="KeyX"
           onClick={handleCategory('muteArticle')}
         />
       </>

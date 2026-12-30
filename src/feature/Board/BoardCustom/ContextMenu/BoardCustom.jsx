@@ -58,12 +58,14 @@ function BoardCustom() {
       <ContextMenuItem
         icon={<OpenInNewIcon />}
         primary="새 창으로 열기"
+        shortKey="KeyT"
         onClick={handleOpen}
       />
       {user && (
         <ContextMenuItem
           icon={<BookmarkIcon />}
           primary="게시물 스크랩"
+          shortKey="KeyS"
           onClick={handleScrap}
         />
       )}

@@ -33,6 +33,7 @@ function Memo() {
     <ContextMenuItem
       icon={<CommentIcon />}
       primary={label}
+      shortKey="KeyW"
       onClick={() => dispatch(setInputUser(serializableUser))}
     />
   );

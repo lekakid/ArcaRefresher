@@ -226,70 +226,36 @@ function ImageSearch() {
     handleTinEye();
   };
 
+  // 단축키 번호는 메뉴에 보이는 순서대로 매긴다.
+  const sites = [
+    { visible: showGoogle, label: 'Google', handler: handleGoogle },
+    { visible: showYandex, label: 'Yandex', handler: handleYandex },
+    { visible: showSauceNao, label: 'SauceNao', handler: handleSauceNao },
+    { visible: showIqdb, label: 'IQDB', handler: handleIqdb },
+    { visible: showAscii2D, label: 'Ascii2D', handler: handleAscii2D },
+    { visible: showTraceMoe, label: 'TraceMoe', handler: handleTraceMoe },
+    { visible: showImgOps, label: 'ImgOps', handler: handleImgOps },
+    { visible: showTinEye, label: 'TinEye', handler: handleTinEye },
+  ].filter(({ visible }) => visible);
+
   if (!data) return null;
   return (
     <>
       <ContextMenuItem
         icon={<PhotoLibraryIcon />}
         primary="모든 사이트로 검색"
+        shortKey="KeyA"
         onClick={handleAllOpen}
       />
-      {showGoogle && (
+      {sites.map(({ label, handler }, index) => (
         <ContextMenuItem
+          key={label}
           icon={<ImageSearchIcon />}
-          primary="Google 검색"
-          onClick={handleGoogle}
+          primary={`${label} 검색`}
+          shortKey={`Digit${index + 1}`}
+          onClick={handler}
         />
-      )}
-      {showYandex && (
-        <ContextMenuItem
-          icon={<ImageSearchIcon />}
-          primary="Yandex 검색"
-          onClick={handleYandex}
-        />
-      )}
-      {showSauceNao && (
-        <ContextMenuItem
-          icon={<ImageSearchIcon />}
-          primary="SauceNao 검색"
-          onClick={handleSauceNao}
-        />
-      )}
-      {showIqdb && (
-        <ContextMenuItem
-          icon={<ImageSearchIcon />}
-          primary="IQDB 검색"
-          onClick={handleIqdb}
-        />
-      )}
-      {showAscii2D && (
-        <ContextMenuItem
-          icon={<ImageSearchIcon />}
-          primary="Ascii2D 검색"
-          onClick={handleAscii2D}
-        />
-      )}
-      {showTraceMoe && (
-        <ContextMenuItem
-          icon={<ImageSearchIcon />}
-          primary="TraceMoe 검색"
-          onClick={handleTraceMoe}
-        />
-      )}
-      {showImgOps && (
-        <ContextMenuItem
-          icon={<ImageSearchIcon />}
-          primary="ImgOps 검색"
-          onClick={handleImgOps}
-        />
-      )}
-      {showTinEye && (
-        <ContextMenuItem
-          icon={<ImageSearchIcon />}
-          primary="TinEye 검색"
-          onClick={handleTinEye}
-        />
-      )}
+      ))}
     </>
   );
 }

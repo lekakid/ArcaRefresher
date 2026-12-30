@@ -105,16 +105,19 @@ function ImageDownloader() {
       <ContextMenuItem
         icon={<AssignmentIcon />}
         primary="클립보드로 복사"
+        shortKey="KeyC"
         onClick={handleClipboard}
       />
       <ContextMenuItem
         icon={<GetAppIcon />}
         primary="이미지 저장"
+        shortKey="KeyS"
         onClick={handleDownload}
       />
       <ContextMenuItem
         icon={<ImageIcon />}
         primary="이미지 주소 복사"
+        shortKey="KeyD"
         onClick={handleCopyURL}
       />
     </>

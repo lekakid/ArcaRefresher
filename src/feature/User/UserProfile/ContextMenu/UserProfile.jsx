@@ -71,21 +71,25 @@ function UserProfile() {
       <ContextMenuItem
         icon={<PersonIcon />}
         primary="사용자 정보"
+        shortKey="KeyQ"
         onClick={handleProfile}
       />
       <ContextMenuItem
         icon={<AssignmentIcon />}
         primary="멘션 아이디 복사"
+        shortKey="KeyC"
         onClick={handleCopyId}
       />
       <ContextMenuItem
         icon={<SearchIcon />}
         primary="채널 내 검색"
+        shortKey="KeyF"
         onClick={handleSearchChannel}
       />
       <ContextMenuItem
         icon={<SearchIcon />}
         primary="종합속보 검색"
+        shortKey="KeyG"
         onClick={handleSearchAll}
       />
     </>
