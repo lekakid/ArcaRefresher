@@ -62,6 +62,20 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: srcAliases,
     },
+    optimizeDeps: {
+      // 아이콘은 import 경로마다 별도 의존성이 되어, 추가할 때마다 전체를 다시 최적화하고 새로고침한다.
+      exclude: ['@mui/icons-material'],
+      include: [
+        'react',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
+        'react-dom',
+        'react-dom/client',
+        'vite-plugin-monkey/dist/client',
+        '@mui/material',
+        '@mui/material/SvgIcon',
+      ],
+    },
     build: {
       target: ['chrome146', 'firefox148'],
       minify: !isDebug,
