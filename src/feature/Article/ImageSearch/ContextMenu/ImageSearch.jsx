@@ -7,68 +7,18 @@ import { ARTICLE_IMAGES } from 'constants/selector';
 import { ContextMenuItem } from 'core/ContextMenu/component';
 import { useContextMenu } from 'core/ContextMenu/hooks';
 import { useSnackbarAlert } from 'core/SnackbarAlert';
-import { releaseDocument } from 'func/dom';
-import { request } from 'func/http';
 import { open } from 'func/window';
 
-import { convertToPng } from 'func/image';
 import info from '../info';
+import {
+  SearchError,
+  createFileLoader,
+  getImageUrl,
+  openWithForm,
+} from './search';
 
 const ERROR_MSG =
   '오류가 발생했습니다. 개발자 도구(F12)의 콘솔 창을 확인 바랍니다.';
-
-async function openWithForm(
-  searchUrl,
-  { inputSelector = 'input', imageUrl, blob },
-) {
-  if (!searchUrl) throw Error('검색 사이트 지정 안됨');
-
-  const targetUrl = new URL(searchUrl);
-
-  // 사이트 검색 input 추출
-  const inputList = await request(targetUrl.origin, {
-    responseType: 'document',
-  }).then(({ response }) => {
-    releaseDocument(response);
-    return [...response.querySelectorAll(inputSelector)];
-  });
-
-  // 폼 생성
-  const form = document.createElement('form');
-  form.style.position = 'absolute';
-  form.style.left = '-9999px';
-
-  // 전송 설정
-  form.method = 'POST';
-  form.action = targetUrl;
-  form.enctype = 'multipart/form-data';
-  form.target = '_blank';
-
-  for (const input of inputList) {
-    // 파일 첨부
-    if (blob && input.type === 'file') {
-      const convertedBlob = await convertToPng(blob);
-      const type = convertedBlob.type;
-      const ext = type.split('/')[1];
-      const file = new File([convertedBlob], `image.${ext}`, { type });
-
-      const dataTransfer = new DataTransfer();
-      dataTransfer.items.add(file);
-      input.files = dataTransfer.files;
-    }
-
-    // URL 입력
-    if (imageUrl && input.type === 'url') {
-      input.value = imageUrl;
-    }
-
-    form.append(input);
-  }
-
-  document.body.append(form);
-  form.submit();
-  form.remove();
-}
 
 function ImageSearch() {
   const setSnack = useSnackbarAlert();
@@ -92,11 +42,10 @@ function ImageSearch() {
 
   const target = useContextMenu(contextMenuEnabled ? ARTICLE_IMAGES : null);
 
-  const data = useMemo(() => {
-    if (!target) return null;
-
-    return `${target.src}${searchBySource ? '&type=orig' : ''}`;
-  }, [target, searchBySource]);
+  const data = useMemo(
+    () => (target ? getImageUrl(target, searchBySource) : null),
+    [target, searchBySource],
+  );
 
   const handleGoogle = () => {
     if (!showGoogle) return;
@@ -119,86 +68,74 @@ function ImageSearch() {
     );
   };
 
+  // 파일이나 양식이 필요한 사이트는 함께 검색하고 결과를 스낵 하나로 알린다.
+  const searchWithForm = async (names) => {
+    if (!names.length) return;
+
+    const getFile = createFileLoader(data);
+    const searches = {
+      SauceNao: async () =>
+        openWithForm('https://saucenao.com/search.php', {
+          file: await getFile(15 * 1024 * 1024),
+        }),
+      IQDB: async () =>
+        openWithForm('https://iqdb.org/', {
+          file: await getFile(8 * 1024 * 1024),
+        }),
+      Ascii2D: () =>
+        openWithForm('https://ascii2d.net/search/uri', {
+          imageUrl: data,
+          inputSelector: 'form:not(#file_upload) input',
+        }),
+    };
+
+    setSnack({ msg: `${names.join(', ')}에서 검색 중...` });
+
+    const results = await Promise.all(
+      names.map(async (name) => {
+        try {
+          await searches[name]();
+          return null;
+        } catch (error) {
+          console.error(error);
+          const reason =
+            error instanceof SearchError ? error.message : ERROR_MSG;
+          return { name, reason };
+        }
+      }),
+    );
+
+    const failures = results.filter(Boolean);
+    if (!failures.length) {
+      setSnack();
+      return;
+    }
+
+    const isSameReason = failures.every(
+      ({ reason }) => reason === failures[0].reason,
+    );
+    const msg = isSameReason
+      ? `${failures.map(({ name }) => name).join(', ')}: ${failures[0].reason}`
+      : failures.map(({ name, reason }) => `${name}: ${reason}`).join(' / ');
+    setSnack({ msg, time: 5000 });
+  };
+
   const handleSauceNao = () => {
     if (!showSauceNao) return;
 
-    (async () => {
-      try {
-        setSnack({ msg: 'SauceNao에서 검색 중...' });
-        const blob = await request(data, {
-          responseType: 'blob',
-        }).then(({ response }) => response);
-
-        if (blob.size > 15728640) {
-          setSnack({
-            msg: '업로드 용량 제한(15MB)을 초과했습니다.',
-            time: 3000,
-          });
-          return;
-        }
-
-        await openWithForm('https://saucenao.com/search.php', { blob });
-        setSnack();
-      } catch (error) {
-        setSnack({
-          msg: ERROR_MSG,
-          time: 3000,
-        });
-        console.error(error);
-      }
-    })();
+    searchWithForm(['SauceNao']);
   };
 
   const handleIqdb = () => {
     if (!showIqdb) return;
 
-    (async () => {
-      try {
-        setSnack({ msg: 'IQDB에서 검색 중...' });
-        const blob = await request(data, {
-          responseType: 'blob',
-        }).then(({ response }) => response);
-
-        if (blob.size > 8388608) {
-          setSnack({
-            msg: '업로드 용량 제한(8MB)을 초과했습니다.',
-            time: 3000,
-          });
-          return;
-        }
-
-        await openWithForm('https://iqdb.org/', { blob });
-        setSnack();
-      } catch (error) {
-        setSnack({
-          msg: ERROR_MSG,
-          time: 3000,
-        });
-        console.error(error);
-      }
-    })();
+    searchWithForm(['IQDB']);
   };
 
   const handleAscii2D = () => {
     if (!showAscii2D) return;
 
-    (async () => {
-      try {
-        setSnack({ msg: 'Ascii2D에서 검색 중...' });
-
-        await openWithForm('https://ascii2d.net/search/uri', {
-          imageUrl: data,
-          inputSelector: 'form:not(#file_upload) input',
-        });
-        setSnack();
-      } catch (error) {
-        setSnack({
-          msg: ERROR_MSG,
-          time: 3000,
-        });
-        console.error(error);
-      }
-    })();
+    searchWithForm(['Ascii2D']);
   };
 
   const handleTraceMoe = () => {
@@ -222,9 +159,13 @@ function ImageSearch() {
   const handleAllOpen = () => {
     handleGoogle();
     handleYandex();
-    handleSauceNao();
-    handleIqdb();
-    handleAscii2D();
+    searchWithForm(
+      [
+        showSauceNao && 'SauceNao',
+        showIqdb && 'IQDB',
+        showAscii2D && 'Ascii2D',
+      ].filter(Boolean),
+    );
     handleTraceMoe();
     handleImgOps();
     handleTinEye();
