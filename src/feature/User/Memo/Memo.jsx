@@ -128,8 +128,13 @@ function Memo() {
   return (
     <>
       {infoList.map(({ key, user, container }) => {
+        const id = user.toUID();
+        const msg = memo[id]?.msg;
+        // 빈 Portal도 이용자마다 렌더링과 이벤트 등록 비용이 들어 만들지 않는다.
+        if (!msg) return null;
+
         const serializableUser = {
-          id: user.toUID(),
+          id,
           nick: user.toString(),
           type: user.type,
         };
@@ -140,9 +145,7 @@ function Memo() {
               component="span"
               onClick={(e) => handleMemoClick(e, serializableUser)}
             >
-              <AuthorTag variant={variant}>
-                {memo[serializableUser.id]?.msg}
-              </AuthorTag>
+              <AuthorTag variant={variant}>{msg}</AuthorTag>
             </Box>
           </Portal>
         );
