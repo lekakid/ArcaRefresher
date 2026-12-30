@@ -1,10 +1,10 @@
 // 우클릭 메뉴의 저장, 복사를 하나씩 받는 대기열.
 // 화면에 필요한 상태는 slice의 saves에 두고, 직렬화할 수 없는 정보는 여기에 둔다.
-import { saveBlob } from 'func/download';
-import { createPauser, downloadBlob } from 'func/http';
+import { createPauser, downloadBlob } from 'func/download';
+import { saveBlob } from 'func/file';
 import { convertToPng } from 'func/image';
+import { createUrlRefresher } from 'func/imageUrl';
 
-import { createUrlRefresher } from '../Util';
 import { addSave, isPending, removeSave, updateSave } from '../slice';
 import info from '../info';
 

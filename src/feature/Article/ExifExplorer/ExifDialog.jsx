@@ -15,9 +15,9 @@ import {
 import CloseIcon from '@mui/icons-material/Close';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 
-import { downloadBlob } from 'func/http';
+import { downloadBlob } from 'func/download';
+import { createUrlRefresher } from 'func/imageUrl';
 
-import { createUrlRefresher } from '../ImageDownloader/Util';
 import CopyButton from './CopyButton';
 import LongText from './LongText';
 import NodeDialog from './NodeDialog';

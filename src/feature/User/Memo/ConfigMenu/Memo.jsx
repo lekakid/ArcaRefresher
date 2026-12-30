@@ -17,7 +17,7 @@ import {
   SwitchRow,
 } from 'core/ConfigMenu/component';
 import { useOpenState } from 'core/ConfigMenu/hooks';
-import { saveBlob } from 'func/download';
+import { saveBlob } from 'func/file';
 import { FOREGROUND, open } from 'func/window';
 
 import cleanText from '../cleanText';

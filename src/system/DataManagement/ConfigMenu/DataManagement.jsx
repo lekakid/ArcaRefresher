@@ -23,7 +23,7 @@ import { ConfigSection, CustomRow } from 'core/ConfigMenu/component';
 import configMenuInfo from 'core/ConfigMenu/info';
 import { useSnackbarAlert } from 'core/SnackbarAlert';
 import { ConfirmDialog, useAsk } from 'component';
-import { saveBlob } from 'func/download';
+import { saveBlob } from 'func/file';
 
 import MergeDialog from '../../SettingSync/ConfigMenu/MergeDialog';
 import SettingSync from '../../SettingSync/ConfigMenu/SettingSync';

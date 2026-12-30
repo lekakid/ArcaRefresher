@@ -3,7 +3,8 @@
  * 캐시 키는 이미지 주소의 pathname, 값은 Blob이다.
  */
 import { createCache } from 'store/cache';
-import { downloadBlob, parseRetryAfter } from 'func/http';
+import { downloadBlob } from 'func/download';
+import { parseRetryAfter } from 'func/http';
 import { createThumbnail } from 'func/image';
 import {
   createTable,

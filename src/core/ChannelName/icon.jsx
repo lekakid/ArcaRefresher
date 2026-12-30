@@ -2,7 +2,7 @@
  * 채널 아이콘 캐시. 필요한 채널의 아이콘만 받는다.
  * `icon:{slug}`는 { path, blob }, `iconRetry:{slug}`는 다음에 받을 수 있는 시각이다.
  */
-import { downloadBlob } from 'func/http';
+import { downloadBlob } from 'func/download';
 import { getSignature } from 'func/imageUrl';
 
 import { cache } from './cache';

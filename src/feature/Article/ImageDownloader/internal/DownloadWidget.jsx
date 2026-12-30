@@ -4,10 +4,11 @@ import PropTypes from 'prop-types';
 import { downloadZip } from 'client-zip';
 
 import { useContent } from 'core/ContentCollector';
-import { saveStream } from 'func/download';
-import { downloadBlob } from 'func/http';
+import { downloadBlob } from 'func/download';
+import { saveStream } from 'func/file';
+import { createUrlRefresher } from 'func/imageUrl';
 
-import { createUrlRefresher, format } from '../Util';
+import { format } from '../Util';
 import {
   selectCopying,
   selectDownloadBusy,

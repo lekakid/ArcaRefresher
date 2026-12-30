@@ -1,98 +1,286 @@
-// OPFS 안의 전용 임시 디렉터리
-const TEMP_DIR_NAME = 'ArcaRefresher-download';
-// object URL과 임시 파일을 해제하기까지의 대기 시간
-const RELEASE_DELAY = 5 * 60 * 1000;
-// 이보다 오래된 임시 파일은 이전 실행에서 남은 것으로 본다.
-const STALE_AGE = 60 * 60 * 1000;
+import { parseRetryAfter, request } from 'func/http';
 
-/**
- * Blob을 파일로 저장한다.
- * @param {Blob} blob 저장할 데이터
- * @param {string} fileName 저장할 파일 이름
- */
-export function saveBlob(blob, fileName) {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = fileName;
-  document.body.append(anchor);
-  anchor.click();
-  anchor.remove();
+// 이어받기에 쓰는 조각 크기와 제한값
+const CHUNK_SIZE = 5 * 1024 * 1024;
+const CHUNK_TIMEOUT = 120 * 1000;
+const MAX_RETRY = 4;
+const MAX_RETRY_AFTER = 60 * 1000;
 
-  // 바로 해제하면 다운로드가 깨질 수 있다.
-  setTimeout(() => URL.revokeObjectURL(url), RELEASE_DELAY);
+// 'responseHeaders' 문자열을 소문자 이름의 객체로 바꾼다.
+function parseHeaders(text = '') {
+  return Object.fromEntries(
+    text
+      .split('\n')
+      .filter((line) => line.includes(':'))
+      .map((line) => {
+        const index = line.indexOf(':');
+        return [
+          line.slice(0, index).trim().toLowerCase(),
+          line.slice(index + 1).trim(),
+        ];
+      }),
+  );
 }
 
-async function removeTempFile(dir, name) {
+/**
+ * downloadBlob을 보류하고 이어가는 컨트롤러를 만든다. downloadBlob 한 번에 하나씩 만들어 쓴다.
+ *
+ * - pause(): 받던 요청을 끊고 보류한다. 새 요청을 보내지 않는 상태가 되면 true로,
+ *   멈추기 전에 받기가 끝나면(성공, 실패 모두) false로 이행한다.
+ *   서버의 재시도 대기 중이면 대기가 끝난 뒤에 이행한다.
+ * - resume(): 완성된 조각 다음부터 이어받는다.
+ *
+ * 나머지 속성과 함수는 downloadBlob이 쓴다.
+ */
+export function createPauser() {
+  let paused = false;
+  let parked = false;
+  let ended = false;
+  // 진행 중인 요청의 AbortController
+  let controller = null;
+  let wake = null;
+  const waiters = [];
+  const settle = (value) => {
+    waiters.splice(0).forEach((resolve) => resolve(value));
+  };
+
+  return {
+    pause() {
+      if (ended) return Promise.resolve(false);
+      paused = true;
+      if (parked) return Promise.resolve(true);
+
+      return new Promise((resolve) => {
+        waiters.push(resolve);
+        controller?.abort();
+      });
+    },
+    resume() {
+      paused = false;
+      parked = false;
+      settle(false);
+      wake?.();
+    },
+
+    get paused() {
+      return paused;
+    },
+    createSignal() {
+      controller = new AbortController();
+      return controller.signal;
+    },
+    park() {
+      parked = true;
+      settle(true);
+      return new Promise((resolve) => {
+        wake = resolve;
+      });
+    },
+    end() {
+      ended = true;
+      settle(false);
+    },
+  };
+}
+
+/**
+ * 파일을 조각으로 나누어 차례로 받는다. 끊기면 받지 못한 조각부터 이어받는다.
+ * @param {string|URL} url 받을 파일의 주소
+ * @param {object} [options]
+ * @param {(progress: {loaded: number, total: number|null, retrying: boolean}) => void} [options.onProgress]
+ *   진행 상황을 알린다. loaded는 파일 전체에서 지금까지 받은 바이트, total은 전체 바이트(모르면 null),
+ *   retrying은 재시도를 기다리는 동안 true다. 처음부터 다시 받으면 loaded는 0으로 돌아간다.
+ * @param {(url: string|URL) => Promise<string|URL|null>} [options.refreshUrl]
+ *   주소가 만료되면(HTTP 410) 현재 주소로 호출한다. 새 주소를 주면 받던 위치부터 이어받고,
+ *   null을 주거나 던지면 실패한다. 새 주소로 조각을 하나도 받지 못하고 다시 만료되면 실패한다.
+ * @param {ReturnType<typeof createPauser>} [options.pauser]
+ *   받기를 보류하고 이어갈 때 쓴다. 보류로 끊긴 요청은 재시도 횟수에 넣지 않고 기다리지도 않으며,
+ *   완성된 조각은 유지하고 loaded를 그만큼으로 되돌려 알린다.
+ * @returns {Promise<Blob>} 전체 파일
+ * @throws {Error} 재시도할 수 없거나 재시도 횟수를 넘긴 경우
+ */
+export async function downloadBlob(url, options = {}) {
   try {
-    await dir.removeEntry(name);
-  } catch {
-    // 삭제하지 못한 파일은 다음 저장 때 다시 정리한다.
+    return await receiveBlob(url, options);
+  } finally {
+    options.pauser?.end();
   }
 }
 
-async function removeStaleFiles(dir) {
-  try {
-    for await (const [name, handle] of dir.entries()) {
-      try {
-        const { lastModified } = await handle.getFile();
-        if (Date.now() - lastModified > STALE_AGE) {
-          await removeTempFile(dir, name);
-        }
-      } catch {
-        // 읽을 수 없는 항목은 건너뛴다.
+async function receiveBlob(url, { onProgress, refreshUrl, pauser }) {
+  let source = url;
+  // 주소를 바꾼 뒤 아직 조각을 받지 못했는지 여부
+  let refreshed = false;
+  let parts = [];
+  let received = 0;
+  let total = null;
+  let etag = null;
+  let retryCount = 0;
+  let restartCount = 0;
+
+  const notify = (loaded, size, retrying = false) =>
+    onProgress?.({ loaded, total: size, retrying });
+
+  // 조각을 받는 도중의 이벤트에서 현재까지 받은 양과 전체 크기를 알아낸다.
+  const handleProgress = (event) => {
+    const { status, loaded } = event;
+    // 오류 응답의 본문은 진행률이 아니다.
+    if (status && status !== 200 && status !== 206) return;
+    if (!(loaded > 0)) return;
+
+    // 200 응답은 처음부터 전체를 보낸다.
+    if (status === 200) {
+      notify(loaded, event.total > 0 ? event.total : total);
+      return;
+    }
+
+    let size = total;
+    if (size === null) {
+      const range = /^bytes \d+-\d+\/(\d+)$/.exec(
+        parseHeaders(event.responseHeaders)['content-range'],
+      );
+      if (range) {
+        size = Number(range[1]);
+      } else if (event.total > 0 && event.total < CHUNK_SIZE) {
+        // 요청한 조각보다 작으면 마지막 조각이다.
+        size = received + event.total;
       }
     }
-  } catch {
-    // 정리에 실패해도 저장은 계속한다.
+    notify(received + loaded, size);
+  };
+
+  while (total === null || received < total) {
+    // 확인과 요청 사이에 await가 없어야 보류를 놓치지 않는다.
+    while (pauser?.paused) {
+      notify(received, total);
+      await pauser.park();
+    }
+    const signal = pauser?.createSignal();
+
+    const end = received + CHUNK_SIZE - 1;
+    const requestHeaders = { Range: `bytes=${received}-${end}` };
+    if (etag) requestHeaders['If-Range'] = etag;
+
+    let response = null;
+    let cause;
+    // 끝난 요청에서 늦게 온 진행 이벤트는 버린다.
+    let active = true;
+    try {
+      response = await request(source, {
+        responseType: 'blob',
+        timeout: CHUNK_TIMEOUT,
+        headers: requestHeaders,
+        signal,
+        ...(onProgress && {
+          onprogress: (event) => {
+            if (active) handleProgress(event);
+          },
+        }),
+      });
+    } catch (error) {
+      cause = error;
+    }
+    active = false;
+
+    // 보류하려고 끊은 요청은 실패로 세지 않는다.
+    if (signal?.aborted && cause === signal.reason) continue;
+
+    const status = response?.status ?? 0;
+    const headers = parseHeaders(response?.responseHeaders);
+    const blob = response?.response;
+    let reason = '네트워크 오류 또는 시간 초과';
+    let delay = null;
+    // 받은 조각을 버리고 처음부터 다시 받아야 하는지 여부
+    let restart = false;
+
+    if (status === 200) {
+      const length = headers['content-length'];
+      const encoding = headers['content-encoding'] ?? 'identity';
+      const comparable = length !== undefined && encoding === 'identity';
+      if (blob && (!comparable || blob.size === Number(length))) {
+        notify(blob.size, blob.size);
+        return blob;
+      }
+      reason = 'HTTP 200 응답의 길이 부족';
+    } else if (status === 206) {
+      const match = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(headers['content-range']);
+      const [start, last, size] = match ? match.slice(1).map(Number) : [];
+
+      if (!match) {
+        reason = 'HTTP 206 응답의 Content-Range를 읽을 수 없음';
+      } else if (total !== null && size !== total) {
+        restart = true;
+        reason = '받는 도중 파일 크기가 바뀜';
+      } else if (
+        start !== received ||
+        last < start ||
+        last > end ||
+        last >= size
+      ) {
+        reason = 'HTTP 206 응답의 범위가 요청과 다름';
+      } else if (blob?.size !== last - start + 1) {
+        reason = 'HTTP 206 응답의 길이 부족';
+      } else {
+        if (total === null) {
+          total = size;
+          // 약한 ETag는 If-Range에 쓸 수 없다.
+          etag = headers.etag?.startsWith('W/') ? null : headers.etag;
+        }
+        parts.push(blob);
+        received += blob.size;
+        retryCount = 0;
+        refreshed = false;
+        notify(received, total);
+        continue;
+      }
+    } else if (status === 416) {
+      // 빈 파일은 어떤 범위도 만족할 수 없다.
+      if (received === 0 && headers['content-range'] === 'bytes */0') {
+        return new Blob([]);
+      }
+      if (received === 0) throw new Error('HTTP 416');
+      restart = true;
+      reason = 'HTTP 416';
+    } else if (status === 429 || status >= 500) {
+      reason = `HTTP ${status}`;
+      delay = parseRetryAfter(headers['retry-after']);
+      if (delay > MAX_RETRY_AFTER) {
+        throw new Error(`${reason} (Retry-After가 너무 김)`);
+      }
+    } else if (status === 410 && refreshUrl && !refreshed) {
+      let next = null;
+      try {
+        next = await refreshUrl(source);
+      } catch (error) {
+        cause = error;
+      }
+      if (!next) throw new Error('HTTP 410', { cause });
+      // 받은 조각은 두고 같은 위치부터 바로 이어받는다.
+      source = next;
+      refreshed = true;
+      continue;
+    } else if (status !== 0) {
+      throw new Error(`HTTP ${status}`);
+    }
+
+    if (restart) {
+      // 조각이 성공해도 초기화하지 않아 무한 반복을 막는다.
+      if (restartCount >= MAX_RETRY) throw new Error(reason);
+      restartCount += 1;
+      parts = [];
+      received = 0;
+      total = null;
+      etag = null;
+      notify(received, total);
+      continue;
+    }
+
+    if (retryCount >= MAX_RETRY) throw new Error(reason, { cause });
+    const wait = delay ?? 1000 * 2 ** retryCount;
+    notify(received, total, true);
+    await new Promise((resolve) => setTimeout(resolve, wait));
+    retryCount += 1;
   }
-}
 
-// OPFS를 쓸 수 없으면 null을 반환한다. 스트림은 건드리지 않는다.
-async function createTempFile() {
-  let dir;
-  let name;
-  try {
-    const root = await navigator.storage.getDirectory();
-    dir = await root.getDirectoryHandle(TEMP_DIR_NAME, { create: true });
-    await removeStaleFiles(dir);
-
-    name = crypto.randomUUID();
-    const handle = await dir.getFileHandle(name, { create: true });
-    const writable = await handle.createWritable();
-
-    return { dir, name, handle, writable };
-  } catch (error) {
-    console.warn('[download] 임시 파일을 만들지 못했습니다.', error);
-    if (name) await removeTempFile(dir, name);
-
-    return null;
-  }
-}
-
-/**
- * 스트림을 OPFS 임시 파일에 모은 뒤 파일로 저장한다.
- * OPFS를 쓸 수 없으면 메모리에 모아 저장한다.
- * @param {ReadableStream} stream 저장할 데이터
- * @param {string} fileName 저장할 파일 이름
- * @returns {Promise<void>} 저장을 시작하면 이행한다.
- */
-export async function saveStream(stream, fileName) {
-  const temp = await createTempFile();
-  if (!temp) {
-    saveBlob(await new Response(stream).blob(), fileName);
-    return;
-  }
-
-  const { dir, name, handle, writable } = temp;
-  try {
-    await stream.pipeTo(writable);
-    saveBlob(await handle.getFile(), fileName);
-  } catch (error) {
-    await removeTempFile(dir, name);
-    throw error;
-  }
-
-  // 브라우저가 복사를 끝낸 시점을 알 수 없어 일정 시간 뒤에 삭제한다.
-  setTimeout(() => removeTempFile(dir, name), RELEASE_DELAY);
+  return new Blob(parts, { type: parts[0]?.type });
 }
