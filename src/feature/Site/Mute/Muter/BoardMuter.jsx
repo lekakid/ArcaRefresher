@@ -6,12 +6,14 @@ import {
   BOARD,
   BOARD_IN_ARTICLE,
   BOARD_ITEMS,
+  BOARD_LOADED,
   BOARD_USER_AD,
 } from 'constants/selector';
 import { EVENT_BOARD_REFRESH } from 'constants/event';
 import { useChannelNames } from 'core/ChannelName';
 import { getSlug } from 'core/ChannelName/parse';
 import { useContent } from 'core/ContentCollector';
+import { useLoadChecker } from 'core/LoadChecker';
 import { ArcaUser } from 'func/user';
 import { serializeText } from 'func/dom';
 
@@ -23,6 +25,11 @@ import info from '../info';
 const globalChannel = ['live', 'headline', 'replay', 'breaking'];
 const EMPTY_NAMES = {};
 
+const MUTED_AD_CLASS = 'ARMute-ad';
+const SUPPORT_URL = 'https://www.buymeacoffee.com/kinglekakid';
+// 다음 행이 있으면 광고 행을 끝까지 읽은 것이다. 광고가 없는 페이지는 게시판 로드로 끝낸다.
+const USER_AD_LOADED = `${BOARD_USER_AD} + *, ${BOARD_LOADED}`;
+
 // 모음 게시판 행의 첫 배지에서 채널을 읽는다. 종합 속보는 링크가 아니라 이름만 있다.
 function readRowChannel(row) {
   const badge = row.querySelector('.badge');
@@ -32,6 +39,31 @@ function readRowChannel(row) {
     slug: badge.matches('a') ? getSlug(badge) : null,
     name: badge.textContent,
   };
+}
+
+// 높이가 달라지면 목록이 밀리므로 광고 행을 복제해 내용만 바꾼다.
+function createSupportRow(userAd) {
+  const row = userAd.cloneNode(true);
+  // 사이트가 id로 광고 문구를 찾아 움직인다.
+  row.querySelectorAll('[id]').forEach((e) => {
+    e.removeAttribute('id');
+    e.removeAttribute('style');
+  });
+  row.classList.remove(MUTED_AD_CLASS);
+  row.classList.add('ARMute-support');
+  row.href = SUPPORT_URL;
+  row.target = '_blank';
+  row.rel = 'noopener noreferrer';
+
+  const setText = (selector, text) => {
+    const element = row.querySelector(selector);
+    if (element) element.textContent = text;
+  };
+  setText('.col-id > *', '리프레셔');
+  setText('.col-ad > *', '후원');
+  setText('.col-title > *', '아카 리프레셔 개발을 후원해 주세요');
+
+  return row;
 }
 
 const boardMuteStyles = (
@@ -63,10 +95,10 @@ const boardMuteStyles = (
           display: 'none !important',
         },
       },
-      '.hide-user-ad .notice-service:first-of-type': {
+      [`.hide-user-ad ${BOARD_USER_AD}, ${BOARD_USER_AD}.${MUTED_AD_CLASS}`]: {
         display: 'none !important',
       },
-      '.hide-service-notice .notice-service:not(:first-of-type)': {
+      '.hide-service-notice .notice-service:not(:has(.col-ad))': {
         display: 'none !important',
       },
       '.hide-no-permission .vrow[href$="#c_"]': {
@@ -91,11 +123,14 @@ function BoardMuter() {
   const {
     boardBarPos,
     hideCountBar,
+    hideMutedMark,
     hideUserAd,
     hideServiceNotice,
     hideNoPermission,
     hideClosedDeal,
   } = useSelector((state) => state[info.id].storage);
+
+  const userAdLoaded = useLoadChecker(USER_AD_LOADED);
 
   const [controlTarget, setControlTarget] = useState(undefined);
   const [countBarContainer, setCountBarContainer] = useState(undefined);
@@ -219,32 +254,49 @@ function BoardMuter() {
     };
   }, [channel, category, filter, controlTarget, isGlobal, rowNames]);
 
-  // 이용자 광고
+  // 이용자 광고 전체 숨김
   useLayoutEffect(() => {
-    if (!category) return undefined;
+    document.documentElement.classList.toggle('hide-user-ad', hideUserAd);
+  }, [hideUserAd]);
 
-    const muteUserAd = () => {
-      const adUrl = document.querySelector(BOARD_USER_AD)?.href;
-      if (!adUrl) return;
+  // 채널 뮤트에 걸린 이용자 광고
+  useLayoutEffect(() => {
+    if (!userAdLoaded || hideUserAd) return undefined;
 
-      const slug = adUrl.match(/arca.live\/b\/([a-z0-9]+)(.+)?$/)?.[1];
+    const channelFilter = new RegExp(filter.channel.join('|') || '(?!)');
+    let userAd;
+    let supportRow;
 
-      const channelfilter = new RegExp(filter.channel.join('|') || '(?!)');
-
-      const hidden =
-        hideUserAd || matchChannel(channelfilter, { slug }, channelNames);
-      document.documentElement.classList.toggle('hide-user-ad', hidden);
+    const restoreUserAd = () => {
+      userAd?.classList.remove(MUTED_AD_CLASS);
+      supportRow?.remove();
+      userAd = undefined;
+      supportRow = undefined;
     };
 
-    if (document.readyState === 'complete') muteUserAd();
-    window.addEventListener('load', muteUserAd);
+    const muteUserAd = () => {
+      restoreUserAd();
+
+      const element = document.querySelector(BOARD_USER_AD);
+      const slug = element?.href?.match(/arca\.live\/b\/([a-z0-9]+)/)?.[1];
+      if (!slug || !matchChannel(channelFilter, { slug }, channelNames)) return;
+
+      userAd = element;
+      userAd.classList.add(MUTED_AD_CLASS);
+      if (hideMutedMark) return;
+
+      supportRow = createSupportRow(userAd);
+      userAd.after(supportRow);
+    };
+
+    muteUserAd();
     window.addEventListener(EVENT_BOARD_REFRESH, muteUserAd);
 
     return () => {
-      window.removeEventListener('load', muteUserAd);
       window.removeEventListener(EVENT_BOARD_REFRESH, muteUserAd);
+      restoreUserAd();
     };
-  }, [category, filter.channel, hideUserAd, channelNames]);
+  }, [userAdLoaded, filter.channel, hideUserAd, hideMutedMark, channelNames]);
 
   // 서비스 공지사항
   useLayoutEffect(() => {
@@ -270,17 +322,18 @@ function BoardMuter() {
     );
   }, [hideClosedDeal]);
 
-  if (!countBarContainer) return null;
   return (
     <>
       {boardMuteStyles}
-      <CountBar
-        renderContainer={countBarContainer}
-        controlTarget={controlTarget}
-        hideMutedToggleBtn
-        count={count}
-        hide={hideCountBar}
-      />
+      {countBarContainer && (
+        <CountBar
+          renderContainer={countBarContainer}
+          controlTarget={controlTarget}
+          hideMutedToggleBtn
+          count={count}
+          hide={hideCountBar}
+        />
+      )}
     </>
   );
 }

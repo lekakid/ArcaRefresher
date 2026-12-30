@@ -100,7 +100,7 @@ function Mute() {
         <SwitchRow
           divider
           primary="[공통] 뮤트 표시 숨김"
-          secondary="댓글, 알림의 뮤트 처리 표시를 숨깁니다."
+          secondary="댓글, 알림, 이용자 광고의 뮤트 처리 표시를 숨깁니다."
           name="hideMutedMark"
         />
         <SelectRow
