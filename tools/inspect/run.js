@@ -40,6 +40,9 @@
  *   reload(page)                 새로고침하고 앱이 뜰 때까지 기다린다.
  *   readStorage(page, key)       GM 저장값. 없으면 undefined. 저장은 약 0.3초 늦게 기록된다.
  *   openConfig(page, {group, menu})  설정 창을 열고, 주면 해당 화면으로 이동한다.
+ *   fill(page, selector, text)   입력창을 비우고 text를 입력한다. text가 ''이면 비우기만 한다.
+ *                                입력창을 비울 때는 이 함수를 쓴다. click의 clickCount 옵션은 오류 없이
+ *                                무시되어 이전 글자가 남고, locator.fill('')은 React 상태를 비우지 못한다.
  *   shot(page, name)             .inspect/output/name.png 로 저장하고 경로를 출력한다.
  *   log(...)                     결과 출력
  *   browserName                  'chrome' 또는 'firefox'
@@ -409,6 +412,23 @@ function createHelpers(source) {
     }
   };
 
+  const fill = async (page, selector, text) => {
+    lastPage = page;
+    await page.bringToFront();
+    const input = await page.waitForSelector(selector, { visible: true });
+    await input.focus();
+    await input.evaluate((element) => element.select());
+    // 실제 키 입력으로 지워야 React 상태도 함께 비워진다.
+    await page.keyboard.press('Backspace');
+    if (text) await page.keyboard.type(text);
+    const value = await input.evaluate((element) => element.value);
+    if (value !== text) {
+      throw new Error(
+        `입력값이 다릅니다(${selector}): "${text}"를 넣었지만 "${value}"입니다.`,
+      );
+    }
+  };
+
   const shot = async (page, name) => {
     lastPage = page;
     await capture(page, name);
@@ -416,7 +436,16 @@ function createHelpers(source) {
 
   const log = (...args) => console.log(...args);
 
-  return { open, reload, readStorage, openConfig, shot, log, browserName };
+  return {
+    open,
+    reload,
+    readStorage,
+    openConfig,
+    fill,
+    shot,
+    log,
+    browserName,
+  };
 }
 
 async function loadPuppeteer() {
