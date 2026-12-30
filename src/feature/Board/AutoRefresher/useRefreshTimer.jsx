@@ -7,7 +7,8 @@ import { createRefreshTimer } from './refreshTimer';
  *
  * @returns {{
  *   cycle: ?{ id: number, delay: number, interval: number },
- *   notify: () => void
+ *   notify: () => void,
+ *   restart: () => void
  * }}
  */
 export default function useRefreshTimer({
@@ -55,5 +56,7 @@ export default function useRefreshTimer({
 
   const notify = useCallback(() => timerRef.current?.notify(), []);
 
-  return { cycle, notify };
+  const restart = useCallback(() => timerRef.current?.restart(), []);
+
+  return { cycle, notify, restart };
 }

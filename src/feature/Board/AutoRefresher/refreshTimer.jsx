@@ -198,6 +198,15 @@ export function createRefreshTimer({
       else cancel();
     },
 
+    // 끊긴 동안의 반복을 가장 짧은 간격부터 다시 센다. 연결 중에는 알림을 기준으로 하므로 유지
+    restart() {
+      if (!started || disposed || isConnected) return;
+
+      resetLevel();
+      if (requesting) stepReset = true;
+      else schedule(withJitter(delayOf()));
+    },
+
     setPaused(value) {
       if (disposed || value === isPaused) return;
       isPaused = value;

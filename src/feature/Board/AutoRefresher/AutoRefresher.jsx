@@ -102,7 +102,7 @@ function AutoRefresher() {
 
   const isMouseMoving = useCallback(() => mouseTimer.current !== null, []);
 
-  const { cycle, notify } = useRefreshTimer({
+  const { cycle, notify, restart } = useRefreshTimer({
     enabled: active && Boolean(board),
     connected,
     paused: pause.length > 0,
@@ -175,6 +175,7 @@ function AutoRefresher() {
           ? [...prev, PAUSE_UNFOCUS]
           : prev.filter((p) => p !== PAUSE_UNFOCUS),
       );
+      if (!document.hidden) restart();
     };
 
     const apiPause = () => {
@@ -194,7 +195,7 @@ function AutoRefresher() {
       board.removeEventListener('click', onManageArticle);
       document.removeEventListener('visibilitychange', onFocusOut);
     };
-  }, [board, active]);
+  }, [board, active, restart]);
 
   const pauseReasons = PAUSE_REASONS.filter(([key]) => pause.includes(key)).map(
     ([, reason]) => reason,
