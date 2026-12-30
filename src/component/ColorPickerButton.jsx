@@ -85,6 +85,8 @@ const ColorPickerButton = forwardRef(
           onClick={handleOpen}
         />
         <Popover
+          // 색을 고르면서 페이지를 스크롤해 볼 수 있게 한다.
+          disableScrollLock
           open={!!anchorEl}
           anchorEl={anchorEl}
           anchorOrigin={{
