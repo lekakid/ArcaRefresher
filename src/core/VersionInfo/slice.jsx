@@ -25,7 +25,7 @@ const current = getValue(info.id, defaultStorage);
 
 const initialState = {
   storage: prev ?? current,
-  // since는 창에서 '새로움'을 판정할 기준 버전
+  // since는 창에서 '신규'를 판정할 기준 버전
   changeLog: { open: false, since: '' },
 };
 

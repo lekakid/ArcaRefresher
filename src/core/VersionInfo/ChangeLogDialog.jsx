@@ -166,7 +166,7 @@ function ChangeLogContent({ open, since, onRetry }) {
             {version !== 'next' &&
               since &&
               compare(version, since).diff > 0 && (
-                <Chip size="small" color="primary" label="새로움" />
+                <Chip size="small" color="primary" label="신규" />
               )}
           </Stack>
           {sections.map(({ title, blocks }, sectionIndex) => (
