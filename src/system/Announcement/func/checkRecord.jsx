@@ -4,7 +4,7 @@ import {
   MAX_CHECK_INTERVAL,
 } from '../constants';
 
-// localStorage를 쓸 수 없을 때를 위해 이 탭의 기록도 갖고 있는다
+// localStorage를 쓸 수 없을 때를 위해 이 탭의 기록도 남긴다
 let memory = { at: 0, fails: 0 };
 
 function readStored() {
@@ -38,9 +38,16 @@ function writeRecord(record) {
   }
 }
 
-/** 다음 확인까지 남은 시간. 지금 확인해야 하면 0 */
-export function getWaitTime(now) {
+/**
+ * 다음 확인까지 남은 시간. 지금 확인해야 하면 0
+ *
+ * @param {number}  now   현재 시각
+ * @param {boolean} empty 가진 목록이 없는지 여부. 없으면 실패한 적이 없는 한 바로 확인한다
+ */
+export function getWaitTime(now, empty) {
   const { at, fails } = readRecord(now);
+  if (empty && fails === 0) return 0;
+
   const interval = Math.min(CHECK_INTERVAL * 2 ** fails, MAX_CHECK_INTERVAL);
   return Math.max(at + interval - now, 0);
 }

@@ -108,7 +108,7 @@ function VersionInfo() {
           </Box>
         </BaseRow>
         <SelectRow
-          divider
+          divider={selectable}
           primary="업데이트 알림 수준"
           value={notiLevel}
           onChange={handleNotiLevel}
@@ -117,13 +117,6 @@ function VersionInfo() {
           <MenuItem value={TYPE_MINOR}>기능 업데이트 마다</MenuItem>
           <MenuItem value={TYPE_PATCH}>핫픽스 업데이트 마다</MenuItem>
         </SelectRow>
-        <BaseRow
-          divider={selectable}
-          header={<ListItemText primary="공지사항" />}
-          onClick={handleAnnouncement}
-        >
-          <CampaignIcon />
-        </BaseRow>
         {selectable && (
           <SelectRow
             primary="실행할 리프레셔"
@@ -139,6 +132,13 @@ function VersionInfo() {
         )}
       </ConfigSection>
       <ConfigSection title="문의">
+        <BaseRow
+          divider
+          header={<ListItemText primary="공지사항" />}
+          onClick={handleAnnouncement}
+        >
+          <CampaignIcon />
+        </BaseRow>
         <BaseRow
           divider
           header={<ListItemText primary="아카리프레셔 채널 (문의 접수)" />}
