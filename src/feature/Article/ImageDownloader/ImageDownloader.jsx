@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { Button, GlobalStyles, Portal } from '@mui/material';
-import PhotoLibraryIcon from '@mui/icons-material/PhotoLibrary';
+import { useSelector } from 'react-redux';
+import { GlobalStyles, Portal } from '@mui/material';
 
 import { ARTICLE_BODY, ARTICLE_LOADED, ARTICLE_MENU } from 'constants/selector';
 import { useLoadChecker } from 'core/LoadChecker';
@@ -10,12 +9,8 @@ import ImageSelector from './components/ImageSelector';
 import DownloadWidget from './components/DownloadWidget';
 import DownloadPopup from './components/DownloadPopup';
 import SaveIndicator from './components/SaveIndicator';
-import {
-  selectCopying,
-  selectDownloadBusy,
-  selectSaving,
-  setOpen,
-} from './slice';
+import OpenButton from './components/OpenButton';
+import TitleButton from './components/TitleButton';
 import info from './info';
 
 const hideButtonStyles = (
@@ -29,14 +24,10 @@ const hideButtonStyles = (
 );
 
 export default function ImageDownloader() {
-  const dispatch = useDispatch();
   const articleLoaded = useLoadChecker(ARTICLE_LOADED);
 
   const { enabled } = useSelector((state) => state[info.id].storage);
   const open = useSelector((state) => state[info.id].open);
-  const busy = useSelector(selectDownloadBusy);
-  const saving = useSelector(selectSaving);
-  const copying = useSelector(selectCopying);
   const [container] = useState(() => document.createElement('div'));
   const [downloadInfoList, setDownloadInfoList] = useState([]);
 
@@ -69,19 +60,9 @@ export default function ImageDownloader() {
       {enabled && (
         <>
           {hideButtonStyles}
+          <TitleButton />
           <Portal container={container}>
-            <Button
-              sx={{
-                borderColor: 'var(--color-border-outer)',
-                color: 'var(--color-text-color)',
-              }}
-              size="small"
-              startIcon={<PhotoLibraryIcon />}
-              disabled={open || busy || saving || copying}
-              onClick={() => dispatch(setOpen(true))}
-            >
-              리프레셔 다운로더
-            </Button>
+            <OpenButton />
           </Portal>
           <ImageSelector
             open={open}
