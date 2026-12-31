@@ -1,6 +1,7 @@
 import { useContent } from 'core/ContentCollector';
 import { useShortKey } from 'core/ShortKey/hooks';
 import { useSnackbarAlert } from 'core/SnackbarAlert';
+import { toggleScrap } from 'func/scrap';
 
 import info from './info';
 
@@ -23,30 +24,23 @@ function recommend() {
   document.querySelector('#rateUp').click();
 }
 
-function scrap({ content, setSnack }) {
-  fetch(
-    `https://arca.live/api/scrap?slug=${content.channel.id}&articleId=${content.article.id}`,
-  )
-    .then((r) => r.json())
-    .then((json) => {
-      if (!json.result) {
-        setSnack({ type: 'error', msg: '스크랩하지 못했습니다. (서버 오류?)' });
-        return;
-      }
+async function scrap({ content, setSnack }) {
+  try {
+    const isScrap = await toggleScrap(content.channel.id, content.article.id);
 
-      setSnack(
-        json.isScrap
-          ? { type: 'success', msg: '스크랩했습니다.' }
-          : { type: 'info', msg: '스크랩을 취소했습니다.' },
-      );
+    setSnack(
+      isScrap
+        ? { type: 'success', msg: '스크랩했습니다.' }
+        : { type: 'info', msg: '스크랩을 취소했습니다.' },
+    );
 
-      document.querySelector('#scrapForm .result').textContent = json.isScrap
-        ? '스크랩 됨'
-        : '스크랩';
-    })
-    .catch(() => {
-      setSnack({ type: 'error', msg: '스크랩하지 못했습니다. (서버 오류?)' });
-    });
+    document.querySelector('#scrapForm .result').textContent = isScrap
+      ? '스크랩 됨'
+      : '스크랩';
+  } catch (error) {
+    console.warn('[ArticleShortKey] 스크랩하지 못했습니다.', error);
+    setSnack({ type: 'error', msg: '스크랩하지 못했습니다. (서버 오류?)' });
+  }
 }
 
 export default function ArticleShortKey() {
@@ -55,7 +49,12 @@ export default function ArticleShortKey() {
 
   useShortKey(info.id, 'comment', comment);
   useShortKey(info.id, 'recommend', recommend);
-  useShortKey(info.id, 'scrap', () => scrap({ content, setSnack }));
+  // 비로그인 상태에서는 서버가 거부하므로 등록하지 않는다
+  useShortKey(
+    info.id,
+    'scrap',
+    content.user && (() => scrap({ content, setSnack })),
+  );
 
   return null;
 }

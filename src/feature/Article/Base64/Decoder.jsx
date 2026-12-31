@@ -13,17 +13,14 @@ import { useLoadChecker } from 'core/LoadChecker';
 
 import { FOREGROUND, open } from 'func/window';
 import { decode } from './func/base64';
+import { toHref, URL_REGEX } from './func/decodeText';
+import { replaceCodes } from './func/replaceText';
 import info from './info';
 
 const Base64Regex = {
   normal: /^([A-Za-z0-9+/]{4})+([A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}==)?$/,
-  candidateUrl:
-    /(aHR0|YUhS)([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{3}=?|[A-Za-z0-9+/]{2}(==)?)?/,
-  includeBreakLine:
-    /(aHR0|YUhS)[A-Za-z0-9+/]*((<\/[a-z]+>(<br>)?<[a-z]+( [a-z]+(="[^"]*"))*>|<br>|\n)[A-Za-z0-9+/]+)+={0,2}/,
   excludePaddingChar:
     /^([A-Za-z0-9+/]{4})+([A-Za-z0-9+/]{3}|[A-Za-z0-9+/]{2})?$/,
-  url: /^(https?:\/\/(www\.)?)?[-a-zA-Z0-9@:%._+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_+.~#?&//=]*)$/,
 };
 
 const LABEL = {
@@ -32,93 +29,6 @@ const LABEL = {
   more: '추가로 복호화할 수 있습니다.',
   final: '복호화 되었습니다.',
 };
-
-function toHref(url) {
-  return url.replace(/^(?:(https?):)?\/*/i, (_, s) => `${s || 'https'}://`);
-}
-
-function escapeHtml(string) {
-  return string.replace(
-    /[&<>"']/g,
-    (char) =>
-      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[
-        char
-      ],
-  );
-}
-
-function sanitize(html) {
-  const container = document.createElement('div');
-  container.setHTML(html);
-  return container.innerHTML;
-}
-
-function tryDecodeAll(html, max = 200) {
-  let result = html;
-
-  // 개행 처리
-  const brRegex = new RegExp(Base64Regex.includeBreakLine);
-  for (
-    let count = 0, breaklined = brRegex.exec(result)?.[0];
-    count <= max && breaklined;
-    count += 1, breaklined = brRegex.exec(result)?.[0]
-  ) {
-    if (count === max) {
-      console.warn(`[tryDecodeAll] 줄바꿈 정리 시도가 ${max}번을 넘었습니다.`);
-      break;
-    }
-
-    const concatnated = breaklined
-      .replaceAll('<br>', '')
-      .replaceAll('\n', '')
-      .replaceAll(/<\/[a-z]+><[a-z]+( [a-z]+(="[^"]*")?)*>/g, '');
-    result = result.replace(breaklined, concatnated);
-  }
-
-  const candidateRegex = new RegExp(Base64Regex.candidateUrl);
-  const urlRegex = new RegExp(Base64Regex.url);
-  for (
-    let count = 0, encoded = candidateRegex.exec(result)?.[0];
-    count <= max && encoded;
-    count += 1, encoded = candidateRegex.exec(result)?.[0]
-  ) {
-    if (count === max) {
-      console.warn(`[tryDecodeAll] 복호화 시도가 ${max}번을 넘었습니다.`);
-      break;
-    }
-
-    try {
-      if (encoded.length % 4 !== 0) {
-        const c = 4 - (encoded.length % 4);
-        encoded = `${encoded}${'='.repeat(c)}`;
-      }
-      const urlList = decode(encoded)
-        .split(/\shttp/)
-        .map((i, index) => (index > 0 ? `http${i.trim()}` : i.trim()))
-        .map((i) => {
-          if (candidateRegex.test(i)) {
-            return escapeHtml(i);
-          }
-          if (urlRegex.test(i)) {
-            const href = escapeHtml(toHref(i));
-
-            return `<a href="${href}" class="base64" target="_blank" rel="noopener noreferrer">${escapeHtml(i)}</a>`;
-          }
-
-          return `<p class="base64">${escapeHtml(i)} <span style="color: red; font-weight: 700;">(⚠️ URL 형식에 맞지 않음)</span></p>`;
-        });
-
-      result = result.replace(candidateRegex, () =>
-        sanitize(urlList.join('<br>')),
-      );
-    } catch (error) {
-      console.warn(`[tryDecodeAll] 복호화 오류\n원문: ${encoded}`, error);
-      break;
-    }
-  }
-
-  return result;
-}
 
 function Decoder() {
   const articleLoaded = useLoadChecker(ARTICLE_LOADED);
@@ -140,14 +50,7 @@ function Decoder() {
     const article = document.querySelector(ARTICLE_CONTENT);
     if (!article) return undefined;
 
-    const originHTML = article.innerHTML;
-    const decodedHTML = tryDecodeAll(originHTML);
-    if (decodedHTML === originHTML) return undefined;
-
-    article.innerHTML = decodedHTML;
-    return () => {
-      article.innerHTML = originHTML;
-    };
+    return replaceCodes(article, 200);
   }, [articleLoaded, autoDecode, enabled, temporaryDisabled]);
 
   // 댓글 조회 디코딩 기능
@@ -157,17 +60,19 @@ function Decoder() {
     if (!commentLoaded) return undefined;
     if (temporaryDisabled) return undefined;
 
+    // 댓글 본문 -> 되돌리는 함수
+    const restores = new Map();
     const handler = () => {
-      [...document.querySelectorAll(COMMENT_ITEMS)].forEach((c) => {
+      restores.forEach((_, target) => {
+        if (!target.isConnected) restores.delete(target);
+      });
+
+      document.querySelectorAll(COMMENT_ITEMS).forEach((c) => {
         const target = c.querySelector('.message pre');
-        if (!target || 'orig' in target.dataset) return;
+        if (!target || restores.has(target)) return;
 
-        const content = target.innerHTML;
-        const decoded = tryDecodeAll(content, 5);
-        if (decoded === content) return;
-
-        target.dataset.orig = content;
-        target.innerHTML = decoded;
+        const restore = replaceCodes(target, 5);
+        if (restore) restores.set(target, restore);
       });
     };
 
@@ -175,13 +80,7 @@ function Decoder() {
     window.addEventListener(EVENT_COMMENT_REFRESH, handler);
 
     return () => {
-      [...document.querySelectorAll(COMMENT_ITEMS)].forEach((c) => {
-        const target = c.querySelector('.message pre');
-        if (!target || !('orig' in target.dataset)) return;
-
-        target.innerHTML = target.dataset.orig;
-        delete target.dataset.orig;
-      });
+      restores.forEach((restore) => restore());
       window.removeEventListener(EVENT_COMMENT_REFRESH, handler);
     };
   }, [enabled, autoDecode, commentLoaded, temporaryDisabled]);
@@ -199,7 +98,7 @@ function Decoder() {
       }));
     }
 
-    if (Base64Regex.url.test(decoded)) {
+    if (URL_REGEX.test(decoded)) {
       setDecodeResult((prev) => ({
         ...prev,
         text: decoded,

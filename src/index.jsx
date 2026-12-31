@@ -2,6 +2,7 @@
 import 'core/SingleInstance/lock';
 import { unsafeWindow } from '$';
 import { createRoot } from 'react-dom/client';
+import { skipKeyBlock } from 'core/ShortKey/useArcaShortKeyBlocker';
 import App from './App';
 
 /**
@@ -12,5 +13,5 @@ window.console = unsafeWindow.console;
 
 const appContainer = document.createElement('div');
 document.body.append(appContainer);
-const root = createRoot(appContainer);
+const root = skipKeyBlock(() => createRoot(appContainer));
 root.render(<App />);

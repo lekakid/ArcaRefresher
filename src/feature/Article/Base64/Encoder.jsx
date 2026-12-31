@@ -59,7 +59,7 @@ function Cipher() {
             range.commonAncestorContainer.parentElement.matches('a') &&
             range.commonAncestorContainer.parentElement.textContent === content
           ) {
-            range.commonAncestorContainer.parentElement.outerHTML = encoded;
+            range.commonAncestorContainer.parentElement.replaceWith(encoded);
             return;
           }
           range.deleteContents();

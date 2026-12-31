@@ -58,6 +58,7 @@ function AutoRefresher() {
   const [board, setBoard] = useState();
   const [pause, setPause] = useState([]);
   const mouseTimer = useRef(null); // 마우스 이동 시 동작하는 타이머
+  const hiddenAt = useRef(0); // 탭을 가린 시각 (0이면 가린 적 없음)
   const connected = useArcaSocketConnected();
 
   // 사용 설정과 현재 페이지 조건을 모두 만족하는지 여부
@@ -170,12 +171,18 @@ function AutoRefresher() {
 
     // 브라우저 탭이 최소화되는 경우
     const onFocusOut = () => {
+      if (document.hidden) hiddenAt.current = Date.now();
+
       setPause((prev) =>
         document.hidden
           ? [...prev, PAUSE_UNFOCUS]
           : prev.filter((p) => p !== PAUSE_UNFOCUS),
       );
-      if (!document.hidden) restart();
+      if (!document.hidden) {
+        const hiddenMs = hiddenAt.current ? Date.now() - hiddenAt.current : 0;
+        hiddenAt.current = 0;
+        restart(hiddenMs);
+      }
     };
 
     const apiPause = () => {

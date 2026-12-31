@@ -29,6 +29,8 @@ function wrap(listener) {
 }
 
 const SITE_SCRIPT = /^https:\/\/([\w-]+\.)?arca\.live\//;
+// Cloudflare Rocket Loader. 우리보다 늦게 실행되면 addEventListener를 다시 감싸 호출 위치에 끼어든다
+const PROXY_SCRIPT = /^https:\/\/([\w-]+\.)?arca\.live\/cdn-cgi\//;
 
 function getCallerUrl() {
   const frames = (new Error().stack || '')
@@ -39,11 +41,36 @@ function getCallerUrl() {
     )
     .filter(Boolean);
 
-  return frames[2] ?? '';
+  // 앞의 둘은 이 함수와 아래의 addEventListener
+  return frames.slice(2).find((url) => !PROXY_SCRIPT.test(url)) ?? '';
+}
+
+let skipped = false;
+
+/**
+ * 콜백이 실행되는 동안 등록하는 이벤트는 호출 위치를 조회하지 않고 차단 대상에서 뺍니다.
+ *
+ * 스크립트 시작 중에 호출 위치를 조회하면 수십 ms가 걸리므로 createRoot에 사용합니다.
+ * @template T
+ * @param {function(): T} callback  동기 함수. 사이트 코드를 실행하지 않아야 합니다.
+ * @return {T}                      콜백의 반환값
+ */
+export function skipKeyBlock(callback) {
+  skipped = true;
+  try {
+    return callback();
+  } finally {
+    skipped = false;
+  }
 }
 
 proto.addEventListener = function (type, listener, options) {
-  if (EVENT_KEYS.has(type) && listener && SITE_SCRIPT.test(getCallerUrl())) {
+  if (
+    !skipped &&
+    EVENT_KEYS.has(type) &&
+    listener &&
+    SITE_SCRIPT.test(getCallerUrl())
+  ) {
     return originalAdd.call(this, type, wrap(listener), options);
   }
   return originalAdd.call(this, type, listener, options);

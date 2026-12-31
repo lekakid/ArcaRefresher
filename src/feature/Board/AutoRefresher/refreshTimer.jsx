@@ -222,13 +222,23 @@ export function createRefreshTimer({
       else cancel();
     },
 
-    // 끊긴 동안의 반복을 가장 짧은 간격부터 다시 센다. 연결 중에는 알림을 기준으로 하므로 유지
-    restart() {
-      if (!started || disposed || isConnected) return;
+    // 탭을 다시 연 시점에 호출한다. 가려져 있던 시간이 마지막 대기 시간보다 길었으면 바로 새로고침한다.
+    // 끊긴 동안의 반복은 가장 짧은 간격(5초)부터 다시 센다. 연결 중에는 알림을 기준으로 하므로 유지
+    restart(hiddenMs = 0) {
+      if (!started || disposed) return;
 
-      resetLevel();
-      if (requesting) stepReset = true;
-      else schedule(withJitter(delayOf()));
+      const missed = hiddenMs > delayOf();
+      if (!isConnected) {
+        resetLevel();
+        if (requesting) stepReset = true;
+        else schedule(missed ? 0 : withJitter(delayOf()));
+        return;
+      }
+
+      if (missed && !requesting) {
+        resetLevel();
+        schedule(0);
+      }
     },
 
     setPaused(value) {
