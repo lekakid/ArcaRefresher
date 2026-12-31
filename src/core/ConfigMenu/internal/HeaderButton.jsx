@@ -4,6 +4,7 @@ import { useDispatch } from 'react-redux';
 
 import { NAVIGATION_LOADED, NAVIGATION_MENU } from 'constants/selector';
 import { useLoadChecker } from 'core/LoadChecker';
+import { isTextField } from 'func/dom';
 
 import { setOpen } from '../slice';
 
@@ -34,7 +35,7 @@ export default function HeaderButton() {
         navEl.parentElement
       )
         return;
-      if (e.target.matches('input, textarea, [contenteditable]')) return;
+      if (isTextField(e.target)) return;
 
       dispatch(setOpen(true));
     };

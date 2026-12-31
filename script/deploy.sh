@@ -1,6 +1,6 @@
 #! /bin/bash
 
-# 패치(patch)는 hotfix/* 브랜치의 수정만, 마이너(minor)는 develop 전체를 배포한다
+# 패치(patch)는 hotfix 브랜치의 수정만, 마이너(minor)는 develop 전체를 배포한다
 
 set -e
 
@@ -13,8 +13,8 @@ branch=$(git branch --show-current)
 
 case "$1" in
   patch)
-    [[ "$branch" == hotfix/* ]] ||
-      fail "패치는 master에서 만든 hotfix/* 브랜치에서만 배포합니다. (현재: $branch)"
+    [ "$branch" = "hotfix" ] ||
+      fail "패치는 master에서 만든 hotfix 브랜치에서만 배포합니다. (현재: $branch)"
     ;;
   minor)
     [ "$branch" = "develop" ] ||
@@ -66,5 +66,9 @@ if [ "$1" = "patch" ] ; then
     fail "" \
       "master에는 $version이 머지됐고, develop 머지는 충돌로 멈췄습니다." \
       "충돌을 고친 뒤 'git add'와 'git commit'으로 마무리하세요." \
-      "CHANGELOG.md는 '## {next}'를 위에, '## ${version#v}'를 그 아래에 둡니다."
+      "CHANGELOG.md는 '## {next}'를 위에, '## ${version#v}'를 그 아래에 둡니다." \
+      "마무리한 뒤 'git branch -d $branch'로 $branch 브랜치를 삭제하세요."
+
+  # 다음 패치는 최신 master에서 새로 만든 hotfix로 배포한다
+  git branch -d "$branch"
 fi
