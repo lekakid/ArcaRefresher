@@ -78,6 +78,7 @@
 - 이용자 식별은 `func/user`의 `ArcaUser`, 채널과 게시물 정보는 `useContent`를 쓴다.
 - GM API는 `$`에서 import한다. `@grant`는 빌드할 때 자동으로 추가된다.
 - 외부 요청은 `func/http`의 `request`를 쓰고, 새 도메인은 `userscript.meta.js`의 `connect`에 추가한다.
+- 공지는 저장소 옆 `ArcaRefresher-server`의 `public/v1/notices.json`에 쓰고 `pnpm run send`로 보낸다. 이용자에게 바로 공개되므로 보내기 전에 사용자에게 확인받는다. 형식을 바꾸면 `system/Announcement/func/notice.jsx`와 서버의 `scripts/check.js`를 함께 고친다.
 - 이미지 주소의 `expires`와 `key`는 파일 경로마다 한 쌍으로 발급되며, 게시물 이미지는 약 60분 뒤 만료되어 410을 받는다. 표시용, 원본, 썸네일은 경로와 `key`가 서로 다를 수 있으므로 섞어 쓰지 않는다. 이미지를 받을 때는 `func/download`의 `downloadBlob`에 `func/imageUrl`의 `createUrlRefresher`를 연결한다.
 - 게시물, 댓글, 디코딩 결과 등 외부에서 온 문자열을 `innerHTML`로 넣지 않는다. 텍스트로 넣거나, 요소가 필요하면 `createElement`와 `textContent`로 만든다. 예시는 `Article/Base64/func/replaceText.jsx`.
 

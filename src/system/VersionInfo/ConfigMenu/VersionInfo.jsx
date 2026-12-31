@@ -2,6 +2,7 @@ import { GM_info, GM_openInTab } from '$';
 import { useCallback, memo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Box, Typography, ListItemText, MenuItem } from '@mui/material';
+import CampaignIcon from '@mui/icons-material/Campaign';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import HelpIcon from '@mui/icons-material/Help';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
@@ -13,6 +14,7 @@ import {
   switchInstance,
   useInstances,
 } from 'system/SingleInstance/instances';
+import { openDialog as openAnnouncement } from 'system/Announcement/slice';
 import { ConfirmDialog, useAsk } from 'components';
 import { COMMENT_LOSS_WARNING, isWritingComment } from 'func/comment';
 
@@ -72,6 +74,10 @@ function VersionInfo() {
     [dispatch],
   );
 
+  const handleAnnouncement = useCallback(() => {
+    dispatch(openAnnouncement());
+  }, [dispatch]);
+
   const handleVisitChannel = useCallback(() => {
     GM_openInTab('https://arca.live/b/namurefresher');
   }, []);
@@ -102,7 +108,7 @@ function VersionInfo() {
           </Box>
         </BaseRow>
         <SelectRow
-          divider={selectable}
+          divider
           primary="업데이트 알림 수준"
           value={notiLevel}
           onChange={handleNotiLevel}
@@ -111,6 +117,13 @@ function VersionInfo() {
           <MenuItem value={TYPE_MINOR}>기능 업데이트 마다</MenuItem>
           <MenuItem value={TYPE_PATCH}>핫픽스 업데이트 마다</MenuItem>
         </SelectRow>
+        <BaseRow
+          divider={selectable}
+          header={<ListItemText primary="공지사항" />}
+          onClick={handleAnnouncement}
+        >
+          <CampaignIcon />
+        </BaseRow>
         {selectable && (
           <SelectRow
             primary="실행할 리프레셔"

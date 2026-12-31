@@ -3,6 +3,7 @@ export const NOTICE_PRIORITY = {
   storageStopped: 4,
   dataFormat: 3,
   duplicateInstall: 2,
+  announcement: 1,
 };
 
 const notices = new Map();

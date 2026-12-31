@@ -18,6 +18,7 @@ const common = {
     'raw.githubusercontent.com',
     'oauth2.googleapis.com',
     'www.googleapis.com',
+    'arca-refresher-notice.lekakid.workers.dev',
   ],
   noframes: true,
   'run-at': 'document-start',

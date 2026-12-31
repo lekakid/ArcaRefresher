@@ -6,6 +6,7 @@ import { getDocument } from 'func/dom';
  * GM_xmlhttpRequest를 Promise로 감싼다.
  * @param {string|URL} url 요청할 주소
  * @param {object} [options]
+ * @param {boolean} [options.anonymous] true면 쿠키를 보내지 않는다.
  * @param {AbortSignal} [options.signal] 중단하면 요청을 끊고 signal.reason으로 거부한다.
  */
 export function request(
@@ -17,6 +18,7 @@ export function request(
     data = null,
     onprogress = null,
     headers,
+    anonymous = false,
     signal,
   } = {},
 ) {
@@ -44,6 +46,7 @@ export function request(
       data,
       onprogress,
       ...(headers && { headers }),
+      ...(anonymous && { anonymous }),
       onload: (response) => {
         release();
         // 중단한 뒤에 늦게 온 응답은 버린다.
