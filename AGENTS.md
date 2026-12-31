@@ -44,7 +44,6 @@
 | `ConfigMenu/index.jsx` | 설정 메뉴 정보(`ConfigMenuInfo`) |
 | `ContextMenu/index.jsx` | 우클릭 메뉴 정보(`ContextMenuInfo`) |
 | `ShortKey.jsx` | 단축키 정보(`ShortKeyInfo`). 동작은 `useShortKey`로 연결 |
-| `ArticleMenu.jsx` | 게시물 상단 메뉴 컴포넌트 |
 
 - `info.id`는 폴더 이름과 같고 전체에서 유일해야 한다. 저장소 키로도 쓰이므로 배포된 id를 바꾸면 사용자 설정을 잃는다.
 - `createSlice`의 `name`은 반드시 `info.id`로 한다. 저장과 동기화가 액션 이름의 앞부분으로 slice를 찾는다.

@@ -53,7 +53,6 @@ const ORDER = [
   'Memo',
   'UserProfile',
   'AnonymousNick',
-  '__ArticleMenu__',
   '__ContextMenu__',
   '__ShortKey__',
 ];
