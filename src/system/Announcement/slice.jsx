@@ -49,10 +49,6 @@ const { actions, entry } = createConfigSlice(info, {
       state.storage.etag = '';
       clear(state);
     },
-    // 설정 저장소에 목록을 두던 나이틀리의 값을 지운다
-    $dropLegacyNotices(state) {
-      delete state.storage.notices;
-    },
     $markRead(state, action) {
       const id = action.payload;
       if (!state.storage.readIds.includes(id)) state.storage.readIds.push(id);
@@ -86,7 +82,6 @@ export const {
   $set,
   $applyNotices,
   $disableReceive,
-  $dropLegacyNotices,
   $markRead,
   setLoaded,
   clearLoaded,

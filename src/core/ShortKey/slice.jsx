@@ -1,14 +1,14 @@
 import createConfigSlice from 'store/createConfigSlice';
-import { deleteValue, getValue, setValue } from 'store/storage';
 import { list } from 'store/sync/rules';
 import info from './info';
 
 const defaultStorage = {
+  version: 1,
   enabled: true,
   keyTable: [],
 };
 
-const LEGACY_KEY = 'ShortKey';
+// 예전 ShortKey의 동작 이름
 const LEGACY_ACTIONS = {
   refresh: 'SiteShortKey/refresh',
   moveTop: 'SiteShortKey/moveTop',
@@ -26,23 +26,26 @@ const LEGACY_ACTIONS = {
   scrap: 'ArticleShortKey/scrap',
 };
 
-function migrateLegacyStorage() {
-  const legacy = getValue(LEGACY_KEY);
-  if (!legacy) return;
+const migrations = [
+  {
+    from: 0,
+    since: '4.1.0',
+    sources: ['ShortKey'],
+    // 둘 다 있으면 예전 버전으로 되돌려 쓰던 것이므로 예전 키를 따른다.
+    migrate(storage, { ShortKey: legacy }) {
+      if (typeof legacy !== 'object') return storage;
 
-  const keyTable = (legacy.keyTable ?? [])
-    .filter(({ action }) => Object.hasOwn(LEGACY_ACTIONS, action))
-    .map(({ action, key }) => ({ action: LEGACY_ACTIONS[action], key }));
-
-  // 새 값이 있어도 덮는다. 예전 버전에서 내보낸 설정을 가져오면 예전 키가 다시 생긴다.
-  setValue(info.id, { ...defaultStorage, ...legacy, keyTable });
-  deleteValue(LEGACY_KEY);
-}
-
-migrateLegacyStorage();
+      const keyTable = (Array.isArray(legacy.keyTable) ? legacy.keyTable : [])
+        .filter((item) => Object.hasOwn(LEGACY_ACTIONS, item?.action))
+        .map(({ action, key }) => ({ action: LEGACY_ACTIONS[action], key }));
+      return { ...defaultStorage, ...legacy, keyTable };
+    },
+  },
+];
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  migrations,
   stats: {
     set: { enabled: '사용' },
     has: { customKey: ['바꾼 키', ({ keyTable }) => keyTable.length > 0] },

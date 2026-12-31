@@ -3,12 +3,7 @@ import { useDispatch, useSelector, useStore } from 'react-redux';
 
 import { deleteCache, readCache } from './func/cache';
 import info from './info';
-import {
-  $dropLegacyNotices,
-  clearLoaded,
-  setCacheRead,
-  setLoaded,
-} from './slice';
+import { clearLoaded, setCacheRead, setLoaded } from './slice';
 
 /**
  * 메모리의 공지 목록을 캐시와 설정에 맞춥니다.
@@ -22,11 +17,6 @@ export default function useNoticeCache(stopped) {
     (state) => state[info.id].storage.receive === true,
   );
   const etag = useSelector((state) => state[info.id].storage.etag);
-  const legacy = useSelector((state) => 'notices' in state[info.id].storage);
-
-  useEffect(() => {
-    if (legacy && !stopped) dispatch($dropLegacyNotices({ auto: true }));
-  }, [legacy, stopped, dispatch]);
 
   useEffect(() => {
     if (receive) return;

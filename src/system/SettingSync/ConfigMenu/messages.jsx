@@ -1,4 +1,5 @@
 // 화면에 보여줄 오류 안내와 모듈 이름
+import { getModuleName as getName } from 'func/moduleInfo';
 import { TEMP_ARTICLE_ITEM } from 'store/sync/importFile';
 
 const ERROR_MESSAGES = {
@@ -47,20 +48,7 @@ export function getErrorMessage(error) {
   );
 }
 
-const moduleInfos = import.meta.glob(
-  [
-    '/src/core/*/info.jsx',
-    '/src/system/*/info.jsx',
-    '/src/feature/*/*/info.jsx',
-    '!/src/feature/_*/**',
-  ],
-  { eager: true, import: 'default' },
-);
-const moduleNames = new Map(
-  Object.values(moduleInfos).map(({ id, name }) => [id, name]),
-);
-
 export function getModuleName(id) {
   if (id === TEMP_ARTICLE_ITEM) return '임시 저장한 글';
-  return moduleNames.get(id) ?? id;
+  return getName(id);
 }

@@ -1,7 +1,6 @@
 import createConfigSlice from 'store/createConfigSlice';
 import { map, set } from 'store/sync/rules';
 
-import { trimEmotURL } from './func';
 import info from './info';
 
 const defaultStorage = {
@@ -22,50 +21,18 @@ const defaultStorage = {
   category: {},
 };
 
-function updater(storage, defaultValue) {
-  if (!storage) return defaultValue;
-
-  // version 0 => 1
-  const version = storage?.version || 0;
-
-  switch (version) {
-    case 0: {
-      const data = Object.fromEntries(
-        Object.entries(storage.emoticon).map(([key, emot]) => {
-          emot.url = emot.url.map((u) => trimEmotURL(u));
-          return [key, emot];
-        }),
-      );
-
-      storage.emoticon = data;
-      storage.version = 1;
-      return updater(storage, defaultValue);
-    }
-    case 1: {
-      if (storage.boardBarPos === 'afterbegin')
-        storage.boardBarPos = 'beforebegin';
-      storage.version = 2;
-      return updater(storage, defaultValue);
-    }
-    case 2: {
-      // 카운트 바 숨김을 위치 설정에 합침
-      if (storage.hideCountBar) storage.boardBarPos = 'none';
-      delete storage.hideCountBar;
-      storage.version = 3;
-      return updater(storage, defaultValue);
-    }
-    case 3: {
-      // 카운트 바를 칩으로 바꾸며 위치 설정은 숨김 여부만 남김
-      storage.hideCount = storage.boardBarPos === 'none';
-      delete storage.boardBarPos;
-      storage.version = 4;
-      return storage;
-    }
-    default:
-      console.warn('지원하지 않는 버전 데이터입니다.', storage);
-      return defaultValue;
-  }
-}
+const migrations = [
+  {
+    from: 1,
+    to: 4,
+    since: '4.1.0',
+    // 카운트 바를 칩으로 바꾸며 위치와 숨김 설정은 숨김 여부만 남긴다.
+    migrate({ hideCountBar, boardBarPos, ...storage }) {
+      const hideCount = !!hideCountBar || boardBarPos === 'none';
+      return { ...storage, hideCount };
+    },
+  },
+];
 
 const slice = createConfigSlice(info, {
   defaultStorage,
@@ -114,7 +81,7 @@ const slice = createConfigSlice(info, {
       category: map(map()),
     },
   },
-  updater,
+  migrations,
   reducers: {
     $addUser(state, action) {
       state.storage.user.push(action.payload);

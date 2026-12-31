@@ -1,9 +1,9 @@
 // 설정 파일 가져오기. 동기화와 같은 방식으로 비교해 항목별로 고른다.
 import { flushPendingWrites, isSaveBlocked } from '../storage';
 import { applyModules, getLocalModules } from './index';
-import { convertLegacyKeys, withUserColor } from './legacy';
 import { SYNC_STATE_KEY, readLocal, writeLocal } from './localData';
 import { isEqual, planModules, resolvePlan } from './merge';
+import { getSourceKeys, migrateStorage } from './migrate';
 import { getModules } from './registry';
 import { map } from './rules';
 
@@ -27,34 +27,32 @@ export class ImportError extends Error {
 const isObject = (value) =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 
-// 모듈이 아닌 id라 이 탭의 저장이 중지됐는지만 알 수 있다.
-function checkBlocked() {
+/**
+ * 이 탭의 설정 저장이 중지됐으면 ImportError('blocked')를 던집니다.
+ */
+export function checkBlocked() {
+  // 모듈이 아닌 id라 이 탭의 저장이 중지됐는지만 알 수 있다.
   if (isSaveBlocked(TEMP_ARTICLE_ITEM)) throw new ImportError('blocked');
 }
 
 /**
  * 파일의 값 하나를 현재 버전으로 바꿉니다. 더 새 버전은 그대로 둡니다.
- * @return {Object|null} 변환하지 못하면 null
+ * @return {{id: string, entry: (Object|null)}|null} 파일에 없으면 null,
+ *   변환하지 못하면 entry가 null
  */
-function convertEntry({ id, defaultStorage, updater }, value, data) {
-  const version = value.version || 0;
-  const targetVersion = defaultStorage.version || 0;
-  let storage = structuredClone(value);
+function convertEntry(module, data) {
+  const { id, defaultStorage } = module;
+  const value = Object.hasOwn(data, id) ? data[id] : undefined;
+  const { status, storage: converted } = migrateStorage(module, value, (key) =>
+    Object.hasOwn(data, key) ? data[key] : undefined,
+  );
+  if (status === 'empty') return null;
+  if (status === 'unreadable') return { id, entry: null };
 
-  if (version < targetVersion) {
-    if (!updater) return null;
-    const update = () => updater(storage, structuredClone(defaultStorage));
-    try {
-      storage = id === 'Memo' ? withUserColor(data, update) : update();
-    } catch (error) {
-      console.warn(`[${id}] 이전 버전의 설정을 변환하지 못함`, error.name);
-      return null;
-    }
-    if (!isObject(storage)) return null;
-  }
-
+  const storage = structuredClone(converted);
+  const version = Math.max(storage.version || 0, defaultStorage.version || 0);
   delete storage.version;
-  return { version: Math.max(version, targetVersion), storage };
+  return { id, entry: { version, storage } };
 }
 
 /**
@@ -65,29 +63,25 @@ function convertEntry({ id, defaultStorage, updater }, value, data) {
 export function readImportFile(text) {
   checkBlocked();
 
-  let parsed;
+  let data;
   try {
-    parsed = JSON.parse(text);
+    data = JSON.parse(text);
   } catch {
     throw new ImportError('invalid');
   }
-  if (!isObject(parsed)) throw new ImportError('invalid');
-
-  const registered = getModules();
-  const data = convertLegacyKeys(
-    parsed,
-    Object.fromEntries(registered.map((m) => [m.id, m.defaultStorage])),
-  );
+  if (!isObject(data)) throw new ImportError('invalid');
 
   const modules = {};
   const failed = [];
-  registered.forEach((module) => {
+  getModules().forEach((module) => {
     const { id, portable } = module;
     if (!portable) return;
-    if (!Object.hasOwn(data, id) || !isObject(data[id])) return;
+    const has = (key) => Object.hasOwn(data, key);
+    if (!has(id) && !getSourceKeys(module).some(has)) return;
 
-    const entry = convertEntry(module, data[id], data);
-    if (entry) modules[id] = entry;
+    const result = convertEntry(module, data);
+    if (!result) return;
+    if (result.entry) modules[id] = result.entry;
     else failed.push(id);
   });
 
@@ -145,11 +139,12 @@ function buildPlan(store, file) {
 
 /**
  * 가져오면 달라지는 항목을 알아냅니다.
- * @return {{items: Object[], skipped: string[]}}
+ * @return {{items: Object[], skipped: string[], failed: string[]}} skipped는 더 새 버전,
+ *   failed는 읽지 못한 모듈
  */
 export function planImport(store, file) {
   const { items, skipped } = buildPlan(store, file);
-  return { items, skipped: [...file.failed, ...skipped] };
+  return { items, skipped, failed: file.failed };
 }
 
 /**

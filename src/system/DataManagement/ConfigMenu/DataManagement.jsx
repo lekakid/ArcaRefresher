@@ -1,23 +1,33 @@
-import { GM_deleteValue, GM_getValue, GM_listValues } from '$';
 import { memo, useCallback, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { useSelector, useStore } from 'react-redux';
 import {
   Alert,
+  Box,
   Button,
   ButtonGroup,
   DialogContentText,
   Stack,
   TextField,
+  Typography,
 } from '@mui/material';
 import CleaningServicesIcon from '@mui/icons-material/CleaningServices';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import FileUploadIcon from '@mui/icons-material/FileUpload';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
 
-import { exportValues, resetValues } from 'store/storage';
-import { isLocalKey } from 'store/sync/localData';
-import { applyImport, planImport, readImportFile } from 'store/sync/importFile';
+import { exportValues, parseBackupKey, resetValues } from 'store/storage';
+import {
+  applyCleanup,
+  findCleanupTargets,
+  readCleanupData,
+} from 'store/cleanup';
+import {
+  applyImport,
+  checkBlocked,
+  planImport,
+  readImportFile,
+} from 'store/sync/importFile';
 import { clearAllCache } from 'store/cache';
 import { ConfigSection, CustomRow } from 'core/ConfigMenu/components';
 import configMenuInfo from 'core/ConfigMenu/info';
@@ -30,44 +40,99 @@ import SettingSync from '../../SettingSync/ConfigMenu/SettingSync';
 import { getModuleName } from '../../SettingSync/ConfigMenu/messages';
 import useTask from './useTask';
 
-const moduleInfos = import.meta.glob(
-  [
-    '/src/core/*/info.jsx',
-    '/src/system/*/info.jsx',
-    '/src/feature/*/*/info.jsx',
-    '!/src/feature/_*/**',
-  ],
-  { eager: true, import: 'default' },
-);
-const idList = Object.values(moduleInfos).map(({ id }) => id);
-
 const buttonSx = { flex: { xs: '1 1 100%', sm: '0 0 auto' } };
 
-function CleanContent({ data }) {
+function CleanList({ title, items }) {
+  if (items.length === 0) return null;
+
+  return (
+    <Box sx={{ mt: 2, overflowWrap: 'anywhere' }}>
+      <Typography variant="subtitle2" component="h3">
+        {title}
+      </Typography>
+      <Box component="ul" sx={{ my: 0.5, pl: 2.5 }}>
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </Box>
+    </Box>
+  );
+}
+
+CleanList.propTypes = {
+  title: PropTypes.string.isRequired,
+  items: PropTypes.arrayOf(PropTypes.string).isRequired,
+};
+
+// 기능별로 묶은 백업 버전
+function listBackups(backups) {
+  const versions = new Map();
+  backups.map(parseBackupKey).forEach(({ id, version }) => {
+    versions.set(id, [...(versions.get(id) ?? []), version]);
+  });
+
+  return [...versions].map(([id, list]) => {
+    const names = list.sort((a, b) => a - b).map((version) => `v${version}`);
+    return `${getModuleName(id)} (${names.join(', ')})`;
+  });
+}
+
+function CleanContent({ targets, data }) {
+  const { modules, settings, backups, unknown } = targets;
+
   return (
     <>
-      더 이상 쓰지 않는 기능의 저장 데이터와 업데이트 전 백업을 지웁니다. 지금
-      쓰는 설정은 그대로 남습니다.
-      <br />
-      <br />
-      _v0, _v1 등이 붙은 데이터가 백업입니다. 지우면 이전 버전으로 되돌렸을 때
-      설정을 복원할 수 없습니다.
-      <TextField
-        sx={{ mt: 2 }}
-        fullWidth
-        multiline
-        minRows={6}
-        maxRows={6}
-        value={data}
-        slotProps={{
-          htmlInput: { readOnly: true, 'aria-label': '지울 데이터' },
-        }}
+      더 이상 쓰지 않는 저장 데이터를 지웁니다. 지금 쓰는 설정은 그대로
+      남습니다.
+      <CleanList
+        title="제거된 기능"
+        items={[...new Set(modules.map(({ id }) => getModuleName(id)))]}
       />
+      <CleanList
+        title="제거된 설정"
+        items={settings.map(
+          ({ id, keys }) => `${getModuleName(id)}: ${keys.join(', ')}`,
+        )}
+      />
+      <CleanList title="업데이트 전 백업" items={listBackups(backups)} />
+      {backups.length > 0 && (
+        <Box sx={{ mt: 1 }}>
+          백업을 지우면 이전 버전으로 되돌렸을 때 설정을 복원할 수 없습니다.
+        </Box>
+      )}
+      <CleanList title="지우지 않는 데이터" items={unknown} />
+      <Box component="details" sx={{ mt: 2 }}>
+        <Box component="summary" sx={{ cursor: 'pointer' }}>
+          지울 데이터 원문
+        </Box>
+        <TextField
+          sx={{ mt: 1 }}
+          fullWidth
+          multiline
+          minRows={6}
+          maxRows={6}
+          value={data}
+          slotProps={{
+            htmlInput: { readOnly: true, 'aria-label': '지울 데이터' },
+          }}
+        />
+      </Box>
     </>
   );
 }
 
 CleanContent.propTypes = {
+  targets: PropTypes.shape({
+    modules: PropTypes.arrayOf(PropTypes.shape({ id: PropTypes.string })),
+    settings: PropTypes.arrayOf(
+      PropTypes.shape({
+        id: PropTypes.string,
+        keys: PropTypes.arrayOf(PropTypes.string),
+      }),
+    ),
+    backups: PropTypes.arrayOf(PropTypes.string),
+    unknown: PropTypes.arrayOf(PropTypes.string),
+  }).isRequired,
   data: PropTypes.string.isRequired,
 };
 
@@ -94,23 +159,21 @@ function DataManagement() {
 
   const handleCleaner = useCallback(() => {
     runTask('clean', 'delete', async (signal) => {
-      const uselessKeys = GM_listValues().filter(
-        (key) => !isLocalKey(key) && !idList.includes(key),
-      );
-      if (uselessKeys.length === 0) {
+      checkBlocked();
+      const targets = findCleanupTargets(store.getState());
+      const { modules, settings, backups } = targets;
+      if (modules.length + settings.length + backups.length === 0) {
         setSnack({ type: 'info', msg: '정리할 데이터가 없습니다.' });
         return;
       }
 
-      const data = JSON.stringify(
-        Object.fromEntries(uselessKeys.map((key) => [key, GM_getValue(key)])),
-      );
+      const data = JSON.stringify(readCleanupData(store.getState(), targets));
       const accepted = await confirm(
         {
           title: '데이터 정리',
           content: (
             <DialogContentText component="div">
-              <CleanContent data={data} />
+              <CleanContent targets={targets} data={data} />
             </DialogContentText>
           ),
           maxWidth: 'xs',
@@ -123,10 +186,10 @@ function DataManagement() {
       );
       if (!accepted) return;
 
-      uselessKeys.forEach((key) => GM_deleteValue(key));
+      applyCleanup(store, targets);
       setSnack({ type: 'success', msg: '정리했습니다.' });
     });
-  }, [runTask, confirm, setSnack]);
+  }, [runTask, store, confirm, setSnack]);
 
   const handleReset = useCallback(() => {
     runTask('reset', 'delete', async (signal) => {
@@ -175,11 +238,17 @@ function DataManagement() {
         const imported = readImportFile(await file.text());
         if (signal.aborted) return;
 
-        const { items, skipped } = planImport(store, imported);
-        const skippedText =
-          skipped.length > 0
-            ? `더 새 버전에서 내보낸 설정이라 건너뛴 기능: ${skipped.map(getModuleName).join(', ')}`
-            : null;
+        const { items, skipped, failed } = planImport(store, imported);
+        const notices = [
+          [skipped, '더 새 버전에서 내보낸 설정이라 건너뛴 기능'],
+          [failed, '너무 오래되었거나 손상되어 읽지 못한 기능'],
+        ];
+        const skippedText = notices
+          .filter(([ids]) => ids.length > 0)
+          .map(
+            ([ids, label]) => `${label}: ${ids.map(getModuleName).join(', ')}`,
+          )
+          .join(' / ');
         const warn = (message) =>
           setNotice({ area: 'file', severity: 'warning', message });
 
@@ -249,6 +318,11 @@ function DataManagement() {
       </ConfigSection>
       <ConfigSection title="데이터 삭제">
         <CustomRow keywords={['데이터 삭제', '데이터 정리', '설정 초기화']}>
+          {notice?.area === 'delete' && (
+            <Alert severity={notice.severity} sx={{ width: '100%', mt: 1 }}>
+              {notice.message}
+            </Alert>
+          )}
           <Stack
             direction="row"
             sx={{ width: '100%', flexWrap: 'wrap', gap: 1, py: 1 }}

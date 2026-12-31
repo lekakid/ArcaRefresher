@@ -24,17 +24,6 @@ const defaultStorage = {
   panel: 'float',
 };
 
-// version 0~2 => 3. [from, to]
-const REMAP_V3 = [
-  ['highlight-color', 'bg-highlight'],
-  ['user-highlight', 'bg-highlight-user'],
-  ['border-navbar', 'bd-navbar'],
-  ['border-outer', 'bd-outer'],
-  ['border-inner', 'bd-inner'],
-  ['btn-hover', 'bd-btn-hover'],
-  ['visited-article', 'article-visited'],
-];
-
 // version 3 => 4. [from, to, 이전 기본값]
 // 사이트에서 이름이 바뀌어 적용되지 않던 색이다. 이전 기본값은 사용자가 고른 색이
 // 아니므로 옮기지 않는다. 옮기면 다크 테마의 글자가 갑자기 검게 바뀐다.
@@ -47,17 +36,6 @@ const REMAP_V4 = [
   ['text-color-reverse', 'text-opposite', '#d3d3d3'],
 ];
 
-function toV3(preset) {
-  const next = { ...preset };
-  REMAP_V3.forEach(([from, to]) => {
-    if (!next[to] && from in next) {
-      next[to] = next[from];
-      delete next[from];
-    }
-  });
-  return next;
-}
-
 function toV4(preset) {
   const colors = { ...preset };
   REMAP_V4.forEach(([from, to, prevDefault]) => {
@@ -69,25 +47,20 @@ function toV4(preset) {
   return { single: false, light: colors, dark: { ...colors } };
 }
 
-function updater(storage, defaultValue) {
-  if (!storage) return defaultValue;
-
-  const version = storage.version || 0;
-  if (version > 3) {
-    console.warn('지원하지 않는 버전 데이터입니다.', storage);
-    return defaultValue;
-  }
-
-  const theme = Object.fromEntries(
-    Object.entries(storage.theme || {})
-      .filter(([, preset]) => preset)
-      .map(([name, preset]) => [
-        name,
-        toV4(version < 3 ? toV3(preset) : preset),
-      ]),
-  );
-  return { ...storage, theme, version: 4 };
-}
+const migrations = [
+  {
+    from: 3,
+    since: '4.1.0',
+    migrate(storage) {
+      const theme = Object.fromEntries(
+        Object.entries(storage.theme || {})
+          .filter(([, preset]) => preset)
+          .map(([name, preset]) => [name, toV4(preset)]),
+      );
+      return { ...storage, theme };
+    },
+  },
+];
 
 // 병합으로 사라진 테마는 선택을 해제한다.
 function normalize(storage) {
@@ -117,7 +90,7 @@ const slice = createConfigSlice(info, {
     rules: { theme: map(record({ light: map(), dark: map() })) },
     normalize,
   },
-  updater,
+  migrations,
   initialState: {
     // 편집 중인 초안(Draft). null이면 편집하지 않는 상태
     draft: readDraft(),

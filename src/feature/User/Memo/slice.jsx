@@ -1,4 +1,3 @@
-import { deleteValue, getValue } from 'store/storage';
 import createConfigSlice from 'store/createConfigSlice';
 import { map } from 'store/sync/rules';
 
@@ -34,40 +33,18 @@ function removeNick(memo) {
   );
 }
 
-function formatUpdater(storage, defaultValue) {
-  const version = storage?.version || 0;
-
-  switch (version) {
-    // version 0 => 1
-    case 0: {
-      const memo = Object.fromEntries(
-        Object.entries(storage?.memo ?? {}).map(([key, msg]) => [key, { msg }]),
-      );
-      const data = getValue('UserColor');
-      if (data) {
-        Object.entries(data.color).forEach(([key, color]) => {
-          (memo[key] ??= {}).color = color;
-        });
-        deleteValue('UserColor');
-      }
-
-      const updateStorage = { ...storage };
-      updateStorage.memo = memo;
-      updateStorage.version = 1;
-      return formatUpdater(updateStorage, defaultValue);
-    }
-    // version 1 => 2
-    case 1: {
-      const updateStorage = { ...storage, version: 2 };
+const migrations = [
+  {
+    from: 1,
+    since: '4.1.0',
+    migrate(storage) {
+      const next = { ...storage };
       // 없는 memo를 빈 객체로 만들면 병합에서 삭제로 보인다.
-      if (isObject(storage.memo)) updateStorage.memo = removeNick(storage.memo);
-      return updateStorage;
-    }
-    default:
-      console.warn('지원하지 않는 버전 데이터입니다.', storage);
-      return defaultValue;
-  }
-}
+      if (isObject(storage.memo)) next.memo = removeNick(storage.memo);
+      return next;
+    },
+  },
+];
 
 const slice = createConfigSlice(info, {
   defaultStorage,
@@ -87,7 +64,7 @@ const slice = createConfigSlice(info, {
     },
   },
   sync: { rules: { memo: map() } },
-  updater: formatUpdater,
+  migrations,
   initialState: {
     inputUser: null,
   },

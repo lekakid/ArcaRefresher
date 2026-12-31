@@ -1,4 +1,6 @@
 import { GM_deleteValue, GM_getValue, GM_listValues, GM_setValue } from '$';
+import { MODULE_IDS } from 'func/moduleInfo';
+
 import { createSyncChannel } from './channel';
 import {
   INSTALL_ID_KEY,
@@ -9,6 +11,12 @@ import {
   writeLocal,
 } from './sync/localData';
 import { getTargetKeys, isEqual } from './sync/merge';
+import {
+  getSourceKeys,
+  migrateStorage,
+  validateMigrations,
+} from './sync/migrate';
+import { REMOVED_MODULES } from './sync/removed';
 import { getModules } from './sync/registry';
 
 /**
@@ -26,39 +34,53 @@ export function getInstallId() {
 // 버전 불일치 감지에 쓰는 키라 저장을 막으면 안 된다.
 const VERSION_INFO_KEY = '__VersionInfo__';
 
-// 이 스크립트보다 높은 버전으로 저장돼 있어 저장하지 않는 키
+// 더 높은 버전으로 저장돼 있거나 읽을 수 없어 저장하지 않는 키
 const incompatibleKeys = new Map();
+// 저장하지 않는 키의 변환 정보
+const incompatibleModules = new Map();
 
 /**
- * 설정 값을 가져옵니다.
- * @param {string}   key            키 값
- * @param {Object}   defaultValue   값이 없을 시 사용할 기본값
- * @param {function} updater        데이터 업데이트 함수
- * @return {Object}                 저장된 설정 값
+ * 설정 값을 가져옵니다. 이전 버전의 값은 변환해 저장합니다.
+ * @param {string}   key                  키 값
+ * @param {Object}   defaultValue         기본값. 없으면 저장값을 그대로 반환
+ * @param {Object}   [options]
+ * @param {Object[]} [options.migrations] 변환 단계. `store/sync/migrate` 참고
+ * @param {number}   [options.minVersion] 읽을 수 있는 가장 낮은 저장 버전
+ * @return {Object}                       저장된 설정 값
  */
-export function getValue(key, defaultValue, updater) {
-  let value = GM_getValue(key);
-
-  const targetVersion = defaultValue?.version || 0;
-  const currentVersion = value?.version || 0;
-  if (updater && targetVersion > currentVersion) {
-    if (value) {
-      GM_setValue(`${key}_v${currentVersion}`, value);
-    }
-    value = updater(value, defaultValue);
-    GM_setValue(key, value);
-  }
-
+export function getValue(key, defaultValue, { migrations, minVersion } = {}) {
+  const value = GM_getValue(key);
   if (defaultValue === undefined) return value;
 
-  if (key !== VERSION_INFO_KEY && currentVersion > targetVersion) {
+  const module = {
+    id: key,
+    defaultStorage: defaultValue,
+    migrations,
+    minVersion,
+  };
+  if (import.meta.env.DEV) validateMigrations(key, module);
+  const { status, storage } = migrateStorage(module, value, GM_getValue);
+
+  if (status === 'migrated') {
+    if (value !== undefined && value !== null) {
+      GM_setValue(`${key}_v${value.version || 0}`, value);
+    }
+    GM_setValue(key, storage);
+  }
+
+  const blocked = status === 'newer' || status === 'unreadable';
+  if (blocked && key !== VERSION_INFO_KEY) {
     incompatibleKeys.set(key, {
       key,
-      storedVersion: currentVersion,
-      knownVersion: targetVersion,
+      storedVersion: value?.version ?? 0,
+      knownVersion: defaultValue.version || 0,
+      ...(status === 'unreadable' && { unreadable: true }),
     });
+    incompatibleModules.set(key, module);
   }
-  return { ...defaultValue, ...value };
+
+  if (status === 'empty' || status === 'unreadable') return { ...defaultValue };
+  return { ...defaultValue, ...storage };
 }
 
 /**
@@ -79,16 +101,30 @@ export function deleteValue(key) {
 }
 
 /**
- * 설정 값을 string으로 반환합니다.
+ * 저장 키를 모듈 id와 업데이트 전 백업의 버전으로 나눕니다.
+ * @return {{id: string, version: (number|undefined)}} 백업이 아니면 version이 없음
+ */
+export function parseBackupKey(key) {
+  const match = /^(.+)_v(\d+)$/.exec(key);
+  if (!match) return { id: key };
+  return { id: match[1], version: Number(match[2]) };
+}
+
+/**
+ * 설정 값을 string으로 반환합니다. 제거된 모듈과 업데이트 전 백업은 뺍니다.
  */
 export function exportValues() {
   flushPendingWrites();
   const excluded = getModules()
     .filter(({ portable }) => !portable)
     .map(({ id }) => id);
-  const keys = GM_listValues().filter(
-    (key) => !isLocalKey(key) && !excluded.includes(key),
-  );
+  const keys = GM_listValues().filter((key) => {
+    if (isLocalKey(key) || excluded.includes(key)) return false;
+
+    const { id, version } = parseBackupKey(key);
+    if (Object.hasOwn(REMOVED_MODULES, id)) return false;
+    return version === undefined || !MODULE_IDS.has(id);
+  });
 
   const data = keys.reduce(
     (acc, key) => ({ ...acc, [key]: GM_getValue(key) }),
@@ -124,12 +160,15 @@ function findBackupVersion(key, knownVersion) {
 
 /**
  * 호환되지 않아 저장하지 않는 키 목록을 반환합니다.
- * @return {{key: string, storedVersion: number, knownVersion: number, backupVersion: (number|null)}[]}
+ * unreadable은 변환할 수 없는 값이며 백업으로 되돌리지 않습니다.
+ * @return {{key: string, storedVersion: number, knownVersion: number, unreadable: (boolean|undefined), backupVersion: (number|null)}[]}
  */
 export function getIncompatibleData() {
   return [...incompatibleKeys.values()].map((item) => ({
     ...item,
-    backupVersion: findBackupVersion(item.key, item.knownVersion),
+    backupVersion: item.unreadable
+      ? null
+      : findBackupVersion(item.key, item.knownVersion),
   }));
 }
 
@@ -141,7 +180,12 @@ function getUnresolvedData(keys) {
       ...incompatibleKeys.get(key),
       value: GM_getValue(key),
     }))
-    .filter(({ value, knownVersion }) => value?.version > knownVersion);
+    .filter(({ key, unreadable, value, knownVersion }) => {
+      if (!unreadable) return value?.version > knownVersion;
+
+      const module = incompatibleModules.get(key);
+      return migrateStorage(module, value, GM_getValue).status === 'unreadable';
+    });
 }
 
 /**
@@ -149,23 +193,34 @@ function getUnresolvedData(keys) {
  */
 export function restoreBackups(keys) {
   const restored = [];
-  getUnresolvedData(keys).forEach(({ key, knownVersion, value }) => {
-    const backupVersion = findBackupVersion(key, knownVersion);
-    if (backupVersion === null) return;
+  getUnresolvedData(keys).forEach(
+    ({ key, unreadable, knownVersion, value }) => {
+      if (unreadable) return;
+      const backupVersion = findBackupVersion(key, knownVersion);
+      if (backupVersion === null) return;
 
-    GM_setValue(`${key}_v${value.version}`, value);
-    GM_setValue(key, GM_getValue(`${key}_v${backupVersion}`));
-    restored.push(key);
-  });
+      GM_setValue(`${key}_v${value.version}`, value);
+      GM_setValue(key, GM_getValue(`${key}_v${backupVersion}`));
+      restored.push(key);
+    },
+  );
   forgetSynced(restored);
 }
 
 /**
- * 호환되지 않는 데이터를 지웁니다. 백업은 남깁니다. 새로고침해야 적용됩니다.
+ * 호환되지 않는 데이터를 기본값으로 되돌립니다. 백업은 남깁니다. 새로고침해야 적용됩니다.
  */
 export function resetIncompatibleData(keys) {
   const ids = getUnresolvedData(keys).map(({ key }) => key);
-  ids.forEach((id) => GM_deleteValue(id));
+  ids.forEach((id) => {
+    const module = incompatibleModules.get(id);
+    // 지우기만 하면 남아 있는 옛 키를 다음 시작에 다시 옮겨 온다.
+    if (getSourceKeys(module).length > 0) {
+      GM_setValue(id, structuredClone(module.defaultStorage));
+    } else {
+      GM_deleteValue(id);
+    }
+  });
   forgetSynced(ids);
 }
 
@@ -337,9 +392,9 @@ let syncChannel;
  * 초기화 뒤에, 열린 다른 탭이 예전 상태로 덮어쓰지 않도록 저장값을 보냅니다.
  */
 function broadcastStoredValues() {
-  getModules().forEach(({ id, defaultStorage, updater }) => {
+  getModules().forEach(({ id, defaultStorage, migrations, minVersion }) => {
     try {
-      const value = getValue(id, defaultStorage, updater);
+      const value = getValue(id, defaultStorage, { migrations, minVersion });
       if (isSaveBlocked(id)) return;
 
       syncChannel?.post({ type: `${id}/$replace`, payload: value });

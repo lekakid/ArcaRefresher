@@ -15,32 +15,6 @@ const defaultStorage = {
   channelFolders: [],
 };
 
-function formatUpdater(storage, defaultValue) {
-  if (!storage) return defaultValue;
-
-  // version 0 => 1
-  const version = storage?.version || 0;
-
-  switch (version) {
-    case 0: {
-      const imgList = Object.fromEntries(
-        Object.entries(storage.imgList).map(([channelKey, images]) => [
-          channelKey,
-          images.map((url) => ({ url, memo: '' })),
-        ]),
-      );
-
-      const updateStorage = { ...storage };
-      updateStorage.imgList = imgList;
-      updateStorage.version = 1;
-      return updateStorage;
-    }
-    default:
-      console.warn('지원하지 않는 버전 데이터입니다.', storage);
-      return defaultValue;
-  }
-}
-
 // 병합으로 사라진 폴더를 가리키는 이름을 지우고, 공용 폴더를 항상 남긴다.
 function normalize(storage) {
   const imgList = Object.fromEntries([
@@ -92,7 +66,8 @@ const slice = createConfigSlice(info, {
     },
     normalize,
   },
-  updater: formatUpdater,
+  // 버전 0은 이미지 목록의 형식이 달라 읽지 않는다.
+  minVersion: 1,
   initialState: { galleryOpen: false },
   reducers: {
     setGalleryOpen(state, action) {

@@ -1,4 +1,6 @@
 // 설정 병합. node에서 단독 실행해 검사하므로 '$'나 store를 import하지 않는다.
+import { getSourceKeys, migrateStorage } from './migrate.jsx';
+import { REMOVED_MODULES } from './removed.jsx';
 import { atomic } from './rules.jsx';
 
 const isObject = (value) =>
@@ -214,31 +216,34 @@ const isEntry = (entry) =>
   isObject(entry.storage) &&
   Number.isInteger(entry.version ?? 0);
 
+// data에 담긴 다른 모듈의 값을 변환의 출처로 읽는다.
+const readSourceFrom = (data) => (key) => {
+  const entry = own(data, key);
+  if (!isEntry(entry)) return undefined;
+  return { ...entry.storage, version: entry.version || 0 };
+};
+
 /**
- * 저장값을 현재 버전으로 바꾸고 대상 키만 남깁니다.
+ * 저장값을 현재 버전으로 바꾸고 대상 키만 남깁니다. data는 entry가 속한 쪽의 전체입니다.
  * @return {Object|null} 읽을 수 없으면 null
  */
-function readStorage(module, entry) {
+function readStorage(module, entry, data) {
   if (!isEntry(entry)) return null;
 
-  const { defaultStorage, updater } = module;
+  const { defaultStorage } = module;
   const version = entry.version || 0;
   const targetVersion = getVersion(module);
   if (version > targetVersion) return null;
 
   let { storage } = entry;
   if (version < targetVersion) {
-    if (!updater) return null;
-    try {
-      storage = updater(
-        structuredClone({ ...storage, version }),
-        structuredClone(defaultStorage),
-      );
-    } catch (error) {
-      console.warn(`[${module.id}] 이전 버전의 설정을 변환하지 못함`, error);
-      return null;
-    }
-    if (!isObject(storage)) return null;
+    const result = migrateStorage(
+      module,
+      { ...storage, version },
+      readSourceFrom(data),
+    );
+    if (result.status === 'unreadable') return null;
+    ({ storage } = result);
   }
 
   return Object.fromEntries(
@@ -402,8 +407,8 @@ const makeEntry = (version, storage, modifiedAt) =>
  * @return {{local: Object, remote: Object}|null} 병합할 수 없으면 null
  */
 function prepare(module, local, remote) {
-  const localStorage = readStorage(module, local);
-  const remoteStorage = readStorage(module, remote);
+  const localStorage = readStorage(module, local.entry, local.data);
+  const remoteStorage = readStorage(module, remote.entry, remote.data);
   if (!localStorage || !remoteStorage) return null;
 
   // 한쪽만 정규화하면 기기끼리 같은 차이를 계속 주고받는다.
@@ -456,25 +461,62 @@ const unionIds = (...targets) => [
   ...new Set(targets.flatMap((target) => Object.keys(target ?? {}))),
 ];
 
+// 모듈의 값 없이 출처만 있는 쪽에는 출처를 변환한 항목을 만들어 넣는다.
+function addFromSources(modules, data) {
+  let result = data;
+  modules.forEach((module) => {
+    if (!isObject(data) || Object.hasOwn(data, module.id)) return;
+
+    const found = getSourceKeys(module)
+      .map((key) => own(data, key))
+      .filter(isEntry);
+    if (found.length === 0) return;
+
+    const { status, storage } = migrateStorage(
+      module,
+      undefined,
+      readSourceFrom(data),
+    );
+    if (status !== 'migrated') return;
+
+    const rest = { ...storage };
+    delete rest.version;
+    const time = found.map(getTime).reduce(laterTime, undefined);
+    result = {
+      ...result,
+      [module.id]: makeEntry(getVersion(module), rest, time),
+    };
+  });
+  return result;
+}
+
 /**
  * 로컬과 원격 설정을 비교해 골라야 하는 항목을 만듭니다.
  * 병합할 수 없는 모듈은 원격 값을 그대로 옮기고 skipped에 넣습니다.
+ * 제거된 모듈은 결과와 skipped에 모두 넣지 않습니다.
  * @return {{items: Object[], skipped: string[], entries: Object[]}}
  */
 export function planModules({
   modules,
-  base,
+  base: baseInput,
   local,
-  remote,
+  remote: remoteInput,
   prefer = 'local',
   keepDeleted = false,
 }) {
   const syncModules = findSyncModules(modules);
+  // 로컬은 시작할 때 이미 변환했다. 로컬에 없으면 동기화를 껐거나 저장이 막힌 모듈이다.
+  const targets = [...syncModules.values()].filter(({ id }) => own(local, id));
+  const base = addFromSources(targets, baseInput);
+  const remote = addFromSources(targets, remoteInput);
   const items = [];
   const skipped = [];
   const entries = [];
 
   unionIds(local, remote).forEach((id) => {
+    // 제거된 모듈은 버린다. 변환의 출처로만 읽는다.
+    if (Object.hasOwn(REMOVED_MODULES, id)) return;
+
     const localEntry = own(local, id);
     const remoteEntry = own(remote, id);
     if (remoteEntry === undefined) {
@@ -483,7 +525,13 @@ export function planModules({
     }
 
     const module = syncModules.get(id);
-    const sides = module && prepare(module, localEntry, remoteEntry);
+    const sides =
+      module &&
+      prepare(
+        module,
+        { entry: localEntry, data: local },
+        { entry: remoteEntry, data: remote },
+      );
     if (!sides) {
       skipped.push(id);
       // 원격 값이 깨졌으면 로컬 값을 지킨다.
@@ -500,7 +548,7 @@ export function planModules({
       return;
     }
 
-    const baseStorage = readStorage(module, own(base, id));
+    const baseStorage = readStorage(module, own(base, id), base);
     const rules = module.sync.rules ?? {};
     const results = {};
     const hasRules = Object.keys(rules).length > 0;
@@ -588,9 +636,11 @@ export function mergeHeads(modulesInfo, ancestor, a, b) {
       }
 
       const module = syncModules.get(id);
-      const sides = module && prepare(module, left, right);
+      const sides =
+        module &&
+        prepare(module, { entry: left, data: a }, { entry: right, data: b });
       if (sides) {
-        const base = readStorage(module, own(ancestor, id));
+        const base = readStorage(module, own(ancestor, id), ancestor);
         const storage = combine(module, { base, ...sides }, 'remote', true);
         const time = laterTime(getTime(left), getTime(right));
         return [[id, makeEntry(getVersion(module), storage, time)]];

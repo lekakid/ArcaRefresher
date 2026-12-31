@@ -1,30 +1,32 @@
 import { GM_info } from '$';
 import { createSlice } from '@reduxjs/toolkit';
 
-import { deleteValue, getValue } from 'store/storage';
+import { getValue } from 'store/storage';
 
 import { TYPE_MINOR } from './func';
 import info from './info';
 
 const defaultStorage = {
-  version: 1,
+  version: 2,
 
   lastVersion: GM_info.script.version,
   checkedVersion: GM_info.script.version,
   notiLevel: TYPE_MINOR,
 };
 
-// NOTE 3.44 릴리즈에 끼워넣기 대신 그냥 직접 불러오는 형태
-// 3.45 업데이트 직후 알림이 문제일 뿐 손실되어도 딱히 문제 없는 데이터이기 때문
-// 3.46 릴리즈 쯤에 삭제
-const prev = getValue('VersionInfo');
-if (prev) {
-  deleteValue('VersionInfo');
-}
-const current = getValue(info.id, defaultStorage);
+const migrations = [
+  {
+    from: 0,
+    to: 2,
+    since: '4.1.0',
+    sources: ['VersionInfo'],
+    // id를 바꾸기 전에 쓰던 키의 값이 남아 있으면 그것을 쓴다.
+    migrate: (storage, { VersionInfo }) => VersionInfo ?? storage,
+  },
+];
 
 const initialState = {
-  storage: prev ?? current,
+  storage: getValue(info.id, defaultStorage, { migrations }),
   // since는 창에서 '신규'를 판정할 기준 버전
   // list는 자동으로 연 창이 보여줄 목록. null이면 수동으로 연 창
   changeLog: { open: false, since: '', list: null },

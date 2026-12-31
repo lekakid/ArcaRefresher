@@ -11,32 +11,20 @@ import {
 } from 'store/storage';
 import { ConfirmDialog, NoticeCard, NOTICE_PRIORITY, useAsk } from 'components';
 import { COMMENT_LOSS_WARNING, isWritingComment } from 'func/comment';
+import { getModuleName } from 'func/moduleInfo';
 
 import Paragraphs from './Paragraphs';
 import useReopenOnUnsaved from './useReopenOnUnsaved';
 
 const DISMISS_KEY = 'AR_DATA_FORMAT_DISMISSED';
 
-const moduleInfos = import.meta.glob(
-  [
-    '/src/core/*/info.jsx',
-    '/src/system/*/info.jsx',
-    '/src/feature/*/*/info.jsx',
-    '!/src/feature/_*/**',
-  ],
-  { eager: true, import: 'default' },
-);
-const nameMap = new Map(
-  Object.values(moduleInfos).map(({ id, name }) => [id, name]),
-);
-
 const listNames = (items) =>
-  items.map(({ key }) => `[${nameMap.get(key) ?? key}]`).join(', ');
+  items.map(({ key }) => `[${getModuleName(key)}]`).join(', ');
 
 // 마지막 이름의 받침에 맞는 보조사
 function getTopicParticle(items) {
   const { key } = items[items.length - 1];
-  const last = (nameMap.get(key) ?? key).slice(-1);
+  const last = getModuleName(key).slice(-1);
   const code = last.charCodeAt(0) - 0xac00;
   if (code >= 0 && code <= 11171) return code % 28 ? '은' : '는';
   return '013678'.includes(last) ? '은' : '는';
@@ -127,6 +115,18 @@ function Card({ items }) {
   const [first] = items;
   const others = items.length > 1 ? ` 외 ${items.length - 1}개 기능` : '';
   const subject = items.length > 1 ? '이 기능들에서' : '이 기능에서';
+  const unreadable = items.filter((item) => item.unreadable);
+  const update =
+    restorable.length > 0
+      ? '리프레셔를 업데이트하거나, 백업을 복원하거나 초기화해 주세요.'
+      : '리프레셔를 업데이트하거나 데이터를 초기화해 주세요.';
+
+  let description = `${subject} 변경한 내용은 저장되지 않습니다. ${update}`;
+  if (unreadable.length === items.length) {
+    description = `너무 오래되었거나 손상되어 설정을 읽지 못했습니다. 기본값으로 동작하며 변경한 내용은 저장되지 않습니다. 초기화하면 다시 저장됩니다.`;
+  } else if (unreadable.length > 0) {
+    description += ` ${listNames(unreadable)}${getTopicParticle(unreadable)} 너무 오래되었거나 손상되어 설정을 읽지 못해 기본값으로 동작하며, 초기화해야 다시 저장됩니다.`;
+  }
 
   return (
     <>
@@ -152,10 +152,7 @@ function Card({ items }) {
           </>
         }
       >
-        {`${subject} 변경한 내용은 저장되지 않습니다. `}
-        {restorable.length > 0
-          ? '리프레셔를 업데이트하거나, 백업을 복원하거나 초기화해 주세요.'
-          : '리프레셔를 업데이트하거나 데이터를 초기화해 주세요.'}
+        {description}
       </NoticeCard>
       {confirmDialog}
     </>
@@ -167,6 +164,7 @@ Card.propTypes = {
     PropTypes.shape({
       key: PropTypes.string.isRequired,
       backupVersion: PropTypes.number,
+      unreadable: PropTypes.bool,
     }),
   ).isRequired,
 };

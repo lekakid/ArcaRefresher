@@ -7,11 +7,17 @@ import { registerModule } from './sync/registry';
  * 저장할 설정이 있는 slice를 만듭니다.
  *
  * 값을 그대로 바꾸는 `$set` 리듀서가 포함되어 있어, 설정 메뉴의 Row에 `name`만 지정하면
- * 리듀서를 따로 작성하지 않아도 됩니다. 설정을 통째로 바꾸는 `$replace`도 포함됩니다.
+ * 리듀서를 따로 작성하지 않아도 됩니다. 설정을 통째로 바꾸는 `$replace`와 제거된 설정을 지우는
+ * `$removeKeys`도 포함됩니다.
  * @param {FeatureInfo} info                모듈 정보
  * @param {Object}      options
  * @param {Object}      options.defaultStorage  저장할 설정의 기본값
- * @param {function}    [options.updater]       데이터 업데이트 함수
+ * @param {Object[]}    [options.migrations]    이전 버전의 저장값을 바꾸는 단계. 순서대로 적습니다.
+ *   `{ from, to, since, sources, migrate }` 형식이며 저장 버전 v가 from <= v < to이면
+ *   `migrate(storage, sources)`의 결과를 버전 to로 씁니다. to를 생략하면 from + 1,
+ *   since는 그 변환을 배포하는 버전입니다. sources는 함께 읽을 다른 저장 키이며,
+ *   storage가 없고 sources만 있으면 storage는 undefined입니다.
+ * @param {number}      [options.minVersion]    변환 없이 읽을 수 있는 버전의 하한. 이보다 낮으면 읽지 않음
  * @param {Object}      [options.initialState]  저장하지 않는 화면 제어용 상태
  * @param {Object}      [options.reducers]      추가 리듀서
  * @param {Object}      [options.sync]          동기화 설정. 없으면 동기화하지 않음
@@ -31,13 +37,23 @@ import { registerModule } from './sync/registry';
  */
 export default function createConfigSlice(
   info,
-  { defaultStorage, updater, initialState, reducers, sync, stats, portable },
+  {
+    defaultStorage,
+    migrations,
+    minVersion,
+    initialState,
+    reducers,
+    sync,
+    stats,
+    portable,
+  },
 ) {
   registerModule({
     id: info.id,
     name: info.name,
     defaultStorage,
-    updater,
+    migrations,
+    minVersion,
     sync,
     stats,
     portable,
@@ -47,7 +63,7 @@ export default function createConfigSlice(
     name: info.id,
     initialState: {
       ...initialState,
-      storage: getValue(info.id, defaultStorage, updater),
+      storage: getValue(info.id, defaultStorage, { migrations, minVersion }),
     },
     reducers: {
       $set(state, action) {
@@ -66,6 +82,12 @@ export default function createConfigSlice(
       $replace(state, action) {
         Object.entries(action.payload).forEach(([key, value]) => {
           if (Object.hasOwn(defaultStorage, key)) state.storage[key] = value;
+        });
+      },
+      // payload는 지울 키 배열. 지금 쓰는 설정은 지우지 않는다.
+      $removeKeys(state, action) {
+        action.payload.forEach((key) => {
+          if (!Object.hasOwn(defaultStorage, key)) delete state.storage[key];
         });
       },
       ...reducers,

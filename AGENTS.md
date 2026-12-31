@@ -55,9 +55,13 @@
 - 저장할 설정은 `state.storage`에, 화면 제어용 상태는 그 바깥에 둔다.
 - `storage`를 바꾸는 리듀서는 이름을 `$`로 시작한다. `$` 액션만 저장되고 다른 탭에 전파된다. 반대로 `storage`를 바꾸지 않는 리듀서에는 `$`를 붙이지 않는다.
 - `$` 액션은 다른 탭에서도 그대로 실행된다. payload는 직렬화 가능한 값만 쓰고, 리듀서에서 DOM이나 현재 탭의 정보를 읽지 않는다.
-- 초기값은 `getValue(info.id, defaultStorage, updater)`로 읽는다. 기본값은 최상위 키만 병합된다.
-- 최상위 키 추가는 `defaultStorage`만 고치면 된다. 기존 데이터의 구조나 의미를 바꾸면 `version`을 올리고 `updater`에 변환을 추가한다.
-- `updater`는 저장값이 없는 경우를 처리하고, 여러 버전을 건너뛴 사용자도 최신 버전까지 차례로 변환해야 한다. 예시는 `Site/Mute/slice.jsx`.
+- 초기값은 `createConfigSlice`가 읽는다. 직접 읽을 때는 `getValue(info.id, defaultStorage)`를 쓴다. 기본값은 최상위 키만 병합된다.
+- 최상위 키 추가는 `defaultStorage`만 고치면 된다. 기존 데이터의 구조나 의미를 바꾸면 `version`을 올리고 `migrations`에 한 단계 올리는 변환과 배포할 버전(`since`)을 추가한다.
+- 변환 함수는 저장소를 직접 읽거나 쓰지 않는다. 모듈 id를 바꾸거나, 기능을 합치거나 나누거나, 다른 모듈의 설정을 가져오면 그 단계의 `sources`에 원래 키를 적는다. 예시는 `Site/Mute/slice.jsx`, `core/ShortKey/slice.jsx`.
+- `sources`로 옮긴 값은 원래 모듈의 `migrations`에서 지우거나 바꾸지 않고 `store/sync/removed.jsx`에만 적는다.
+- 정식 배포하지 않은 단계가 이어지면 `from`과 `to`로 묶어 한 단계로 합친다. 나이틀리로 배포한 중간 버전도 변환할 수 있어야 한다.
+- `since`가 `store/sync/migrate.jsx`의 `MIN_SUPPORTED_VERSION` 이하인 변환은 제거한다. 이 값은 사용자가 정하며, 마이너 버전을 배포하기 전에 약 3개월 전의 버전으로 올릴지 제안한다.
+- 모듈이나 저장하던 설정을 제거하거나 id를 바꾸면 `store/sync/removed.jsx`에 적는다. 적지 않으면 데이터 정리에서 지워지지 않는다.
 
 ## 캐시(IndexedDB)
 

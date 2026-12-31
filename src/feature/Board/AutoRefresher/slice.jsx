@@ -8,33 +8,20 @@ const defaultStorage = {
   progressPos: 'bottom left',
 };
 
-function updater(storage, defaultValue) {
-  // version 0 => 1
-  const version = storage?.version || 0;
-
-  switch (version) {
-    case 0: {
-      if (!storage) return defaultValue;
-
-      // 갱신 시간 설정을 사용 여부로 변환
-      const {
-        countdown,
-        refreshOnArticle = defaultValue.refreshOnArticle,
-        progressPos = defaultValue.progressPos,
-      } = storage;
-
+const migrations = [
+  {
+    from: 0,
+    since: '4.0.0',
+    // 갱신 시간 설정을 사용 여부로 변환
+    migrate({ countdown, refreshOnArticle, progressPos }) {
       return {
-        ...defaultValue,
         enabled: countdown !== 0,
-        refreshOnArticle,
-        progressPos,
+        ...(refreshOnArticle !== undefined && { refreshOnArticle }),
+        ...(progressPos !== undefined && { progressPos }),
       };
-    }
-    default:
-      console.warn('지원하지 않는 버전 데이터입니다.', storage);
-      return defaultValue;
-  }
-}
+    },
+  },
+];
 
 const slice = createConfigSlice(info, {
   defaultStorage,
@@ -42,7 +29,7 @@ const slice = createConfigSlice(info, {
     set: { enabled: '사용', refreshOnArticle: '게시물 조회 중에도 갱신' },
   },
   sync: {},
-  updater,
+  migrations,
 });
 
 export default slice.entry;
