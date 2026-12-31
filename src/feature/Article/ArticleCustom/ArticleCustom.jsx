@@ -15,6 +15,7 @@ import { useLoadChecker } from 'core/LoadChecker';
 import { EVENT_COMMENT_REFRESH } from 'constants/event';
 import store from 'store';
 
+import holdVideo from './func/holdVideo';
 import info from './info';
 
 const PREVIEW_SELECTOR =
@@ -107,16 +108,20 @@ export default function ArticleCustom() {
 
   // 영상 뮤트 해제
   useEffect(() => {
-    if (!article || !unmuteVideo) return;
+    if (!article || !unmuteVideo) return undefined;
 
-    const videoList = article.querySelectorAll(`${ARTICLE_VIDEOS}`);
-    if (!videoList.length) return;
+    const releases = [...article.querySelectorAll(ARTICLE_VIDEOS)].map(
+      (video) => {
+        // 이용자가 소리를 켜고 보는 영상은 멈추지 않는다.
+        const watching = !video.paused && !video.muted;
+        const release = watching ? undefined : holdVideo(video);
+        video.volume = 0.5;
+        video.muted = false;
+        return release;
+      },
+    );
 
-    videoList.forEach((video) => {
-      video.autoplay = false;
-      video.volume = 0.5;
-      video.muted = false;
-    });
+    return () => releases.forEach((release) => release?.());
   }, [article, unmuteVideo]);
 
   // 스포일러 경고 무시

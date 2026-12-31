@@ -13,6 +13,17 @@ export function releaseDocument(target) {
   target.querySelectorAll('audio, video').forEach((e) => e.remove());
 }
 
+/**
+ * 글자를 입력하는 요소인지 확인한다.
+ * Chrome에서 채널 위키의 편집기는 contenteditable 없이 EditContext로 입력을 받는다.
+ */
+export function isTextField(element) {
+  return (
+    element.matches('input, textarea, [contenteditable]') ||
+    !!element.editContext
+  );
+}
+
 export function serializeText(rootElement) {
   try {
     const result = [...rootElement.childNodes]

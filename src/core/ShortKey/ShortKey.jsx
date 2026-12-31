@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux';
 
 import { useOpenState } from 'core/ConfigMenu/hooks';
 import { useContent } from 'core/ContentCollector';
+import { isTextField } from 'func/dom';
 import { markUsed } from 'store/usage';
 
 import useArcaShortKeyBlocker from './useArcaShortKeyBlocker';
@@ -46,7 +47,7 @@ export default function ShortKey() {
       if (isInModal(e)) return true;
 
       // 검색창 등 텍스트 입력칸 (막을 경우 게시물 에디터 등의 일부 동작을 방해함)
-      if (e.target.matches('input, textarea, [contenteditable]')) return false;
+      if (isTextField(e.target)) return false;
 
       // 단축키로서 사용을 허용하지 않는 키 (1~9 채널 단축키 사용 허용)
       if (keyFilter.test(e.code)) return false;
@@ -58,7 +59,7 @@ export default function ShortKey() {
       if (isInModal(e)) return;
 
       // 검색창 등 텍스트 입력칸
-      if (e.target.matches('input, textarea, [contenteditable]')) return;
+      if (isTextField(e.target)) return;
 
       // 조합키를 사용하는 경우
       if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) return;

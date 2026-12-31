@@ -45,7 +45,7 @@ function ArticleCustom() {
         <SwitchRow
           divider
           primary="모든 동영상 뮤트 해제"
-          secondary="첫 영상을 직접 재생해야 합니다."
+          secondary="영상이 자동으로 재생되지 않습니다."
           name="unmuteVideo"
         />
         <SwitchRow

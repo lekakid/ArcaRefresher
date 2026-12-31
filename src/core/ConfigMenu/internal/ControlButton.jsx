@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 
 import { NAV_CONTROL, NAV_CONTROL_SITE_CONFIG } from 'constants/selector';
 import { useLoadChecker } from 'core/LoadChecker';
+import { isTextField } from 'func/dom';
 
 import controlEl from './controlEl';
 import RefresherIcon from './RefresherIcon';
@@ -32,7 +33,7 @@ export default function ControlButton() {
         controlEl.parentElement
       )
         return;
-      if (e.target.matches('input, textarea, [contenteditable]')) return;
+      if (isTextField(e.target)) return;
 
       dispatch(setOpen(true));
     };
