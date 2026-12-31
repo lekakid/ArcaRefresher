@@ -3,6 +3,8 @@ import { flushSync } from 'react-dom';
 import PropTypes from 'prop-types';
 import { ListItemIcon, MenuItem, Typography } from '@mui/material';
 
+import { KeyIcon } from 'components';
+
 import { MenuContext } from '../hooks/useContextMenu';
 
 /**
@@ -48,27 +50,11 @@ function ContextMenuItem({
         {primary}
       </Typography>
       {keyLabel && (
-        <Typography
+        <KeyIcon
           aria-hidden
-          variant="caption"
-          sx={{
-            display: 'flex',
-            flexShrink: 0,
-            alignItems: 'center',
-            justifyContent: 'center',
-            minWidth: 22,
-            height: 22,
-            marginLeft: 3,
-            border: 1,
-            borderBottomWidth: 2,
-            borderColor: 'divider',
-            borderRadius: '4px',
-            color: 'text.secondary',
-            fontWeight: 500,
-          }}
-        >
-          {keyLabel}
-        </Typography>
+          title={keyLabel}
+          sx={{ marginLeft: 3, marginRight: 0 }}
+        />
       )}
     </MenuItem>
   );

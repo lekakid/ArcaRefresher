@@ -1,28 +1,40 @@
 import PropTypes from 'prop-types';
-import { Paper } from '@mui/material';
+import { Typography } from '@mui/material';
 
-function KeyIcon({ title }) {
+function KeyIcon({ title, sx, ...props }) {
   return (
-    <Paper
-      sx={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        minWidth: 24,
-        height: 24,
-        paddingX: 0.5,
-        marginX: 1,
-        backgroundColor: 'primary.main',
-        color: 'primary.contrastText',
-      }}
+    <Typography
+      component="span"
+      variant="caption"
+      {...props}
+      sx={[
+        {
+          display: 'flex',
+          flexShrink: 0,
+          alignItems: 'center',
+          justifyContent: 'center',
+          minWidth: 22,
+          height: 22,
+          paddingX: '5px',
+          marginX: 1,
+          border: '1px solid currentColor',
+          borderBottomWidth: 2,
+          borderRadius: '4px',
+          color: 'text.secondary',
+          fontWeight: 500,
+          whiteSpace: 'nowrap',
+        },
+        ...(Array.isArray(sx) ? sx : [sx]),
+      ]}
     >
       {title}
-    </Paper>
+    </Typography>
   );
 }
 
 KeyIcon.propTypes = {
   title: PropTypes.string,
+  sx: PropTypes.oneOfType([PropTypes.object, PropTypes.array, PropTypes.func]),
 };
 
 export default KeyIcon;
