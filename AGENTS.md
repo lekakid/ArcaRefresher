@@ -68,6 +68,13 @@
 - 모듈은 더 이상 쓰지 않는 자기 캐시를 직접 지운다.
 - 값의 구조를 바꾸면 키에 버전을 붙이고(`v2:키`) 이전 키를 지운다. DB 버전은 올리지 않는다.
 
+## 사용 통계
+
+- 동의한 이용자가 익명으로 보내는 항목은 `createConfigSlice`의 `stats` 옵션에 적는다. 형식은 그 함수의 주석을 따르고, 사용 기록은 `ContextMenuItem`의 `usage`나 `store/usage`의 `markUsed`로 남긴다.
+- 항목을 추가하거나 바꾸기 전에 사용자에게 확인받는다. 이용자가 입력한 값, 개수, 횟수, 시각, 대상은 보내지 않는다.
+- 배포한 항목의 키는 바꾸거나 다른 의미로 다시 쓰지 않는다. 항목을 바꾸면 저장소 옆 `ArcaRefresher-server`의 `stats/src/validate.js` 형식에 맞는지 확인하고, 대시보드 이름표도 고쳐야 한다고 보고에 적는다.
+- 빌드본은 실제 서버로 보내므로 확인할 때 '보내기'에 동의하지 않는다.
+
 ## 사이트 연동
 
 - 여러 곳에서 쓰는 선택자는 `constants/selector.jsx`에 두고 재사용한다.
@@ -77,7 +84,7 @@
 - 이용자 식별은 `func/user`의 `ArcaUser`, 채널과 게시물 정보는 `useContent`를 쓴다.
 - GM API는 `$`에서 import한다. `@grant`는 빌드할 때 자동으로 추가된다.
 - 외부 요청은 `func/http`의 `request`를 쓰고, 새 도메인은 `userscript.meta.js`의 `connect`에 추가한다.
-- 공지는 저장소 옆 `ArcaRefresher-server`의 `public/v1/notices.json`에 쓰고 `pnpm run send`로 보낸다. 이용자에게 바로 공개되므로 보내기 전에 사용자에게 확인받는다. 형식을 바꾸면 `system/Announcement/func/notice.jsx`와 서버의 `scripts/check.js`를 함께 고친다.
+- 공지는 사용자가 서버 대시보드에서 직접 보낸다. 에이전트는 보내지 않고 문구만 제안한다. 형식을 바꾸면 `system/Announcement/func/notice.jsx`와 저장소 옆 `ArcaRefresher-server`의 `scripts/check.js`를 함께 고친다.
 - 이미지 주소의 `expires`와 `key`는 파일 경로마다 한 쌍으로 발급되며, 게시물 이미지는 약 60분 뒤 만료되어 410을 받는다. 표시용, 원본, 썸네일은 경로와 `key`가 서로 다를 수 있으므로 섞어 쓰지 않는다. 이미지를 받을 때는 `func/download`의 `downloadBlob`에 `func/imageUrl`의 `createUrlRefresher`를 연결한다.
 - 게시물, 댓글, 디코딩 결과 등 외부에서 온 문자열을 `innerHTML`로 넣지 않는다. 텍스트로 넣거나, 요소가 필요하면 `createElement`와 `textContent`로 만든다. 예시는 `Article/Base64/func/replaceText.jsx`.
 
