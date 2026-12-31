@@ -12,6 +12,10 @@ export const SYNC_EXCLUDED_KEY = '__SYNC_EXCLUDED__';
 export const MODIFIED_AT_KEY = '__MODIFIED_AT__';
 // 자동 동기화 상태. 없으면 꺼진 것이다.
 export const SYNC_AUTO_KEY = '__SYNC_AUTO__';
+// 지난번에 통계를 보낸 뒤 쓴 기능
+export const USAGE_KEY = '__USAGE__';
+// 통계를 마지막으로 보낸 날짜와 아직 보내지 못한 보고의 번호
+export const USAGE_REPORT_KEY = '__USAGE_REPORT__';
 
 const LOCAL_KEYS = [
   INSTALL_ID_KEY,
@@ -20,6 +24,8 @@ const LOCAL_KEYS = [
   SYNC_EXCLUDED_KEY,
   MODIFIED_AT_KEY,
   SYNC_AUTO_KEY,
+  USAGE_KEY,
+  USAGE_REPORT_KEY,
 ];
 
 /**

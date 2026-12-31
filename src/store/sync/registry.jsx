@@ -3,10 +3,27 @@
 const modules = new Map();
 
 /**
- * 모듈을 등록합니다. sync가 없는 모듈은 동기화하지 않습니다.
+ * 모듈을 등록합니다. sync가 없는 모듈은 동기화하지 않고, stats가 없는 모듈은 통계에 넣지 않습니다.
+ * portable이 false인 모듈은 설정 파일로 내보내거나 가져오지 않습니다.
  */
-export function registerModule({ id, defaultStorage, updater, sync }) {
-  modules.set(id, { id, defaultStorage, updater, sync });
+export function registerModule({
+  id,
+  name,
+  defaultStorage,
+  updater,
+  sync,
+  stats,
+  portable = true,
+}) {
+  modules.set(id, {
+    id,
+    name,
+    defaultStorage,
+    updater,
+    sync,
+    stats,
+    portable,
+  });
 }
 
 export function getModules() {

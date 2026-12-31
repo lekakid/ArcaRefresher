@@ -200,14 +200,49 @@ function ImageSearch() {
 
   // 단축키 번호는 메뉴에 보이는 순서대로 매긴다.
   const sites = [
-    { visible: showGoogle, label: 'Google', handler: handleGoogle },
-    { visible: showYandex, label: 'Yandex', handler: handleYandex },
-    { visible: showSauceNao, label: 'SauceNao', handler: handleSauceNao },
-    { visible: showIqdb, label: 'IQDB', handler: handleIqdb },
-    { visible: showAscii2D, label: 'Ascii2D', handler: handleAscii2D },
-    { visible: showTraceMoe, label: 'TraceMoe', handler: handleTraceMoe },
-    { visible: showImgOps, label: 'ImgOps', handler: handleImgOps },
-    { visible: showTinEye, label: 'TinEye', handler: handleTinEye },
+    {
+      visible: showGoogle,
+      key: 'google',
+      label: 'Google',
+      handler: handleGoogle,
+    },
+    {
+      visible: showYandex,
+      key: 'yandex',
+      label: 'Yandex',
+      handler: handleYandex,
+    },
+    {
+      visible: showSauceNao,
+      key: 'saucenao',
+      label: 'SauceNao',
+      handler: handleSauceNao,
+    },
+    { visible: showIqdb, key: 'iqdb', label: 'IQDB', handler: handleIqdb },
+    {
+      visible: showAscii2D,
+      key: 'ascii2d',
+      label: 'Ascii2D',
+      handler: handleAscii2D,
+    },
+    {
+      visible: showTraceMoe,
+      key: 'tracemoe',
+      label: 'TraceMoe',
+      handler: handleTraceMoe,
+    },
+    {
+      visible: showImgOps,
+      key: 'imgops',
+      label: 'ImgOps',
+      handler: handleImgOps,
+    },
+    {
+      visible: showTinEye,
+      key: 'tineye',
+      label: 'TinEye',
+      handler: handleTinEye,
+    },
   ].filter(({ visible }) => visible);
 
   if (!data) return null;
@@ -216,15 +251,17 @@ function ImageSearch() {
       <ContextMenuItem
         icon={<PhotoLibraryIcon />}
         primary="모든 사이트로 검색"
+        usage={[info.id, 'all']}
         shortKey="KeyA"
         onClick={handleAllOpen}
       />
-      {sites.map(({ label, handler }, index) => (
+      {sites.map(({ key, label, handler }, index) => (
         <ContextMenuItem
           key={label}
           icon={<ImageSearchIcon />}
           primary={`${label} 검색`}
           shortKey={`Digit${index + 1}`}
+          usage={[info.id, key]}
           onClick={handler}
         />
       ))}

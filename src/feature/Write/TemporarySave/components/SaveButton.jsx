@@ -7,6 +7,7 @@ import SaveIcon from '@mui/icons-material/Save';
 
 import { useSnackbarAlert } from 'core/SnackbarAlert';
 import { isSaveBlocked, subscribeSaveBlocked } from 'store/storage';
+import { markUsed } from 'store/usage';
 
 import { $addArticle, setCurrentSlot } from '../slice';
 import info from '../info';
@@ -30,6 +31,7 @@ function SaveButton({ editor, saveAs = false, ...btnPropsFromGroup }) {
     const slot = saveAs ? timestamp : currentSlot || timestamp;
     if (!currentSlot) dispatch(setCurrentSlot(slot));
     dispatch($addArticle({ slot, title, content }));
+    markUsed(info.id, 'save');
     setSnack({ type: 'success', msg: '저장했습니다.' });
   }, [currentSlot, dispatch, editor, saveAs, setSnack]);
 

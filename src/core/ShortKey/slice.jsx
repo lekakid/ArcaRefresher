@@ -43,6 +43,26 @@ migrateLegacyStorage();
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  stats: {
+    set: { enabled: '사용' },
+    has: { customKey: ['바꾼 키', ({ keyTable }) => keyTable.length > 0] },
+    use: {
+      comment: '댓글 목록/입력창으로 이동',
+      recommend: '게시물 추천',
+      scrap: '게시물 스크랩',
+      write: '글 작성',
+      prevCategory: '이전 카테고리',
+      nextCategory: '다음 카테고리',
+      prev: '이전 글/게시판 이전 페이지',
+      next: '다음 글/게시판 다음 페이지',
+      goBoard: '게시물 조회 직전으로/검색 첫 페이지로/검색 조건 해제',
+      goBest: '개념글 페이지 토글',
+      refresh: '새로고침',
+      moveTop: '가장 위로 스크롤',
+      prevChannel: '이전 구독 채널',
+      nextChannel: '다음 구독 채널',
+    },
+  },
   sync: { rules: { keyTable: list('action') } },
   reducers: {
     $setKey(state, action) {

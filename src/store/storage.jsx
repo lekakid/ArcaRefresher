@@ -83,7 +83,12 @@ export function deleteValue(key) {
  */
 export function exportValues() {
   flushPendingWrites();
-  const keys = GM_listValues().filter((key) => !isLocalKey(key));
+  const excluded = getModules()
+    .filter(({ portable }) => !portable)
+    .map(({ id }) => id);
+  const keys = GM_listValues().filter(
+    (key) => !isLocalKey(key) && !excluded.includes(key),
+  );
 
   const data = keys.reduce(
     (acc, key) => ({ ...acc, [key]: GM_getValue(key) }),

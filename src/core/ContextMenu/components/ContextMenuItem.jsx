@@ -4,6 +4,7 @@ import PropTypes from 'prop-types';
 import { ListItemIcon, MenuItem, Typography } from '@mui/material';
 
 import { KeyIcon } from 'components';
+import { markUsed } from 'store/usage';
 
 import { MenuContext } from '../hooks/useContextMenu';
 
@@ -15,6 +16,7 @@ import { MenuContext } from '../hooks/useContextMenu';
  * @param {string} [props.shortKey]         메뉴가 열려 있을 때 항목을 실행할 키의
  *   e.code 값(예: 'KeyC', 'Digit1'). 한 메뉴에 함께 나오는 항목끼리 겹치면 안 됩니다.
  * @param {boolean} [props.disabled]        true면 클릭과 단축키로 실행할 수 없습니다.
+ * @param {string[]} [props.usage]          실행하면 사용을 기록할 [모듈 id, stats.use의 키]
  * @param {() => void} props.onClick        실행할 동작
  */
 function ContextMenuItem({
@@ -22,6 +24,7 @@ function ContextMenuItem({
   primary,
   shortKey,
   disabled = false,
+  usage,
   onClick,
 }) {
   const { closeMenu } = useContext(MenuContext);
@@ -33,6 +36,7 @@ function ContextMenuItem({
     // 메뉴가 열린 채로 창을 열면 창이 메뉴의 disableScrollLock을 이어받아
     // 뒤 페이지가 스크롤된다. 메뉴를 먼저 완전히 닫는다.
     flushSync(closeMenu);
+    if (usage) markUsed(...usage);
     onClick();
   };
 
@@ -65,6 +69,7 @@ ContextMenuItem.propTypes = {
   primary: PropTypes.node,
   shortKey: PropTypes.string,
   disabled: PropTypes.bool,
+  usage: PropTypes.arrayOf(PropTypes.string),
   onClick: PropTypes.func.isRequired,
 };
 

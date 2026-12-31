@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 
+import { markUsed } from 'store/usage';
+
 import { encode } from './func/base64';
 import info from './info';
 
@@ -28,6 +30,7 @@ function Cipher() {
             value.substring(0, selectionStart) +
             encode(content) +
             value.substring(selectionEnd);
+          if (content) markUsed(info.id, 'encode');
           return;
         }
 
@@ -54,6 +57,7 @@ function Cipher() {
         const encoded = encode(content);
 
         const range = selection.getRangeAt(0);
+        if (content) markUsed(info.id, 'encode');
         if (selection.type === 'Range') {
           if (
             range.commonAncestorContainer.parentElement.matches('a') &&

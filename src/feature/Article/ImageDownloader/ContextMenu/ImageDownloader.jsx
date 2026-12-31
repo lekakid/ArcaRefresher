@@ -76,6 +76,7 @@ function ImageDownloader() {
       <ContextMenuItem
         icon={<AssignmentIcon />}
         primary={`클립보드로 복사${copyNote}`}
+        usage={[info.id, 'copy']}
         shortKey="KeyC"
         disabled={zipBusy || copying}
         onClick={handleClipboard}
@@ -83,6 +84,7 @@ function ImageDownloader() {
       <ContextMenuItem
         icon={<GetAppIcon />}
         primary={zipBusy ? `이미지 저장${ZIP_NOTE}` : '이미지 저장'}
+        usage={[info.id, 'save']}
         shortKey="KeyS"
         disabled={zipBusy}
         onClick={handleDownload}
@@ -90,6 +92,7 @@ function ImageDownloader() {
       <ContextMenuItem
         icon={<ImageIcon />}
         primary="이미지 주소 복사"
+        usage={[info.id, 'copyUrl']}
         shortKey="KeyD"
         onClick={handleCopyURL}
       />

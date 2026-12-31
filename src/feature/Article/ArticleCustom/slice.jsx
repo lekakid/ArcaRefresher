@@ -41,6 +41,13 @@ function updater(storage, defaultValue) {
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  stats: {
+    set: {
+      ignoreSpoilerFilter: '스포일러 경고 무시',
+      removeBlur: '블러 제거',
+      ignoreExternalLinkWarning: '외부 링크 오픈 시 경고 무시',
+    },
+  },
   updater,
   sync: {},
 });

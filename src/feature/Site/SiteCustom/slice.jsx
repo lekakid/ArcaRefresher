@@ -31,6 +31,9 @@ const defaultStorage = {
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  stats: {
+    set: { fontSizeEnabled: '사이트 전체 폰트 크기 설정' },
+  },
   sync: {},
   reducers: {
     // 모양

@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux';
 
 import { useOpenState } from 'core/ConfigMenu/hooks';
 import { useContent } from 'core/ContentCollector';
+import { markUsed } from 'store/usage';
 
 import useArcaShortKeyBlocker from './useArcaShortKeyBlocker';
 import { actionList } from './actionList';
@@ -73,7 +74,10 @@ export default function ShortKey() {
         page,
         ({ action }) => !!getHandler(action),
       );
-      if (target) getHandler(target.action)(e);
+      if (!target) return;
+
+      markUsed(info.id, target.action.split('/')[1]);
+      getHandler(target.action)(e);
     };
 
     document.addEventListener('keydown', eventListener);

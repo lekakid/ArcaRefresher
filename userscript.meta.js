@@ -19,6 +19,7 @@ const common = {
     'oauth2.googleapis.com',
     'www.googleapis.com',
     'arca-refresher-notice.lekakid.workers.dev',
+    'arca-refresher-stats.lekakid.workers.dev',
   ],
   noframes: true,
   'run-at': 'document-start',

@@ -61,6 +61,28 @@ function normalize(storage) {
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  stats: {
+    set: { enabled: '사용' },
+    has: {
+      image: [
+        '저장한 자짤',
+        ({ imgList }) =>
+          Object.values(imgList).some((images) => images.length > 0),
+      ],
+      folder: [
+        '직접 만든 폴더',
+        ({ imgList, channelFolders }) =>
+          Object.keys(imgList).some(
+            (name) => name !== '_shared_' && !channelFolders.includes(name),
+          ),
+      ],
+      channelFolder: [
+        '채널 폴더',
+        ({ imgList, channelFolders }) =>
+          channelFolders.some((name) => Object.hasOwn(imgList, name)),
+      ],
+    },
+  },
   sync: {
     exclude: ['firstLoad'],
     rules: {

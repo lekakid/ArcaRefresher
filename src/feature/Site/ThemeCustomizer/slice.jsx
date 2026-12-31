@@ -1,4 +1,5 @@
 import createConfigSlice from 'store/createConfigSlice';
+import channelNameInfo from 'core/ChannelName/info';
 import { map, record } from 'store/sync/rules';
 
 import { applyChanges, readDraft } from './func/draft';
@@ -96,6 +97,20 @@ function normalize(storage) {
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  stats: {
+    set: { enabled: '사용' },
+    has: {
+      theme: ['만든 테마', ({ theme }) => Object.keys(theme).length > 0],
+      // 이름이 채널 slug와 같은 테마는 그 채널에 적용된다
+      channelTheme: [
+        '채널 전용 테마',
+        ({ theme }, state) =>
+          Object.keys(theme).some((name) =>
+            Object.hasOwn(state[channelNameInfo.id].names, name),
+          ),
+      ],
+    },
+  },
   sync: {
     // 화면 크기는 기기마다 다르다.
     exclude: ['panel'],

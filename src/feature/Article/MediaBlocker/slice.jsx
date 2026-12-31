@@ -30,6 +30,12 @@ function updater(storage, defaultValue) {
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  stats: {
+    set: {
+      blockAll: '모든 게시물의 이미지 차단',
+      blockModerated: '삭제·신고된 게시물 이미지 차단',
+    },
+  },
   updater,
   sync: {},
 });

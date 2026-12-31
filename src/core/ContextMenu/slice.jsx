@@ -11,6 +11,14 @@ const defaultStorage = {
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  stats: {
+    set: {
+      interactionType: [
+        '메뉴 호출 방식',
+        { r: 'R Click', sr: 'Shift + R Click', cr: 'Ctrl + R Click' },
+      ],
+    },
+  },
   sync: {},
   initialState: {
     mousePos: null,

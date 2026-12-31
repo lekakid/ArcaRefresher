@@ -69,6 +69,41 @@ function updater(storage, defaultValue) {
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  stats: {
+    set: {
+      contextRange: [
+        '우클릭 메뉴 호출 범위',
+        { articleItem: '게시글', nickname: '닉네임' },
+      ],
+      hideUserAd: '이용자 광고 숨김',
+      hideServiceNotice: '서비스 공지사항 숨김',
+      hideNoPermission: '운영 관련(권한 없음) 숨김',
+      muteAllEmot: '모든 아카콘 뮤트',
+    },
+    has: {
+      user: ['뮤트한 이용자', ({ user }) => user.length > 0],
+      keyword: ['뮤트한 키워드', ({ keyword }) => keyword.length > 0],
+      channel: ['뮤트한 채널', ({ channel }) => channel.length > 0],
+      // 하나씩 해제하면 빈 묶음이 남는다
+      emoticon: [
+        '뮤트한 아카콘',
+        ({ emoticon }) =>
+          Object.values(emoticon).some(
+            ({ bundle, url }) => bundle?.length > 0 || url?.length > 0,
+          ),
+      ],
+      // 해제해도 false인 설정이 남는다
+      category: [
+        '뮤트한 카테고리',
+        ({ category }) =>
+          Object.values(category).some((channel) =>
+            Object.values(channel).some(
+              (config) => config?.mutePreview || config?.muteArticle,
+            ),
+          ),
+      ],
+    },
+  },
   sync: {
     rules: {
       user: set,

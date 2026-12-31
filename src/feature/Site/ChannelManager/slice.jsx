@@ -31,6 +31,9 @@ function normalize(storage) {
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  stats: {
+    set: { enabled: '사용' },
+  },
   sync: {
     rules: {
       groupList: set,

@@ -31,6 +31,8 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import DoneIcon from '@mui/icons-material/Done';
 import EditIcon from '@mui/icons-material/Edit';
 
+import { markUsed } from 'store/usage';
+
 import { $removeArticles, setCurrentSlot, $set } from '../slice';
 import info from '../info';
 
@@ -147,6 +149,7 @@ function LoadTable({ editor, open, onClose }) {
 
       editor.content.html.set(content);
       editor.content.events.trigger('contentChanged');
+      markUsed(info.id, 'load');
       // eslint-disable-next-line react-hooks/immutability
       if (importTitle) editor.title.value = title;
 

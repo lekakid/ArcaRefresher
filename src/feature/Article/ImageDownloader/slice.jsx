@@ -24,6 +24,18 @@ export const isPending = (save) =>
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  stats: {
+    set: {
+      enabled: '다운로더 사용',
+      downloadOrigin: '다운로드 시 원본 이미지 다운로드',
+    },
+    use: {
+      bulk: '일괄 다운로드',
+      save: '이미지 저장',
+      copy: '클립보드로 복사',
+      copyUrl: '이미지 주소 복사',
+    },
+  },
   sync: {},
   initialState: {
     open: false,

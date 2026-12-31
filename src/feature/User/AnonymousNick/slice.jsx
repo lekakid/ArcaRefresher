@@ -41,6 +41,9 @@ const defaultStorage = {
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  stats: {
+    use: { toggle: '익명화 켜기' },
+  },
   sync: {},
   initialState: {
     show: false,

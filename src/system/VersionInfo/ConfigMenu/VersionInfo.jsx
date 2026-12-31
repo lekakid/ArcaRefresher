@@ -6,8 +6,14 @@ import CampaignIcon from '@mui/icons-material/Campaign';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import HelpIcon from '@mui/icons-material/Help';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import VisibilityIcon from '@mui/icons-material/Visibility';
 
-import { ConfigSection, BaseRow, SelectRow } from 'core/ConfigMenu/components';
+import {
+  ConfigSection,
+  BaseRow,
+  SelectRow,
+  SwitchRow,
+} from 'core/ConfigMenu/components';
 import { StartTimingNotice } from 'core/StartTiming/component';
 import {
   getFullName,
@@ -15,6 +21,11 @@ import {
   useInstances,
 } from 'system/SingleInstance/instances';
 import { openDialog as openAnnouncement } from 'system/Announcement/slice';
+import usageInfo from 'system/UsageStats/info';
+import {
+  $set as $setUsage,
+  openDialog as openUsagePreview,
+} from 'system/UsageStats/slice';
 import { ConfirmDialog, useAsk } from 'components';
 import { COMMENT_LOSS_WARNING, isWritingComment } from 'func/comment';
 
@@ -28,6 +39,9 @@ function VersionInfo() {
 
   const { lastVersion, checkedVersion, notiLevel } = useSelector(
     (state) => state[info.id].storage,
+  );
+  const sendUsage = useSelector(
+    (state) => state[usageInfo.id].storage.send === true,
   );
   const instances = useInstances();
   const [confirm, confirmDialog] = useAsk(ConfirmDialog);
@@ -76,6 +90,15 @@ function VersionInfo() {
 
   const handleAnnouncement = useCallback(() => {
     dispatch(openAnnouncement());
+  }, [dispatch]);
+
+  const setSendUsage = useCallback(
+    (value) => $setUsage({ key: 'send', value }),
+    [],
+  );
+
+  const handleUsagePreview = useCallback(() => {
+    dispatch(openUsagePreview());
   }, [dispatch]);
 
   const handleVisitChannel = useCallback(() => {
@@ -130,6 +153,20 @@ function VersionInfo() {
             ))}
           </SelectRow>
         )}
+      </ConfigSection>
+      <ConfigSection title="사용 통계">
+        <SwitchRow
+          divider
+          primary="보내기"
+          value={sendUsage}
+          action={setSendUsage}
+        />
+        <BaseRow
+          header={<ListItemText primary="보낼 내용" />}
+          onClick={handleUsagePreview}
+        >
+          <VisibilityIcon />
+        </BaseRow>
       </ConfigSection>
       <ConfigSection title="문의">
         <BaseRow

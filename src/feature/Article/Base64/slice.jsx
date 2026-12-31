@@ -10,6 +10,10 @@ const defaultStorage = {
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  stats: {
+    set: { enabled: '사용', autoDecode: '자동 복호화' },
+    use: { popup: '복사한 코드 풀기', encode: '인코딩' },
+  },
   sync: {},
   initialState: {
     temporaryDisabled: false,

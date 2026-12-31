@@ -59,6 +59,7 @@ function BoardCustom() {
       <ContextMenuItem
         icon={<OpenInNewIcon />}
         primary="새 창으로 열기"
+        usage={[info.id, 'openNew']}
         shortKey="KeyT"
         onClick={handleOpen}
       />
@@ -66,6 +67,7 @@ function BoardCustom() {
         <ContextMenuItem
           icon={<BookmarkIcon />}
           primary="게시물 스크랩"
+          usage={[info.id, 'scrap']}
           shortKey="KeyS"
           onClick={handleScrap}
         />

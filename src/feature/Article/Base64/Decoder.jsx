@@ -10,6 +10,7 @@ import {
 } from 'constants/selector';
 import { EVENT_COMMENT_REFRESH } from 'constants/event';
 import { useLoadChecker } from 'core/LoadChecker';
+import { markUsed } from 'store/usage';
 
 import { FOREGROUND, open } from 'func/window';
 import { decode } from './func/base64';
@@ -159,11 +160,13 @@ function Decoder() {
   };
 
   const handleUrlOpen = () => {
+    markUsed(info.id, 'popup');
     open(toHref(decodeResult.text), FOREGROUND);
     setDecodeResult(undefined);
   };
 
   const handleCopy = () => {
+    markUsed(info.id, 'popup');
     navigator.clipboard.writeText(decodeResult.text);
     setDecodeResult(undefined);
   };

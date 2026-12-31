@@ -4,6 +4,7 @@ import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
 import { ARTICLE_USER_INFO } from 'constants/selector';
 import { ContextMenuItem } from 'core/ContextMenu/components';
 import { useContextMenu } from 'core/ContextMenu/hooks';
+import { markUsed } from 'store/usage';
 
 import { toggleShow } from '../slice';
 import info from '../info';
@@ -23,7 +24,11 @@ function AnonymousNick() {
       icon={<PeopleAltOutlinedIcon />}
       primary={show ? '익명화 해제' : '익명화'}
       shortKey="KeyN"
-      onClick={() => dispatch(toggleShow())}
+      onClick={() => {
+        // 켤 때만 기록한다
+        if (!show) markUsed(info.id, 'toggle');
+        dispatch(toggleShow());
+      }}
     />
   );
 }

@@ -9,6 +9,9 @@ const defaultStorage = {
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  stats: {
+    set: { categoryAlign: '카테고리 모양 수정' },
+  },
   sync: {},
 });
 

@@ -8,6 +8,9 @@ const defaultStorage = {
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  stats: {
+    use: { open: 'EXIF 뷰어 열기' },
+  },
   sync: {},
 });
 

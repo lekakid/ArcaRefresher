@@ -71,6 +71,21 @@ function formatUpdater(storage, defaultValue) {
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  stats: {
+    set: {
+      contextRange: [
+        '우클릭 메뉴 호출 범위',
+        { articleItem: '게시글', nickname: '닉네임' },
+      ],
+    },
+    has: {
+      memo: [
+        '남긴 메모',
+        ({ memo }) =>
+          Object.values(memo).some((item) => !!(item?.msg || item?.color)),
+      ],
+    },
+  },
   sync: { rules: { memo: map() } },
   updater: formatUpdater,
   initialState: {

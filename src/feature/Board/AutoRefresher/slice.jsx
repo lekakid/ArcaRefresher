@@ -38,6 +38,9 @@ function updater(storage, defaultValue) {
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  stats: {
+    set: { enabled: '사용', refreshOnArticle: '게시물 조회 중에도 갱신' },
+  },
   sync: {},
   updater,
 });

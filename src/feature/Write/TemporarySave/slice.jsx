@@ -12,6 +12,10 @@ const defaultStorage = {
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  stats: {
+    set: { enabled: '사용' },
+    use: { save: '직접 저장', load: '불러오기' },
+  },
   // 작성 중인 글은 올리지 않는다.
   sync: { exclude: ['tempArticleList'] },
   initialState: {

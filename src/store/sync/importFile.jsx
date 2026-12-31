@@ -82,7 +82,8 @@ export function readImportFile(text) {
   const modules = {};
   const failed = [];
   registered.forEach((module) => {
-    const { id } = module;
+    const { id, portable } = module;
+    if (!portable) return;
     if (!Object.hasOwn(data, id) || !isObject(data[id])) return;
 
     const entry = convertEntry(module, data[id], data);

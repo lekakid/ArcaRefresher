@@ -23,6 +23,19 @@ const defaultStorage = {
 
 const slice = createConfigSlice(info, {
   defaultStorage,
+  stats: {
+    use: {
+      google: 'Google 검색',
+      yandex: 'Yandex 검색',
+      saucenao: 'SauceNao 검색',
+      iqdb: 'IQDB 검색',
+      ascii2d: 'Ascii2D 검색',
+      tracemoe: 'TraceMoe 검색',
+      imgops: 'ImgOps 검색',
+      tineye: 'TinEye 검색',
+      all: '모든 사이트로 검색',
+    },
+  },
   sync: {},
 });
 

@@ -18,13 +18,30 @@ import { registerModule } from './sync/registry';
  * @param {string[]}    [options.sync.exclude]  동기화하지 않는 키
  * @param {Object}      [options.sync.rules]    키별 병합 규칙. 없는 키는 통째로 비교
  * @param {function}    [options.sync.normalize] 병합 결과의 어긋난 참조를 고치는 함수
+ * @param {Object}      [options.stats]         동의한 이용자가 익명으로 보내는 통계 항목. 적지 않은 것은
+ *   보내지 않으며, 여기 적은 이름은 '보낼 내용' 창에 보입니다. 이용자가 입력한 값은 넣지 않습니다.
+ * @param {Object}      [options.stats.set]     저장 키별 이름. 켬/끔이면 문자열, 선택지면
+ *   `[이름, { 저장값: 선택지 이름 }]`. 선택지에 없는 값은 보내지 않습니다.
+ * @param {Object}      [options.stats.has]     키별 `[이름, (storage, state) => boolean]`.
+ *   만들어 둔 것이 있는지만 보냅니다.
+ * @param {Object}      [options.stats.use]     키별 이름. `store/usage`의 `markUsed`로 기록합니다.
+ * @param {boolean}     [options.portable]      false면 설정 파일로 내보내거나 가져오지 않습니다.
+ *   이용자가 이 브라우저에서 직접 답해야 하는 동의에 씁니다.
  * @return {{ actions: Object, entry: Array }}  액션과 스토어 등록 정보
  */
 export default function createConfigSlice(
   info,
-  { defaultStorage, updater, initialState, reducers, sync },
+  { defaultStorage, updater, initialState, reducers, sync, stats, portable },
 ) {
-  registerModule({ id: info.id, defaultStorage, updater, sync });
+  registerModule({
+    id: info.id,
+    name: info.name,
+    defaultStorage,
+    updater,
+    sync,
+    stats,
+    portable,
+  });
 
   const slice = createSlice({
     name: info.id,

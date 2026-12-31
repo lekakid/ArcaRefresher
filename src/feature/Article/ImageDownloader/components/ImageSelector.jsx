@@ -23,6 +23,7 @@ import {
   ARTICLE_GIFS,
   ARTICLE_IMAGES,
 } from 'constants/selector';
+import { markUsed } from 'store/usage';
 
 import EmoticonInfo from '../func/EmoticonInfo';
 import ImageInfo from '../func/ImageInfo';
@@ -124,6 +125,7 @@ function ImageSelector({ open, onConfirm }) {
       .sort((a, b) => a - b)
       .map((i) => data[i]);
     onConfirm(selectedInfoList);
+    markUsed(info.id, 'bulk');
 
     dispatch(setOpen(false));
   }, [selection, onConfirm, data, dispatch]);
