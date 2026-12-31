@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { GlobalStyles } from '@mui/material';
 
@@ -15,18 +15,8 @@ import info from './info';
 const mediaBlockerStyles = (
   <GlobalStyles
     styles={{
-      '.article-content': {
-        '&:not(.media-blocker-unhide)': {
-          '& .media-blocker': {
-            display: 'none',
-          },
-          '& .media-blocker-btns.removed': {
-            display: 'none',
-          },
-        },
-        '&.media-blocker-unhide .media-blocker-btns': {
-          display: 'none',
-        },
+      '.article-content [data-media-blocker]': {
+        visibility: 'hidden',
       },
     }}
   />
@@ -38,7 +28,7 @@ export default function MediaBlocker() {
   );
   const articleLoaded = useLoadChecker(ARTICLE_LOADED);
   const alertLoaded = useLoadChecker(DELETED_ALERT_LOADED);
-  const [blockImgList, setBlockImgList] = useState([]);
+  const [blockList, setBlockList] = useState([]);
 
   useEffect(() => {
     if (!articleLoaded) return undefined;
@@ -50,31 +40,32 @@ export default function MediaBlocker() {
       return undefined;
 
     const images = [...document.querySelectorAll(ARTICLE_MEDIA)];
-    const info = images.map((e) => {
-      const container = document.createElement('div');
-      e.insertAdjacentElement('afterend', container);
-
-      return { element: e, container };
-    });
+    // 같은 이미지가 여러 번 있을 수 있어 순번을 id로 쓴다.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setBlockImgList(info);
+    setBlockList(images.map((element, id) => ({ id, element })));
 
-    return () => {
-      info.forEach(({ container }) => container.remove());
-      setBlockImgList([]);
-    };
+    return () => setBlockList([]);
   }, [alertLoaded, articleLoaded, blockAll, blockModerated]);
 
-  if (blockImgList.length === 0) return null;
+  const show = useCallback((id) => {
+    setBlockList((list) => list.filter((item) => item.id !== id));
+  }, []);
+
+  const showAll = useCallback(() => {
+    setBlockList([]);
+  }, []);
+
+  if (blockList.length === 0) return null;
 
   return (
     <>
       {mediaBlockerStyles}
-      {blockImgList.map(({ element, container }) => (
+      {blockList.map(({ id, element }) => (
         <Blocker
-          key={element.src}
+          key={id}
           referenceElement={element}
-          container={container}
+          onShow={() => show(id)}
+          onShowAll={blockList.length > 1 ? showAll : undefined}
         />
       ))}
     </>
