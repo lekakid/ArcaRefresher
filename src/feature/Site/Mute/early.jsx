@@ -14,7 +14,7 @@ import {
 } from 'constants/selector';
 import channelNameInfo from 'core/ChannelName/info';
 import contentInfo from 'core/ContentCollector/info';
-import { getCategoryId } from 'func/category';
+import { readCategories } from 'func/category';
 
 import {
   BOARD_PREVIEWS,
@@ -70,23 +70,16 @@ const pickSidebarLinks = createPicker();
 const pickMenuItems = createPicker();
 const pickEmoticons = createPicker();
 
-// ContentCollector와 같은 규칙. 게시판보다 먼저 파싱된다.
-function readName2IdMap() {
-  return Object.fromEntries(
-    [...document.querySelectorAll('.board-category a')].map((element) => [
-      element.href.includes('category=') ? element.textContent : '글머리없음',
-      getCategoryId(element),
-    ]),
-  );
-}
-
 function muteBoard(state, filter) {
   const board = document.querySelector(`${BOARD}, ${BOARD_IN_ARTICLE}`);
   if (!board) return;
 
-  // 글머리를 읽지 못하면 React도 게시판을 처리하지 않는다.
-  const name2IdMap = readName2IdMap();
-  if (Object.keys(name2IdMap).length === 0) return;
+  // 글머리 탭은 게시판보다 먼저 파싱된다. 읽지 못하면 React도 게시판을 처리하지 않는다.
+  const categories = readCategories();
+  if (categories.length === 0) return;
+  const name2IdMap = Object.fromEntries(
+    categories.map(({ id, name }) => [name, id]),
+  );
 
   const rows = pickRows(board.querySelectorAll('.vrow'));
   // 읽는 중인 마지막 행도 그대로 그려질 수 있어 먼저 판정하고, 다 읽으면 다시 판정한다.

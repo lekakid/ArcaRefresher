@@ -43,7 +43,7 @@ export const ARTICLE_GIFS =
 export const ARTICLE_MEDIA =
   '.article-content img:not(.twemoji), .article-content video';
 export const ARTICLE_EMOTICON = '.article-body *[class$="emoticon"]';
-export const ARTICLE_URL = '.article-body .article-link a';
+export const ARTICLE_URL = '.article-wrapper .article-link a';
 export const ARTICLE_HEAD = '.article-head';
 export const ARTICLE_BODY = '.article-body';
 export const ARTICLE_CONTENT = '.article-content';
