@@ -81,7 +81,6 @@ function ChannelRow({
         }}
       >
         <Checkbox
-          color="primary"
           checked={selected}
           onChange={() => onSelect(id)}
           slotProps={{ input: { 'aria-label': `${label} 선택` } }}

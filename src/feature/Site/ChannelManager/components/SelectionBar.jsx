@@ -61,7 +61,6 @@ function SelectionBar({
       </Typography>
       <Button
         startIcon={<AddIcon />}
-        color="primary"
         disabled={groupList.length === 0}
         aria-haspopup="menu"
         onClick={(e) => setAnchorEl(e.currentTarget)}

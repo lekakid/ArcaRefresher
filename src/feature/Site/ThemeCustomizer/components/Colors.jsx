@@ -224,7 +224,6 @@ export function PickedColors({ element, mode, palette, wide, onPick }) {
             <Button
               size="small"
               variant="text"
-              color="info"
               sx={{ py: 0 }}
               onClick={() => onPick(parent)}
             >

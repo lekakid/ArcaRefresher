@@ -104,7 +104,6 @@ function DownloadPopupItem({ index }) {
           <LinearProgress
             // 다시 만들지 않으면 막대가 가득 찬 상태에서 줄어드는 것처럼 보인다.
             key={total > 0 ? 'determinate' : 'indeterminate'}
-            color="primary"
             variant={total > 0 ? 'determinate' : 'indeterminate'}
             value={total > 0 ? getRatio(loaded, total) * 100 : undefined}
             aria-label={`${index + 1}번 이미지 진행률`}

@@ -407,7 +407,7 @@ function ConfigMenuDialog() {
       open={open}
       onClose={handleDialogClose}
     >
-      <AppBar color="primary" position="relative">
+      <AppBar position="relative">
         <Toolbar>
           {mobile && (
             <IconButton

@@ -70,7 +70,7 @@ export default function SingleInstance() {
             <FormControlLabel
               key={item.id}
               value={item.id}
-              control={<Radio size="small" color="primary" />}
+              control={<Radio size="small" />}
               sx={{ mx: 0 }}
               disableTypography
               label={

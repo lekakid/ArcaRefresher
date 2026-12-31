@@ -150,7 +150,7 @@ function ImageSelector({ open, onConfirm }) {
           <DialogContentText>
             게시물 내 이미지 목록을 확인 중입니다...
           </DialogContentText>
-          <CircularProgress color="primary" />
+          <CircularProgress />
         </DialogContent>
       </Dialog>
     );
@@ -210,7 +210,6 @@ function ImageSelector({ open, onConfirm }) {
         </Button>
         <Button
           variant="contained"
-          color="primary"
           disabled={selection.length === 0}
           onClick={handleDownload}
         >

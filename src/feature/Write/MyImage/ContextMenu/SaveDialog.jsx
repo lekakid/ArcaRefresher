@@ -132,7 +132,7 @@ function FolderRow({ folder, checked, count, onToggle, inputRef }) {
         <Chip
           size="small"
           variant="outlined"
-          color="secondary"
+          color="primary"
           label="현재 채널"
         />
       )}
@@ -322,7 +322,7 @@ function SaveContent({ url, src, titleId, onClose }) {
                   display: 'flex',
                   alignItems: 'center',
                   gap: 0.75,
-                  color: 'secondary.main',
+                  color: 'primary.main',
                 }}
               >
                 <CheckCircleIcon fontSize="small" />

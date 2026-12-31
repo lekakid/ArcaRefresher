@@ -322,7 +322,6 @@ export default function ThemeMenu({
             <Button
               fullWidth
               variant="text"
-              color="info"
               startIcon={<AddIcon />}
               sx={{ justifyContent: 'flex-start', px: 1.75 }}
               onClick={handleRequestAdd}

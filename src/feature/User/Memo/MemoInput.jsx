@@ -163,7 +163,7 @@ function MemoInput() {
         />
       </DialogContent>
       <DialogActions>
-        <Button variant="contained" color="primary" onClick={handleSubmit}>
+        <Button variant="contained" onClick={handleSubmit}>
           저장
         </Button>
       </DialogActions>

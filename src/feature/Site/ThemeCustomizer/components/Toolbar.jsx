@@ -60,7 +60,7 @@ export default function Toolbar({
         title={
           picking ? '선택을 취소하고 전체 색상 보기' : '화면에서 요소 선택'
         }
-        color={picking ? 'info' : 'default'}
+        color={picking ? 'primary' : 'default'}
         sx={{
           borderRadius: 1,
           bgcolor: picking ? 'action.selected' : undefined,
@@ -125,7 +125,6 @@ export default function Toolbar({
         control={
           <Switch
             size="small"
-            color="info"
             checked={single}
             onChange={(e) => onSingle(e.target.checked)}
           />

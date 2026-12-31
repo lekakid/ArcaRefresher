@@ -272,7 +272,6 @@ function EditorContent({ subs, mobile, container }) {
 
   const selectAll = (
     <Checkbox
-      color="primary"
       checked={allChecked}
       indeterminate={checkedIds.length > 0 && !allChecked}
       disabled={visible.length === 0}

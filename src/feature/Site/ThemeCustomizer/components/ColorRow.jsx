@@ -43,7 +43,6 @@ function ColorRow({
         <Button
           size="small"
           variant="text"
-          color="info"
           sx={{ minWidth: 0, flexShrink: 0 }}
           onClick={() => onChange(colorKey, defaultColor)}
         >
