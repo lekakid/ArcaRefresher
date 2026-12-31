@@ -48,6 +48,14 @@ pnpm version $1 $2 --no-git-tag-version
 version="v$(node -p "require('./package.json').version")"
 
 if [ "$1" != "preminor" ] ; then
+  # 나이틀리 변경 내역은 정식 버전의 변경사항에 남기지 않는다
+  awk -v BINMODE=3 '
+    /^## / { next_entry = /^## \{next\}/; skip = 0 }
+    /^### / { skip = next_entry && /^### 나이틀리 변경 내역/ }
+    !skip
+  ' CHANGELOG.md > CHANGELOG.md.tmp
+  mv CHANGELOG.md.tmp CHANGELOG.md
+
   # -b: CRLF 줄바꿈을 그대로 둔다
   sed -b -i "s/^## {next}[[:blank:]]*\(\r\?\)$/## ${version#v}\1/" CHANGELOG.md
 
