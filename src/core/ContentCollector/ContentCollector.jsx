@@ -14,10 +14,11 @@ import {
   EMOTICON_TITLE,
   NAVIGATION_LOADED,
 } from 'constants/selector';
-import { getCategoryId } from 'func/category';
+import { readCategories } from 'func/category';
 import { serializeText } from 'func/dom';
 import { ArcaUser } from 'func/user';
 
+import { normalizeName } from 'core/ChannelName/parse';
 import { useLoadChecker } from 'core/LoadChecker';
 import { setArticle, setCategory, setChannelName, setUser } from './slice';
 
@@ -56,10 +57,13 @@ function ContentCollector() {
     if (!titleLoaded) return;
 
     try {
-      const { channelName: name } = document.querySelector(
+      const { channelName } = document.querySelector(
         '.board-title .title',
       ).dataset;
-      dispatch(setChannelName(name.replace(' 채널', '') || ''));
+      const name = normalizeName(channelName);
+      if (!name) throw new Error('채널 이름을 찾지 못했습니다.');
+
+      dispatch(setChannelName(name));
     } catch (error) {
       console.warn(
         '[ContentCollector] 채널 정보를 받아오지 못했습니다.',
@@ -72,29 +76,18 @@ function ContentCollector() {
     if (!boardLoaded) return;
 
     try {
-      const id2NameMapEntries = [
-        ...document.querySelectorAll('.board-category a'),
-      ].map((element) => {
-        const id = getCategoryId(element);
-        // 전체 글머리 링크는 화면 문구 대신 '글머리없음'으로 표시
-        if (!element.href.includes('category=')) return [id, '글머리없음'];
-
-        const text = element.textContent;
-
-        return [id, text];
-      });
-
-      if (id2NameMapEntries.length === 0)
+      const categories = readCategories();
+      if (categories.length === 0)
         throw new Error('글머리 링크를 찾지 못했습니다.');
 
-      const name2IdMapEntries = id2NameMapEntries.map(([key, value]) => [
-        value,
-        key,
-      ]);
       dispatch(
         setCategory({
-          id2NameMap: Object.fromEntries(id2NameMapEntries),
-          name2IdMap: Object.fromEntries(name2IdMapEntries),
+          id2NameMap: Object.fromEntries(
+            categories.map(({ id, name }) => [id, name]),
+          ),
+          name2IdMap: Object.fromEntries(
+            categories.map(({ id, name }) => [name, id]),
+          ),
         }),
       );
     } catch (error) {
@@ -138,8 +131,10 @@ function ContentCollector() {
       });
       const datetimeString = formatter.format(datetime).replace(/:/g, '');
       const [date, time] = datetimeString.split(', ');
+      // 아카콘 페이지에는 주소 링크가 없다. 목록 페이지, 검색어 등은 빼고 쓴다.
       const url =
-        document.querySelector(ARTICLE_URL)?.href || window.location.href;
+        document.querySelector(ARTICLE_URL)?.href ||
+        `${window.location.origin}${window.location.pathname}`;
       const id = url.match(/\/(?:(?:b\/[0-9a-z]+)|e)\/([0-9]+)/)?.[1] ?? 0;
 
       dispatch(setArticle({ id, category, title, author, date, time, url }));
