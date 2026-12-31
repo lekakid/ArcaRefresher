@@ -3,7 +3,7 @@ import { useDispatch } from 'react-redux';
 import { ListItemText } from '@mui/material';
 import LaunchIcon from '@mui/icons-material/Launch';
 
-import { ConfigSection, BaseRow, SwitchRow } from 'core/ConfigMenu/component';
+import { ConfigSection, BaseRow, SwitchRow } from 'core/ConfigMenu/components';
 
 import { setGalleryOpen } from '../slice';
 

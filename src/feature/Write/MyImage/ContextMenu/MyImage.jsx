@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import PhotoLibraryIcon from '@mui/icons-material/PhotoLibrary';
 
 import { ARTICLE_GIFS, ARTICLE_IMAGES } from 'constants/selector';
-import { ContextMenuItem } from 'core/ContextMenu/component';
+import { ContextMenuItem } from 'core/ContextMenu/components';
 import { useContextMenu } from 'core/ContextMenu/hooks';
 
 import info from '../info';

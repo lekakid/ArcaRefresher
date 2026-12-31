@@ -14,7 +14,7 @@ import {
 } from '@mui/material';
 import LaunchIcon from '@mui/icons-material/Launch';
 
-import { blockNotices } from 'component/Notice';
+import { blockNotices } from 'components/Notice';
 import { FOREGROUND, open as openUrl } from 'func/window';
 
 function LoginCode({ userCode, url, expiresAt }) {

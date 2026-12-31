@@ -28,7 +28,7 @@ import {
   isCurrentChannelSlug,
   useRefreshChannelFolderNames,
 } from '../channelFolder';
-import { FolderAvatar, useFolderLabel } from '../FolderLabel';
+import { FolderAvatar, useFolderLabel } from '../components/FolderLabel';
 import info from '../info';
 import {
   $addFolder,

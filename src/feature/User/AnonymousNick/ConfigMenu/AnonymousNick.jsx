@@ -1,7 +1,7 @@
 import { useCallback, memo } from 'react';
 import { useSelector } from 'react-redux';
 
-import { ConfigSection, TextFieldRow } from 'core/ConfigMenu/component';
+import { ConfigSection, TextFieldRow } from 'core/ConfigMenu/components';
 
 import info from '../info';
 import { $setPrefixList, $setSuffixList } from '../slice';

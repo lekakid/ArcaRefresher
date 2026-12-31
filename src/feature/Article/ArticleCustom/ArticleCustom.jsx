@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import { IconButton, Portal, Tooltip } from '@mui/material';
 import ZoomInIcon from '@mui/icons-material/ZoomIn';
 
-import { ConfirmDialog, useAsk } from 'component';
+import { ConfirmDialog, useAsk } from 'components';
 import {
   ARTICLE_GIFS,
   ARTICLE_IMAGES,

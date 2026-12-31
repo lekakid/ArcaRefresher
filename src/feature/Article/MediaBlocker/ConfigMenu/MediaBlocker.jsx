@@ -5,7 +5,7 @@ import {
   ConfigCollapse,
   ConfigSection,
   SwitchRow,
-} from 'core/ConfigMenu/component';
+} from 'core/ConfigMenu/components';
 
 import info from '../info';
 

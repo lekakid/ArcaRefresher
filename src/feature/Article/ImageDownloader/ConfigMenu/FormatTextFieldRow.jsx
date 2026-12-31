@@ -11,10 +11,10 @@ import {
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 
-import { BaseRow } from 'core/ConfigMenu/component';
+import { BaseRow } from 'core/ConfigMenu/components';
 import { useConfigValue } from 'core/ConfigMenu/hooks';
 
-import { FORMAT } from '../Util/format';
+import { FORMAT } from '../func/format';
 
 const FormatTextFieldRow = forwardRef(
   ({ divider, nested, primary, secondary, selectableList, ...config }, ref) => {

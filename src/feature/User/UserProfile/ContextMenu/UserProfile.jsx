@@ -5,7 +5,7 @@ import PersonIcon from '@mui/icons-material/Person';
 import SearchIcon from '@mui/icons-material/Search';
 
 import { USER_CONTEXT_TARGET } from 'constants/selector';
-import { ContextMenuItem } from 'core/ContextMenu/component';
+import { ContextMenuItem } from 'core/ContextMenu/components';
 import { useContextMenu } from 'core/ContextMenu/hooks';
 import { useSnackbarAlert } from 'core/SnackbarAlert';
 import { useContent } from 'core/ContentCollector';

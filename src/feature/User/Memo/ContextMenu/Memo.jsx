@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import CommentIcon from '@mui/icons-material/Comment';
 
 import { USER_CONTEXT_TARGET } from 'constants/selector';
-import { ContextMenuItem } from 'core/ContextMenu/component';
+import { ContextMenuItem } from 'core/ContextMenu/components';
 import { useContextMenu } from 'core/ContextMenu/hooks';
 import { getTargetUser } from 'func/user';
 

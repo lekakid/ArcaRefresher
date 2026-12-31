@@ -4,7 +4,7 @@ import ImageSearchIcon from '@mui/icons-material/ImageSearch';
 import PhotoLibraryIcon from '@mui/icons-material/PhotoLibrary';
 
 import { ARTICLE_IMAGES } from 'constants/selector';
-import { ContextMenuItem } from 'core/ContextMenu/component';
+import { ContextMenuItem } from 'core/ContextMenu/components';
 import { useContextMenu } from 'core/ContextMenu/hooks';
 import { useSnackbarAlert } from 'core/SnackbarAlert';
 import { open } from 'func/window';

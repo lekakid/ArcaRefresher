@@ -13,7 +13,7 @@ import {
   CommentMuter,
   ToastMuter,
   RelayChatMuter,
-} from './Muter';
+} from './components';
 
 export default function Mute() {
   const dispatch = useDispatch();

@@ -1,8 +1,12 @@
 import { memo } from 'react';
 import { List, Paper, Box, ListItem, ListItemText, Stack } from '@mui/material';
 
-import { KeyIcon } from 'component';
-import { ConfigSection, CustomRow, SwitchRow } from 'core/ConfigMenu/component';
+import { KeyIcon } from 'components';
+import {
+  ConfigSection,
+  CustomRow,
+  SwitchRow,
+} from 'core/ConfigMenu/components';
 
 function Base64() {
   return (

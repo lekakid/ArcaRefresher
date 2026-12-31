@@ -24,7 +24,8 @@ import {
   ARTICLE_IMAGES,
 } from 'constants/selector';
 
-import { EmoticonInfo, ImageInfo } from '../Model';
+import EmoticonInfo from '../func/EmoticonInfo';
+import ImageInfo from '../func/ImageInfo';
 import { $set, setOpen } from '../slice';
 import info from '../info';
 import QueuedImageListItem from './QueuedImageListItem';

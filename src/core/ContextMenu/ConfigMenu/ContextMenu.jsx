@@ -10,8 +10,12 @@ import {
   Paper,
 } from '@mui/material';
 
-import { KeyIcon } from 'component';
-import { ConfigSection, CustomRow, SelectRow } from 'core/ConfigMenu/component';
+import { KeyIcon } from 'components';
+import {
+  ConfigSection,
+  CustomRow,
+  SelectRow,
+} from 'core/ConfigMenu/components';
 
 import info from '../info';
 import { getInteractionType, SHIFT_CLICK_SUPPORTED } from '../interactionType';

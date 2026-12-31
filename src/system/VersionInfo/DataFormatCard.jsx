@@ -9,7 +9,7 @@ import {
   resetIncompatibleData,
   restoreBackups,
 } from 'store/storage';
-import { ConfirmDialog, NoticeCard, NOTICE_PRIORITY, useAsk } from 'component';
+import { ConfirmDialog, NoticeCard, NOTICE_PRIORITY, useAsk } from 'components';
 import { COMMENT_LOSS_WARNING, isWritingComment } from 'func/comment';
 
 import Paragraphs from './Paragraphs';

@@ -17,8 +17,8 @@ import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
 import SettingsIcon from '@mui/icons-material/Settings';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 
-import { ConfirmDialog, PillButton, useAsk } from 'component';
-import CommentTitleSlot from 'component/CommentTitleSlot';
+import { ConfirmDialog, PillButton, useAsk } from 'components';
+import CommentTitleSlot from 'components/CommentTitleSlot';
 import { useOpenConfig } from 'core/ConfigMenu/hooks';
 
 import group from '../../group.jsx';

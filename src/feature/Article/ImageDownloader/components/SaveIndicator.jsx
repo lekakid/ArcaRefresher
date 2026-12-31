@@ -18,7 +18,7 @@ import PriorityHighIcon from '@mui/icons-material/PriorityHigh';
 import { isPending } from '../slice';
 import info from '../info';
 import { getRatio } from './popupStyle';
-import { getElement, retryImage } from './saveQueue';
+import { getElement, retryImage } from '../func/saveQueue';
 
 // 이미지 가장자리와의 간격
 const GAP = 8;

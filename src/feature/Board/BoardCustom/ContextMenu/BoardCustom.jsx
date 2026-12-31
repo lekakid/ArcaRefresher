@@ -4,7 +4,7 @@ import BookmarkIcon from '@mui/icons-material/Bookmark';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 
 import { BOARD_ITEMS } from 'constants/selector';
-import { ContextMenuItem } from 'core/ContextMenu/component';
+import { ContextMenuItem } from 'core/ContextMenu/components';
 import { useContextMenu } from 'core/ContextMenu/hooks';
 import { useSnackbarAlert } from 'core/SnackbarAlert';
 import { useContent } from 'core/ContentCollector';

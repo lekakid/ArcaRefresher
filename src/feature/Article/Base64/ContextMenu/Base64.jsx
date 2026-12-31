@@ -1,7 +1,7 @@
 import { useDispatch } from 'react-redux';
 import FastRewindIcon from '@mui/icons-material/FastRewind';
 
-import { ContextMenuItem } from 'core/ContextMenu/component';
+import { ContextMenuItem } from 'core/ContextMenu/components';
 import { useContextMenu } from 'core/ContextMenu/hooks';
 
 import { toggleTemporaryDisabled } from '../slice';

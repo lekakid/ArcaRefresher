@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import { useDispatch } from 'react-redux';
 
-import { ColorPickerButton } from 'component';
+import { ColorPickerButton } from 'components';
 
 import { $setMemo } from '../slice';
 

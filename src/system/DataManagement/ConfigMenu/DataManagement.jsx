@@ -19,10 +19,10 @@ import { exportValues, resetValues } from 'store/storage';
 import { isLocalKey } from 'store/sync/localData';
 import { applyImport, planImport, readImportFile } from 'store/sync/importFile';
 import { clearAllCache } from 'store/cache';
-import { ConfigSection, CustomRow } from 'core/ConfigMenu/component';
+import { ConfigSection, CustomRow } from 'core/ConfigMenu/components';
 import configMenuInfo from 'core/ConfigMenu/info';
 import { useSnackbarAlert } from 'core/SnackbarAlert';
-import { ConfirmDialog, useAsk } from 'component';
+import { ConfirmDialog, useAsk } from 'components';
 import { saveBlob } from 'func/file';
 
 import MergeDialog from '../../SettingSync/ConfigMenu/MergeDialog';

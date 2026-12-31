@@ -21,7 +21,7 @@ import { createUrlRefresher } from 'func/imageUrl';
 import CopyButton from './CopyButton';
 import LongText from './LongText';
 import NodeDialog from './NodeDialog';
-import { parseHidden, parseMetadata } from './parser';
+import { parseHidden, parseMetadata } from '../parser';
 
 const LOADING = 'loading';
 // EXIF 구역을 보인 채 숨은 정보를 찾는 중

@@ -15,7 +15,7 @@ import {
   SelectRow,
   DataGridRow,
   SwitchRow,
-} from 'core/ConfigMenu/component';
+} from 'core/ConfigMenu/components';
 import { useOpenState } from 'core/ConfigMenu/hooks';
 import { saveBlob } from 'func/file';
 import { FOREGROUND, open } from 'func/window';

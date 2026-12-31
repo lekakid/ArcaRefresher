@@ -28,7 +28,7 @@
 - `src/feature/{그룹}/{기능}`: 빼도 다른 기능에 영향이 없는 개별 기능. 그룹은 Site, Board, Article, Write, User
 - `src/store`: Redux 스토어, 저장과 탭 간 동기화, 캐시(IndexedDB)
 - `src/constants`: 사이트 선택자(`selector.jsx`), 커스텀 이벤트(`event.jsx`)
-- `src/component`, `src/func`: 공용 컴포넌트와 함수
+- `src/components`, `src/func`: 공용 컴포넌트와 함수
 - `userscript.meta.js`: 유저스크립트 메타데이터
 
 `src` 바로 아래의 이름은 절대 경로로 import한다(`core/LoadChecker`, `func/user`). npm 패키지와 이름이 겹치면 `src`가 우선하므로 겹치는 이름을 만들지 않는다. 최상위 폴더를 추가하면 `jsconfig.json`의 `paths`도 맞춘다.
@@ -48,7 +48,8 @@
 
 - `info.id`는 폴더 이름과 같고 전체에서 유일해야 한다. 저장소 키로도 쓰이므로 배포된 id를 바꾸면 사용자 설정을 잃는다.
 - `createSlice`의 `name`은 반드시 `info.id`로 한다. 저장과 동기화가 액션 이름의 앞부분으로 slice를 찾는다.
-- 기능에서 `core/ConfigMenu`, `core/ContextMenu`, `core/ShortKey`를 쓸 때는 `index.jsx` 대신 `component`, `hooks` 하위 경로를 import한다. 세 모듈은 glob으로 모든 기능의 메뉴나 단축키를 수집하므로 `index.jsx`를 import하면 순환 참조가 생겨 HMR이 깨진다. 같은 이유로 기능의 `ShortKey.jsx`에서는 `info`만 import한다.
+- 기능에서 `core/ConfigMenu`, `core/ContextMenu`, `core/ShortKey`를 쓸 때는 `index.jsx` 대신 `components`, `hooks` 하위 경로를 import한다. 세 모듈은 glob으로 모든 기능의 메뉴나 단축키를 수집하므로 `index.jsx`를 import하면 순환 참조가 생겨 HMR이 깨진다. 같은 이유로 기능의 `ShortKey.jsx`에서는 `info`만 import한다.
+- 하위 컴포넌트가 3개 이상이면 `components` 폴더에 모으고, 그 컴포넌트만 쓰는 훅, 스타일, 상수도 함께 둔다. 화면과 무관한 함수와 클래스를 폴더로 묶을 때는 `func`를 쓴다.
 
 ## 상태와 저장
 

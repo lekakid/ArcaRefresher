@@ -6,10 +6,10 @@ import PhotoLibraryIcon from '@mui/icons-material/PhotoLibrary';
 import { ARTICLE_BODY, ARTICLE_LOADED, ARTICLE_MENU } from 'constants/selector';
 import { useLoadChecker } from 'core/LoadChecker';
 
-import ImageSelector from './internal/ImageSelector';
-import DownloadWidget from './internal/DownloadWidget';
-import DownloadPopup from './internal/DownloadPopup';
-import SaveIndicator from './internal/SaveIndicator';
+import ImageSelector from './components/ImageSelector';
+import DownloadWidget from './components/DownloadWidget';
+import DownloadPopup from './components/DownloadPopup';
+import SaveIndicator from './components/SaveIndicator';
 import {
   selectCopying,
   selectDownloadBusy,

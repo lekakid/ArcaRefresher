@@ -7,7 +7,7 @@ import {
   ConfigSection,
   SelectRow,
   SwitchRow,
-} from 'core/ConfigMenu/component';
+} from 'core/ConfigMenu/components';
 import { BACKGROUND, FOREGROUND } from 'func/window';
 
 import info from '../info';

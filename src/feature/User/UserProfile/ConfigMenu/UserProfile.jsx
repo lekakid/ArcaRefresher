@@ -2,7 +2,11 @@ import { memo } from 'react';
 import { MenuItem } from '@mui/material';
 
 import { BACKGROUND, CURRENT, FOREGROUND } from 'func/window';
-import { ConfigSection, SelectRow, SwitchRow } from 'core/ConfigMenu/component';
+import {
+  ConfigSection,
+  SelectRow,
+  SwitchRow,
+} from 'core/ConfigMenu/components';
 
 function UserProfile() {
   return (

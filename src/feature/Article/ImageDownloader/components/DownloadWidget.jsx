@@ -8,7 +8,7 @@ import { downloadBlob } from 'func/download';
 import { saveStream } from 'func/file';
 import { createUrlRefresher } from 'func/imageUrl';
 
-import { format } from '../Util';
+import format from '../func/format';
 import {
   selectCopying,
   selectDownloadBusy,

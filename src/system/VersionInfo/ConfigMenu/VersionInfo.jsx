@@ -6,14 +6,14 @@ import GitHubIcon from '@mui/icons-material/GitHub';
 import HelpIcon from '@mui/icons-material/Help';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 
-import { ConfigSection, BaseRow, SelectRow } from 'core/ConfigMenu/component';
+import { ConfigSection, BaseRow, SelectRow } from 'core/ConfigMenu/components';
 import { StartTimingNotice } from 'core/StartTiming/component';
 import {
   getFullName,
   switchInstance,
   useInstances,
 } from 'system/SingleInstance/instances';
-import { ConfirmDialog, useAsk } from 'component';
+import { ConfirmDialog, useAsk } from 'components';
 import { COMMENT_LOSS_WARNING, isWritingComment } from 'func/comment';
 
 import Paragraphs from '../Paragraphs';

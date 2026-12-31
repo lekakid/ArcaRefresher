@@ -26,13 +26,13 @@ import ThumbUpIcon from '@mui/icons-material/ThumbUp';
 import { NAVIGATION_LOADED } from 'constants/selector';
 import { useLoadChecker } from 'core/LoadChecker';
 
-import EditorDialog from './Editor/EditorDialog';
+import EditorDialog from './components/EditorDialog';
 import {
   bestColor,
   bestTextColor,
   getChannelInfo,
   matchChannel,
-} from './Editor/util';
+} from './components/util';
 import { setNavChannelInfo } from './slice';
 import info from './info';
 

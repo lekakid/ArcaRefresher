@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect } from 'react';
 import { useSelector } from 'react-redux';
 
 import store from 'store';
-import Editor from './Editor';
+import Editor from './components/Editor';
 import { showTheme, watchSite } from './func/themeView';
 import info from './info';
 

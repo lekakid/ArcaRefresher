@@ -17,7 +17,7 @@ import {
   isCurrentChannelSlug,
   useRefreshChannelFolderNames,
 } from '../channelFolder';
-import { useFolderLabel } from '../FolderLabel';
+import { useFolderLabel } from './FolderLabel';
 import info from '../info';
 import {
   $addFolder,

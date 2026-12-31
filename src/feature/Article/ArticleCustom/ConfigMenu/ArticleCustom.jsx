@@ -6,7 +6,7 @@ import {
   SelectRow,
   SliderRow,
   SwitchRow,
-} from 'core/ConfigMenu/component';
+} from 'core/ConfigMenu/components';
 
 function ArticleCustom() {
   return (

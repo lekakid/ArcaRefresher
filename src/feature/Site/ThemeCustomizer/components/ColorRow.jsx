@@ -2,7 +2,7 @@ import { memo } from 'react';
 import PropTypes from 'prop-types';
 import { Box, Button, Stack } from '@mui/material';
 
-import { ColorPickerButton } from 'component';
+import { ColorPickerButton } from 'components';
 
 const textSx = {
   typography: 'caption',

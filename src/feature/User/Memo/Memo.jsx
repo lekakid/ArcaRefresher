@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { Box, Portal } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { AuthorTag } from 'component';
+import { AuthorTag } from 'components';
 import { EVENT_BOARD_REFRESH, EVENT_COMMENT_REFRESH } from 'constants/event';
 import { useLoadChecker } from 'core/LoadChecker';
 import { ArcaUser, getUserKey } from 'func/user';

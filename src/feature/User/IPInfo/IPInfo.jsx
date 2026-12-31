@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Portal } from '@mui/material';
 
-import { AuthorTag } from 'component';
+import { AuthorTag } from 'components';
 import { FULL_LOADED, USER_INFO } from 'constants/selector';
 import { EVENT_BOARD_REFRESH, EVENT_COMMENT_REFRESH } from 'constants/event';
 import { useLoadChecker } from 'core/LoadChecker';

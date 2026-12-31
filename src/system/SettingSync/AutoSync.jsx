@@ -5,7 +5,7 @@ import { useSelector, useStore } from 'react-redux';
 import configMenuInfo from 'core/ConfigMenu/info';
 import { useSnackbarAlert } from 'core/SnackbarAlert';
 import { subscribeModified } from 'store/storage';
-import { useAsk } from 'component';
+import { useAsk } from 'components';
 
 import { readAuto, subscribeAuto, writeAuto } from './autoState';
 import MergeDialog from './ConfigMenu/MergeDialog';

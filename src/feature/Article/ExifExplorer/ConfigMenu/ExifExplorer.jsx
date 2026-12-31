@@ -1,6 +1,6 @@
 import { memo } from 'react';
 
-import { ConfigSection, SwitchRow } from 'core/ConfigMenu/component';
+import { ConfigSection, SwitchRow } from 'core/ConfigMenu/components';
 
 function ExifExplorer() {
   return (

@@ -11,7 +11,7 @@ import {
   useMediaQuery,
 } from '@mui/material';
 
-import { ConfirmDialog, useAsk } from 'component';
+import { ConfirmDialog, useAsk } from 'components';
 import { useChannelNames } from 'core/ChannelName';
 import { useSnackbarAlert } from 'core/SnackbarAlert';
 

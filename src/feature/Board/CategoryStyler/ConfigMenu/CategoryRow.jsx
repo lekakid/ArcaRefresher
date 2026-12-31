@@ -7,7 +7,7 @@ import MeetingRoomIcon from '@mui/icons-material/MeetingRoom';
 import NoMeetingRoomIcon from '@mui/icons-material/NoMeetingRoom';
 import ReplayIcon from '@mui/icons-material/Replay';
 
-import { ColorPickerButton } from 'component';
+import { ColorPickerButton } from 'components';
 
 import { getContrastYIQ } from '../color';
 

@@ -2,7 +2,7 @@ import { useCallback, memo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Grid, Paper, Typography } from '@mui/material';
 
-import { ConfigSection, CustomRow } from 'core/ConfigMenu/component';
+import { ConfigSection, CustomRow } from 'core/ConfigMenu/components';
 import { useContent } from 'core/ContentCollector';
 
 import CategoryRow from './CategoryRow';

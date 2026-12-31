@@ -16,7 +16,7 @@ import {
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
-import { blockNotices } from 'component/Notice';
+import { blockNotices } from 'components/Notice';
 import { menuGroup } from 'core/group';
 import { getModules } from 'store/sync';
 

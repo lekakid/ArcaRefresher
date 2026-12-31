@@ -3,11 +3,11 @@ import { useSelector } from 'react-redux';
 import InfoIcon from '@mui/icons-material/Info';
 
 import { ARTICLE_IMAGES } from 'constants/selector';
-import { ContextMenuItem } from 'core/ContextMenu/component';
+import { ContextMenuItem } from 'core/ContextMenu/components';
 import { useContextMenu } from 'core/ContextMenu/hooks';
 
 import info from '../info';
-import ExifDialog from '../ExifDialog';
+import ExifDialog from '../components/ExifDialog';
 
 function ExifExplorer() {
   const { contextMenuEnabled } = useSelector((state) => state[info.id].storage);

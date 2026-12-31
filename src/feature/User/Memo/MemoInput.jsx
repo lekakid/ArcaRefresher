@@ -16,7 +16,7 @@ import {
 import CloseIcon from '@mui/icons-material/Close';
 import InfoIcon from '@mui/icons-material/Info';
 
-import { AuthorTag, TwitterPicker } from 'component';
+import { AuthorTag, TwitterPicker } from 'components';
 import { ArcaUser } from 'func/user';
 
 import { collapseColons } from './cleanText';

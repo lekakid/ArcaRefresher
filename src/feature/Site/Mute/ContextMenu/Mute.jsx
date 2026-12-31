@@ -5,7 +5,7 @@ import BlockIcon from '@mui/icons-material/Block';
 import RedoIcon from '@mui/icons-material/Redo';
 
 import { USER_CONTEXT_TARGET } from 'constants/selector';
-import { ContextMenuItem } from 'core/ContextMenu/component';
+import { ContextMenuItem } from 'core/ContextMenu/components';
 import { useContextMenu } from 'core/ContextMenu/hooks';
 import { useSnackbarAlert } from 'core/SnackbarAlert';
 import { getCategoryId } from 'func/category';

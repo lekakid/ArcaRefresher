@@ -21,12 +21,12 @@ import LinkOffIcon from '@mui/icons-material/LinkOff';
 import ListIcon from '@mui/icons-material/List';
 import SyncIcon from '@mui/icons-material/Sync';
 
-import { ConfigSection, CustomRow } from 'core/ConfigMenu/component';
+import { ConfigSection, CustomRow } from 'core/ConfigMenu/components';
 import configMenuInfo from 'core/ConfigMenu/info';
 import { useSnackbarAlert } from 'core/SnackbarAlert';
 import { subscribeModified } from 'store/storage';
 import { getModules } from 'store/sync';
-import { ConfirmDialog, useAsk } from 'component';
+import { ConfirmDialog, useAsk } from 'components';
 
 import { startLogin } from '../auth';
 import { clearAuto, readAuto, subscribeAuto, writeAuto } from '../autoState';

@@ -4,7 +4,7 @@ import { Box, Button, Divider, IconButton, Toolbar } from '@mui/material';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import CloseIcon from '@mui/icons-material/Close';
 
-import { FolderAvatar, useFolderLabel } from '../FolderLabel';
+import { FolderAvatar, useFolderLabel } from './FolderLabel';
 
 // 지금 폴더 이름을 누르면 폴더 메뉴가 열리는 머리글. ref는 이름 버튼에 연결된다.
 const GalleryHeader = forwardRef(function GalleryHeader(

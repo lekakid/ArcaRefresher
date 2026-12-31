@@ -15,7 +15,7 @@ import {
   Typography,
 } from '@mui/material';
 
-import { blockNotices } from 'component/Notice';
+import { blockNotices } from 'components/Notice';
 
 import { getModuleName } from './messages';
 

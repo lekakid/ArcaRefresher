@@ -15,7 +15,7 @@ import {
   useChannelNames,
 } from 'core/ChannelName';
 
-import info from './info';
+import info from '../info';
 
 const SHARED = '_shared_';
 

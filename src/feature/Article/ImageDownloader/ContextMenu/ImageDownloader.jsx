@@ -5,13 +5,13 @@ import GetAppIcon from '@mui/icons-material/GetApp';
 import ImageIcon from '@mui/icons-material/Image';
 
 import { ARTICLE_GIFS, ARTICLE_IMAGES } from 'constants/selector';
-import { ContextMenuItem } from 'core/ContextMenu/component';
+import { ContextMenuItem } from 'core/ContextMenu/components';
 import { useContextMenu } from 'core/ContextMenu/hooks';
 import { useContent } from 'core/ContentCollector';
 
-import { ImageInfo } from '../Model';
-import { format } from '../Util';
-import { enqueueImage } from '../internal/saveQueue';
+import ImageInfo from '../func/ImageInfo';
+import format from '../func/format';
+import { enqueueImage } from '../func/saveQueue';
 import { selectCopying, selectDownloadBusy } from '../slice';
 import info from '../info';
 

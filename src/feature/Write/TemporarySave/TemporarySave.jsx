@@ -13,7 +13,7 @@ import {
 import { WRITE_LOADED } from 'constants/selector';
 import { useLoadChecker } from 'core/LoadChecker';
 
-import { AutoSaver, SaveButton, LoadButton } from './SubComponent';
+import { AutoSaver, SaveButton, LoadButton } from './components';
 import info from './info';
 import { $removeArticle } from './slice';
 

@@ -24,9 +24,9 @@ import EditIcon from '@mui/icons-material/Edit';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 
-import { folderSortSx, useFolderSort } from 'component';
+import { folderSortSx, useFolderSort } from 'components';
 
-import { FolderAvatar, useFolderLabel } from '../FolderLabel';
+import { FolderAvatar, useFolderLabel } from './FolderLabel';
 import info from '../info';
 import FolderNameInput from './FolderNameInput';
 

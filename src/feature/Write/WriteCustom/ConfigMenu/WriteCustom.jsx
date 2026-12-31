@@ -1,7 +1,11 @@
 import { memo } from 'react';
 import { ListItemText, useMediaQuery } from '@mui/material';
 
-import { ConfigSection, CustomRow, SwitchRow } from 'core/ConfigMenu/component';
+import {
+  ConfigSection,
+  CustomRow,
+  SwitchRow,
+} from 'core/ConfigMenu/components';
 
 const MOBILE_NOTICE = 'PC 화면에서만 사용할 수 있는 설정입니다.';
 

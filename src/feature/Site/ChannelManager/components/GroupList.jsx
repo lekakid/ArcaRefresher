@@ -16,7 +16,7 @@ import FolderIcon from '@mui/icons-material/Folder';
 import FolderOutlinedIcon from '@mui/icons-material/FolderOutlined';
 import PublicIcon from '@mui/icons-material/Public';
 
-import { folderSortSx, useFolderSort } from 'component';
+import { folderSortSx, useFolderSort } from 'components';
 
 import GroupNameInput from './GroupNameInput';
 import { ALL, NONE, accentColor, tintColor } from './util';

@@ -1,6 +1,10 @@
 import { memo } from 'react';
 
-import { ConfigSection, SliderRow, SwitchRow } from 'core/ConfigMenu/component';
+import {
+  ConfigSection,
+  SliderRow,
+  SwitchRow,
+} from 'core/ConfigMenu/components';
 
 function BoardCustom() {
   return (

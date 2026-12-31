@@ -18,8 +18,12 @@ import {
 } from '@mui/material';
 import RefreshIcon from '@mui/icons-material/Refresh';
 
-import { KeyIcon } from 'component';
-import { ConfigSection, CustomRow, SwitchRow } from 'core/ConfigMenu/component';
+import { KeyIcon } from 'components';
+import {
+  ConfigSection,
+  CustomRow,
+  SwitchRow,
+} from 'core/ConfigMenu/components';
 
 import { $setKey, $resetKey, $resetKeyMap } from '../slice';
 import { actionList, sectionList } from '../actionList';

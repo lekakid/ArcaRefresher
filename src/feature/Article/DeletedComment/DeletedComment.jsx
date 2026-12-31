@@ -1,8 +1,8 @@
 import { useLayoutEffect, useState } from 'react';
 import DeleteIcon from '@mui/icons-material/Delete';
 
-import { PillButton } from 'component';
-import CommentTitleSlot from 'component/CommentTitleSlot';
+import { PillButton } from 'components';
+import CommentTitleSlot from 'components/CommentTitleSlot';
 import { EVENT_COMMENT_REFRESH } from 'constants/event';
 import { COMMENT_DELETED_ITEMS, COMMENT_LOADED } from 'constants/selector';
 import { useLoadChecker } from 'core/LoadChecker';

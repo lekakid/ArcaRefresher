@@ -17,7 +17,7 @@ import {
   SelectRow,
   SwitchRow,
   TextFieldRow,
-} from 'core/ConfigMenu/component';
+} from 'core/ConfigMenu/components';
 import { useContent } from 'core/ContentCollector';
 import { StartTimingNotice } from 'core/StartTiming/component';
 

@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { MenuItem } from '@mui/material';
 
-import { ConfigSection, SelectRow } from 'core/ConfigMenu/component';
+import { ConfigSection, SelectRow } from 'core/ConfigMenu/components';
 
 import info from '../info';
 

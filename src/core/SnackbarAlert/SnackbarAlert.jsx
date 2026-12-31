@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Box } from '@mui/material';
 
-import { getNoticeHeight, subscribeNotice } from 'component/Notice';
+import { getNoticeHeight, subscribeNotice } from 'components/Notice';
 
 import SnackbarItem from './SnackbarItem';
 import { closeSnack } from './slice';

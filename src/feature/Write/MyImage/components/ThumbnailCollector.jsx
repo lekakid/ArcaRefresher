@@ -10,9 +10,9 @@ import { useContent } from 'core/ContentCollector';
 import { useLoadChecker } from 'core/LoadChecker';
 import { getSignature, toUrl, URL_ATTRIBUTES } from 'func/imageUrl';
 
-import info from './info';
-import { $setSource } from './slice';
-import { createFromSrc } from './thumbnail';
+import info from '../info';
+import { $setSource } from '../slice';
+import { createFromSrc } from '../thumbnail';
 
 // 게시물에는 잘못된 주소도 있을 수 있어 던지지 않고 null을 준다.
 function parseUrl(address) {

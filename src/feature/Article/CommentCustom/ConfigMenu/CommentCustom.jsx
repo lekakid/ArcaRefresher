@@ -1,7 +1,11 @@
 import { memo } from 'react';
 import { MenuItem } from '@mui/material';
 
-import { ConfigSection, SelectRow, SwitchRow } from 'core/ConfigMenu/component';
+import {
+  ConfigSection,
+  SelectRow,
+  SwitchRow,
+} from 'core/ConfigMenu/components';
 
 function CommentCustom() {
   return (

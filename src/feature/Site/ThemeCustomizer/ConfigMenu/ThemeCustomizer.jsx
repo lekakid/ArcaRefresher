@@ -2,7 +2,7 @@ import { memo, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Button, ListItemText } from '@mui/material';
 
-import { BaseRow, ConfigSection, SwitchRow } from 'core/ConfigMenu/component';
+import { BaseRow, ConfigSection, SwitchRow } from 'core/ConfigMenu/components';
 import { setOpen } from 'core/ConfigMenu/slice';
 
 import { getAppliedName } from '../func/channel';

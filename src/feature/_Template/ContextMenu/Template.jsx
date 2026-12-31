@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import PersonIcon from '@mui/icons-material/Person';
 
 import { USER_INFO } from 'constants/selector';
-import { ContextMenuItem } from 'core/ContextMenu/component';
+import { ContextMenuItem } from 'core/ContextMenu/components';
 import { useContextMenu } from 'core/ContextMenu/hooks';
 import { getTargetUser } from 'func/user';
 

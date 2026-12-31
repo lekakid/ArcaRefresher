@@ -17,8 +17,8 @@ import { WRITE_LOADED } from 'constants/selector';
 import info from './info';
 import { $set, $setSource } from './slice';
 import { getThumbnail } from './thumbnail';
-import ThumbnailCollector from './ThumbnailCollector';
-import GalleryDialog from './Gallery/GalleryDialog';
+import ThumbnailCollector from './components/ThumbnailCollector';
+import GalleryDialog from './components/GalleryDialog';
 
 const SHARED = '_shared_';
 
