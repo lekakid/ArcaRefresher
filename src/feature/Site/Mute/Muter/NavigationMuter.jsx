@@ -3,10 +3,9 @@ import { useSelector } from 'react-redux';
 
 import { NAVIGATION_LOADED, NAVIGATION_MENU } from 'constants/selector';
 import { useChannelNames } from 'core/ChannelName';
-import { getSlug, readMenuName } from 'core/ChannelName/parse';
 import { useLoadChecker } from 'core/LoadChecker';
 
-import { matchChannel } from '../func';
+import { MENU_ITEMS, muteMenuItems } from '../func';
 import { filterSelector } from '../selector';
 
 function NavigationMuter() {
@@ -25,34 +24,21 @@ function NavigationMuter() {
 
     const nav = navRef.current;
     if (!nav) return;
-    const regex = new RegExp(filter.channel.join('|') || '(?!)');
 
-    const muteChannel = () => {
-      const channels = [
-        ...nav.querySelectorAll('li.nav-item.dropdown a.dropdown-item'),
-      ];
-      channels.forEach((channel) => {
-        const slug = getSlug(channel);
-        if (!slug) return;
-
-        const name = readMenuName(channel);
-        if (matchChannel(regex, { slug, name }, channelNames)) {
-          channel.style.display = 'none';
-        }
+    const muteChannel = () =>
+      muteMenuItems(nav.querySelectorAll(MENU_ITEMS), {
+        channel: filter.channel,
+        channelNames,
       });
-    };
 
     const unmuteChannel = () => {
-      const channels = [
-        ...nav.querySelectorAll('li.nav-item.dropdown a.dropdown-item'),
-      ];
-      channels.forEach((channel) => {
+      nav.querySelectorAll(MENU_ITEMS).forEach((channel) => {
         channel.style.removeProperty('display');
       });
     };
 
+    muteChannel();
     window.addEventListener('load', muteChannel);
-    if (document.readyState === 'complete') muteChannel();
     return () => {
       window.removeEventListener('load', muteChannel);
       unmuteChannel();

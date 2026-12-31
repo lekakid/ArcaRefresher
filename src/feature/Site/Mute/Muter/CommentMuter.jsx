@@ -1,10 +1,8 @@
 import { useLayoutEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { GlobalStyles } from '@mui/material';
 
 import { useLoadChecker } from 'core/LoadChecker';
-import { ArcaUser } from 'func/user';
-import { serializeText } from 'func/dom';
 import { EVENT_COMMENT_REFRESH } from 'constants/event';
 import {
   COMMENT_INNER,
@@ -13,9 +11,9 @@ import {
   COMMENT_LOADED,
 } from 'constants/selector';
 
-import CountBar from './CountBar';
+import CountChip from './CountChip';
 import { filterSelector } from '../selector';
-import { filterContent } from '../func';
+import { muteComments, removeEarlyCommentStyle } from '../func';
 import info from '../info';
 
 const commentMuteStyles = (
@@ -25,9 +23,6 @@ const commentMuteStyles = (
         // 아카라이브 고유 뮤트 메뉴 숨김
         '& .frontend-header': {
           display: 'none',
-        },
-        '& .ARMute-comment:not(:empty)': {
-          borderBottom: '1px solid var(--color-bd-outer)',
         },
         '& div.list-area': {
           // 임시 해제 시 흐릿하게
@@ -50,9 +45,6 @@ const commentMuteStyles = (
             display: 'none',
           },
           '&.show-filtered .filtered': {
-            display: 'block',
-          },
-          '&.show-filtered-deleted .filtered-deleted': {
             display: 'block',
           },
           '&.show-filtered-keyword .filtered-keyword': {
@@ -110,93 +102,47 @@ const commentMuteStyles = (
 );
 
 function CommentMuter() {
-  const dispatch = useDispatch();
   const commentLoaded = useLoadChecker(COMMENT_LOADED);
 
   const filter = useSelector(filterSelector);
-  const { boardBarPos, hideMutedMark, muteIncludeReply, muteAllEmot } =
-    useSelector((state) => state[info.id].storage);
+  const { hideMutedMark, muteIncludeReply, muteAllEmot } = useSelector(
+    (state) => state[info.id].storage,
+  );
   const [controlTarget, setControlTarget] = useState(undefined);
-  const [countBarContainer, setCountBarContainer] = useState(undefined);
   const [count, setCount] = useState(undefined);
 
-  // 댓글 창 로드 검사 및 컨테이너 생성
+  // 댓글 창 로드 검사. 새로고침하면 대상이 바뀐다.
   useLayoutEffect(() => {
     if (!commentLoaded) return undefined;
 
-    const commentElement = document.querySelector(COMMENT_INNER);
-    if (!commentElement) return undefined;
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setControlTarget(commentElement);
-
-    const container = document.createElement('div');
-    container.classList.add('ARMute-comment');
-    commentElement.insertAdjacentElement('beforebegin', container);
-    setCountBarContainer(container);
-
     const changeTarget = () => {
-      const refreshedComment = document.querySelector(COMMENT_INNER);
-      if (!refreshedComment) return;
-
-      setControlTarget(refreshedComment);
-      refreshedComment.insertAdjacentElement('beforebegin', container);
+      const commentElement = document.querySelector(COMMENT_INNER);
+      if (commentElement) setControlTarget(commentElement);
     };
 
+    changeTarget();
     window.addEventListener(EVENT_COMMENT_REFRESH, changeTarget);
     return () =>
       window.removeEventListener(EVENT_COMMENT_REFRESH, changeTarget);
-  }, [dispatch, commentLoaded]);
+  }, [commentLoaded]);
 
   // 뮤트 처리
   useLayoutEffect(() => {
     if (!controlTarget) return undefined;
 
     const muteComment = () => {
-      const comments = [...document.querySelectorAll(COMMENT_WRAPPERS)].filter(
-        (wrapper) => wrapper.querySelector('.comment-item'),
-      );
-      const commentInfos = comments.map((wrapper) => {
-        const item = wrapper.querySelector('.comment-item');
-        const deleted = item.classList.contains('deleted');
-        const element = !deleted && muteIncludeReply ? wrapper : item;
-        const user = new ArcaUser(wrapper.querySelector('.user-info')).toUID();
-        const content = serializeText(wrapper.querySelector('.message pre'));
-        const emoticon = [...item.querySelectorAll('.message .emoticon')].map(
-          (i) => (muteAllEmot ? -1 : i.dataset.id),
-        );
-
-        return {
-          element,
-          user,
-          content,
-          emoticon,
-          deleted,
-        };
-      });
-
-      const filteredList = filterContent(commentInfos, filter);
-      const result = Object.fromEntries(
-        Object.entries(filteredList).map(([key, value]) => {
-          if (key !== 'all') {
-            value.forEach((e) => {
-              if (key === 'deleted' || hideMutedMark) {
-                e.classList.add('filtered');
-                e.classList.add(`filtered-${key}`);
-              } else {
-                e.classList.add('muted');
-                e.classList.add(`muted-${key}`);
-              }
-            });
-          }
-
-          return [key, value.length];
+      setCount(
+        muteComments([...document.querySelectorAll(COMMENT_WRAPPERS)], {
+          filter,
+          hideMutedMark,
+          muteIncludeReply,
+          muteAllEmot,
         }),
       );
-      setCount(result);
     };
 
-    if (document.readyState === 'complete') muteComment();
+    muteComment();
+    removeEarlyCommentStyle();
     window.addEventListener('load', muteComment);
     window.addEventListener(EVENT_COMMENT_REFRESH, muteComment);
 
@@ -218,16 +164,11 @@ function CommentMuter() {
     };
   }, [controlTarget, filter, hideMutedMark, muteAllEmot, muteIncludeReply]);
 
-  if (!countBarContainer) return null;
+  if (!controlTarget) return null;
   return (
     <>
       {commentMuteStyles}
-      <CountBar
-        renderContainer={countBarContainer}
-        controlTarget={controlTarget}
-        count={count}
-        hide={boardBarPos === 'none'}
-      />
+      <CountChip type="comment" controlTarget={controlTarget} count={count} />
     </>
   );
 }

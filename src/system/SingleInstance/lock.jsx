@@ -1,6 +1,7 @@
 /**
  * 한 페이지에서 설치본 하나만 실행되게 하는 잠금.
- * src/index.jsx의 첫 번째 import여야 하며, 다른 앱 코드를 import하지 않는다.
+ * src/index.jsx에서 core/StartTiming/start 바로 다음의 import여야 하며(documentElement와 body가
+ * 있어야 한다), 다른 앱 코드를 import하지 않는다.
  * 동적 import를 쓰면 빌드 형식이 바뀌므로 쓰지 않는다.
  */
 import { GM_info } from '$';

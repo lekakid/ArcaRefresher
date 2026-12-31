@@ -1,11 +1,10 @@
-import { unsafeWindow } from '$';
 import { useLayoutEffect } from 'react';
 import { useSelector } from 'react-redux';
 
 import { FULL_LOADED } from 'constants/selector';
 
 import { useLoadChecker } from 'core/LoadChecker';
-import { serializeText } from 'func/dom';
+import { SIDEBAR_LINKS, muteSidebarLinks } from '../func';
 import info from '../info';
 
 function SidebarMuter() {
@@ -18,38 +17,18 @@ function SidebarMuter() {
   useLayoutEffect(() => {
     if (!fullLoaded) return undefined;
 
-    const mute = () => {
-      const arcaKeyword = unsafeWindow.LiveConfig?.mute?.keywords || [];
-      const filter = new RegExp(
-        [...arcaKeyword, ...keyword].join('|') || '(?!)',
-      );
-
-      const articles = document.querySelectorAll(
-        '.right-sidebar .sidebar-item .link-list a',
-      );
-      articles.forEach((e) => {
-        const title = serializeText(e);
-
-        if (!filter.test(title)) return;
-
-        if (hideMutedMark) {
-          e.style.display = 'none';
-        }
-        e.dataset.orig = e.innerHTML;
-        e.dataset.href = e.href;
-        e.textContent = '[뮤트됨]';
-        e.removeAttribute('href');
+    const mute = () =>
+      muteSidebarLinks(document.querySelectorAll(SIDEBAR_LINKS), {
+        keyword,
+        hideMutedMark,
       });
-    };
 
+    mute();
     window.addEventListener('load', mute);
-    if (document.readyState === 'complete') mute();
 
     return () => {
       window.removeEventListener('load', mute);
-      const articles = document.querySelectorAll(
-        '.right-sidebar .sidebar-item .link-list a[data-orig]',
-      );
+      const articles = document.querySelectorAll(`${SIDEBAR_LINKS}[data-orig]`);
       articles.forEach((e) => {
         e.innerHTML = e.dataset.orig;
         e.href = e.dataset.href;

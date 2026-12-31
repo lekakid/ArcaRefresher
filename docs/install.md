@@ -31,6 +31,8 @@ Chrome 146 이상의 Chromium 브라우저 또는 Firefox 148 이상이 필요�
 
    ![화면 오른쪽 아래의 리프레셔 설정 버튼](install/config-button.png)
 
+5. (선택) Chromium 브라우저라면 스크립트가 더 빨리 실행되도록 설정할 수 있습니다. **Tampermonkey에 설치한 모든 스크립트에 적용되므로**, 다른 스크립트도 쓴다면 [주의할 점](fast-start.md)을 먼저 확인하세요.
+
 ## AdGuard
 
 1. [배포 중인 최신 스크립트의 링크](https://github.com/lekakid/ArcaRefresher/releases/latest/download/ArcaRefresher.user.js)를 열어 AdGuard로 실행합니다.

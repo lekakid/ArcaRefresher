@@ -20,7 +20,7 @@ const common = {
     'www.googleapis.com',
   ],
   noframes: true,
-  'run-at': 'document-body',
+  'run-at': 'document-start',
 };
 
 export const release = {

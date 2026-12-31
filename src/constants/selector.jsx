@@ -29,6 +29,7 @@ export const BOARD_ITEMS = '.vrow.column:not(.notice):not(.head), .vrow.hybrid';
 export const BOARD_ITEMS_WITH_NOTICE =
   '.vrow.column:not(.notice-unfilter):not(.head), .vrow.hybrid';
 export const BOARD_SITE_NOTICES = '.vrow.notice-service';
+export const BOARD_CATEGORY_WRAPPER = '.board-category-wrapper';
 export const ARTICLE_TITLE = '.article-head .title';
 export const ARTICLE_AUTHOR =
   '.article-head .user-info, .article-head .member-info';
@@ -51,6 +52,11 @@ export const ARTICLE_USER_INFO = '.article-wrapper .user-info';
 export const COMMENT_WRAPPERS = '#comment .comment-wrapper';
 export const COMMENT_ITEMS = '#comment .comment-item';
 export const COMMENT_TITLE = '#comment .title';
+// 댓글 제목 줄과 관리자의 선택 모드 줄
+export const COMMENT_TITLE_ROWS =
+  '#comment > div.title, #comment > form.batch-comment-action';
+export const COMMENT_DELETED_ITEMS =
+  '#comment .list-area .comment-item.deleted';
 export const COMMENT_USER_INFO = '#comment .user-info';
 export const COMMENT_SUBTITLE = '#comment .reply-form__user-info';
 export const COMMENT_INPUT = '#comment .reply-form-textarea';

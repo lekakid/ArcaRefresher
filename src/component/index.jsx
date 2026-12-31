@@ -3,6 +3,7 @@ import { TwitterPicker } from './ColorPicker';
 import ColorPickerButton from './ColorPickerButton';
 import ConfirmDialog from './ConfirmDialog';
 import KeyIcon from './KeyIcon';
+import PillButton from './PillButton';
 import useAsk from './useAsk';
 import useReloadConfirm from './useReloadConfirm';
 import { NoticeCard, NOTICE_PRIORITY } from './Notice';
@@ -14,6 +15,7 @@ export {
   TwitterPicker,
   ConfirmDialog,
   KeyIcon,
+  PillButton,
   useAsk,
   useReloadConfirm,
   NoticeCard,

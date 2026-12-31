@@ -5,9 +5,9 @@ import { trimEmotURL } from './func';
 import info from './info';
 
 const defaultStorage = {
-  version: 3,
+  version: 4,
   contextRange: 'nickname',
-  boardBarPos: 'beforebegin',
+  hideCount: false,
   hideMutedMark: false,
   muteIncludeReply: false,
   hideUserAd: false,
@@ -52,6 +52,13 @@ function updater(storage, defaultValue) {
       if (storage.hideCountBar) storage.boardBarPos = 'none';
       delete storage.hideCountBar;
       storage.version = 3;
+      return updater(storage, defaultValue);
+    }
+    case 3: {
+      // 카운트 바를 칩으로 바꾸며 위치 설정은 숨김 여부만 남김
+      storage.hideCount = storage.boardBarPos === 'none';
+      delete storage.boardBarPos;
+      storage.version = 4;
       return storage;
     }
     default:

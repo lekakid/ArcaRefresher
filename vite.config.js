@@ -49,7 +49,7 @@ const inspectRoot = {
   },
 };
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   const isDebug = mode === 'development';
   const isAnalyze = mode === 'analyze';
   const isRelease = mode === 'production';
@@ -91,7 +91,12 @@ export default defineConfig(({ mode }) => {
       isDebug &&
         monkey({
           entry: 'src/index.jsx',
-          userscript: release,
+          userscript: {
+            ...release,
+            // 개발 서버에서는 모듈이 따로 실행되어 core/StartTiming/start가 body를 기다리는 동안
+            // 다른 모듈이 먼저 실행된다.
+            ...(command === 'serve' && { 'run-at': 'document-body' }),
+          },
           build: {
             autoGrant: true,
           },

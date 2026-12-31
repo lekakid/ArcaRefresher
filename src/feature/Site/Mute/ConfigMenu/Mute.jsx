@@ -19,6 +19,7 @@ import {
   TextFieldRow,
 } from 'core/ConfigMenu/component';
 import { useContent } from 'core/ContentCollector';
+import { StartTimingNotice } from 'core/StartTiming/component';
 
 import info from '../info';
 import {
@@ -84,6 +85,7 @@ function Mute() {
 
   return (
     <>
+      <StartTimingNotice />
       <ConfigSection>
         <SelectRow primary="우클릭 메뉴 호출 범위" name="contextRange">
           <MenuItem value="articleItem">게시글</MenuItem>
@@ -91,16 +93,12 @@ function Mute() {
         </SelectRow>
       </ConfigSection>
       <ConfigSection title="모양 설정">
-        <SelectRow
+        <SwitchRow
           divider
-          primary="[공통] 뮤트 카운트 바"
-          secondary="위치는 게시판에만 적용되고, 숨김은 댓글에도 적용됩니다."
-          name="boardBarPos"
-        >
-          <MenuItem value="beforebegin">게시판 위</MenuItem>
-          <MenuItem value="afterend">게시판 아래</MenuItem>
-          <MenuItem value="none">숨김</MenuItem>
-        </SelectRow>
+          primary="[공통] 뮤트 개수 숨김"
+          secondary="게시판과 댓글에 표시되는 뮤트 개수 버튼을 숨깁니다."
+          name="hideCount"
+        />
         <SwitchRow
           divider
           primary="[공통] 뮤트 표시 숨김"

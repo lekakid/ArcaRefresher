@@ -1,5 +1,4 @@
-import { unsafeWindow } from '$';
-
+import getSiteMute from './getSiteMute';
 import matchChannel from './matchChannel';
 
 export default function filterContent(contents, filter, channelNames = {}) {
@@ -10,12 +9,10 @@ export default function filterContent(contents, filter, channelNames = {}) {
     category: [],
     preview: [],
     channel: [],
-    deleted: [],
     all: [],
   };
 
-  const arcaUser = unsafeWindow.LiveConfig?.mute?.users || [];
-  const arcaKeyword = unsafeWindow.LiveConfig?.mute?.keywords || [];
+  const { users: arcaUser, keywords: arcaKeyword } = getSiteMute();
 
   const mergedUser = [...arcaUser, ...filter.user];
   const mergedKeyword = [...arcaKeyword, ...filter.keyword];
@@ -25,7 +22,7 @@ export default function filterContent(contents, filter, channelNames = {}) {
   const regexChannel = new RegExp(filter.channel.join('|') || '(?!)');
 
   contents.forEach(
-    ({ element, user, content, emoticon, channel, category, deleted }) => {
+    ({ element, user, content, emoticon, channel, category }) => {
       let filtered = false;
       // 이용자 뮤트 처리
       if (regexUser.test(user)) {
@@ -64,12 +61,6 @@ export default function filterContent(contents, filter, channelNames = {}) {
       // [특수 게시판 한정] 특정 채널 게시물 뮤트
       if (channel && matchChannel(regexChannel, channel, channelNames)) {
         filteredList.channel.push(element);
-        filtered = true;
-      }
-
-      // [댓글 한정] 삭제된 댓글 뮤트 처리
-      if (deleted) {
-        filteredList.deleted.push(element);
         filtered = true;
       }
 

@@ -7,6 +7,7 @@ import HelpIcon from '@mui/icons-material/Help';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 
 import { ConfigSection, BaseRow, SelectRow } from 'core/ConfigMenu/component';
+import { StartTimingNotice } from 'core/StartTiming/component';
 import {
   getFullName,
   switchInstance,
@@ -89,6 +90,7 @@ function VersionInfo() {
 
   return (
     <>
+      <StartTimingNotice />
       <ConfigSection>
         <BaseRow
           divider

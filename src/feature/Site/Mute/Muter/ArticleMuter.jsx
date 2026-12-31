@@ -5,7 +5,7 @@ import { GlobalStyles } from '@mui/material';
 import { ARTICLE_EMOTICON, ARTICLE_LOADED } from 'constants/selector';
 import { useLoadChecker } from 'core/LoadChecker';
 
-import { trimEmotURL } from '../func';
+import { EARLY_EMOTICON_ATTR, getEmoticonMuteName } from '../func';
 import { filterSelector } from '../selector';
 import info from '../info';
 
@@ -76,15 +76,16 @@ function ArticleMuter() {
     const muteArticle = () => {
       const articleImage = [...document.querySelectorAll(ARTICLE_EMOTICON)];
       articleImage.forEach((i) => {
-        const { src } = i;
-
-        const emotURL = trimEmotURL(src);
         const wrapper = i.closest('.emoticon-wrapper');
-        if (wrapper && (muteAllEmot || !!filter.emoticon.url[emotURL])) {
+        if (!wrapper) return;
+
+        const name = getEmoticonMuteName(i, {
+          urls: filter.emoticon.url,
+          muteAllEmot,
+        });
+        if (name) {
           wrapper.classList.add('muted');
-          wrapper.title = muteAllEmot
-            ? '알 수 없음'
-            : filter.emoticon.url[emotURL];
+          wrapper.title = name;
         }
       });
     };
@@ -98,16 +99,16 @@ function ArticleMuter() {
         });
     };
 
-    if (document.readyState !== 'complete') {
-      window.addEventListener('load', muteArticle);
-      return () => {
-        window.removeEventListener('load', muteArticle);
-        unmuteArticle();
-      };
-    }
-
     muteArticle();
-    return () => unmuteArticle();
+    // 여기부터는 wrapper의 뮤트 표시가 숨김을 맡는다.
+    document
+      .querySelectorAll(`[${EARLY_EMOTICON_ATTR}]`)
+      .forEach((e) => e.removeAttribute(EARLY_EMOTICON_ATTR));
+    window.addEventListener('load', muteArticle);
+    return () => {
+      window.removeEventListener('load', muteArticle);
+      unmuteArticle();
+    };
   }, [wrapped, filter.emoticon, hideMutedMark, muteAllEmot]);
 
   return articleMuteStyles;
