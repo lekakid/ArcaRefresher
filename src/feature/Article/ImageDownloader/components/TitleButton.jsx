@@ -29,7 +29,7 @@ const rowStyles = (
         '& > :last-child': {
           flexShrink: 0,
           marginLeft: 'auto',
-          marginBlock: '-3px',
+          marginBlock: '-6px',
         },
       },
     }}
@@ -60,7 +60,7 @@ export default function TitleButton() {
     <>
       {rowStyles}
       <Portal container={container}>
-        <OpenButton />
+        <OpenButton compact />
       </Portal>
     </>
   );
