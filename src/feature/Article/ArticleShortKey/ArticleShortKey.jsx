@@ -49,7 +49,12 @@ export default function ArticleShortKey() {
 
   useShortKey(info.id, 'comment', comment);
   useShortKey(info.id, 'recommend', recommend);
-  useShortKey(info.id, 'scrap', () => scrap({ content, setSnack }));
+  // 비로그인 상태에서는 서버가 거부하므로 등록하지 않는다
+  useShortKey(
+    info.id,
+    'scrap',
+    content.user && (() => scrap({ content, setSnack })),
+  );
 
   return null;
 }
