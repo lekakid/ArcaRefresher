@@ -62,7 +62,10 @@ export default function useRefreshTimer({
 
   const notify = useCallback(() => timerRef.current?.notify(), []);
 
-  const restart = useCallback(() => timerRef.current?.restart(), []);
+  const restart = useCallback(
+    (hiddenMs) => timerRef.current?.restart(hiddenMs),
+    [],
+  );
 
   return { cycle, notify, restart };
 }
