@@ -111,16 +111,21 @@ export function parseNotices(data) {
   return notices;
 }
 
-/** 지금 이 설치본에 알릴 기간, 버전, 채널의 공지인지 확인합니다. */
-export function isActive({ startAt, endAt, versions, channel }, now) {
-  if (now < Date.parse(startAt) || now >= Date.parse(endAt)) return false;
-
+/** 이 설치본의 버전과 채널이 공지 대상인지 확인합니다. 기간은 보지 않습니다. */
+export function isTarget({ versions, channel }) {
   const { version } = GM_info.script;
-  const installed = version.includes('nightly') ? 'nightly' : 'release';
-  if (channel && channel !== installed) return false;
+  // 정식 채널 공지는 나이틀리에도 알린다
+  if (channel === 'nightly' && !version.includes('nightly')) return false;
   if (versions?.min && compare(version, versions.min).diff < 0) return false;
   if (versions?.max && compare(version, versions.max).diff > 0) return false;
   return true;
+}
+
+/** 지금 이 설치본에 알릴 기간, 버전, 채널의 공지인지 확인합니다. */
+export function isActive(notice, now) {
+  const { startAt, endAt } = notice;
+  if (now < Date.parse(startAt) || now >= Date.parse(endAt)) return false;
+  return isTarget(notice);
 }
 
 export function formatDate(value) {

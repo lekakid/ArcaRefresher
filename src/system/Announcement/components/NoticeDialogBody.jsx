@@ -16,6 +16,7 @@ import {
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 
+import { isTarget } from '../func/notice';
 import refreshNotices from '../func/refresh';
 import info from '../info';
 import { $disableReceive, $markRead, openConsent } from '../slice';
@@ -76,7 +77,7 @@ export default function NoticeDialogBody({ onClose }) {
   const history =
     receive && loaded
       ? loaded.notices
-          .filter((item) => Date.parse(item.startAt) <= now)
+          .filter((item) => Date.parse(item.startAt) <= now && isTarget(item))
           .sort((a, b) => Date.parse(b.startAt) - Date.parse(a.startAt))
       : null;
   const detail = history?.find((item) => item.id === detailId);
