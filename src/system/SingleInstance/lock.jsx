@@ -14,6 +14,10 @@ const ATTR_INSTANCES = 'data-ar-instances';
 
 const MEMORY_KEY = 'AR_SINGLE_INSTANCE';
 const LATE_DURATION = 24 * 60 * 60 * 1000;
+// 로드가 끝난 뒤 시작됐을 때 기억한 설치본을 기다리는 시간. 길면 적용 전 화면이 오래 보인다.
+const ARRIVAL_TIMEOUT = 100;
+// 이용자가 고른 설치본이 이만큼 연달아 도착하지 않으면 삭제된 것으로 본다.
+const MISSED_LIMIT = 3;
 const RANK = { release: 0, nightly: 1 };
 
 const root = document.documentElement;
@@ -39,6 +43,8 @@ function readMemory() {
   return {
     id: typeof data?.id === 'string' ? data.id : null,
     pinned: typeof data?.pinned === 'string' ? data.pinned : null,
+    // 고른 설치본이 연달아 도착하지 않은 페이지 수
+    missed: Number.isInteger(data?.missed) ? data.missed : 0,
     late:
       data?.late && typeof data.late === 'object' && !Array.isArray(data.late)
         ? data.late
@@ -64,8 +70,16 @@ function updateMemory(update) {
 function lock(self) {
   root.setAttribute(ATTR_RUNNING, self.id);
   updateMemory((memory) => {
-    memory.id = self.id;
     delete memory.late[self.id];
+
+    if (memory.pinned === self.id) {
+      memory.missed = 0;
+    } else if (memory.pinned && memory.id === memory.pinned) {
+      // 고른 설치본이 오지 않아 대신 실행한다. 삭제된 것으로 볼 때까지는 계속 우선한다.
+      memory.missed += 1;
+      if (memory.missed < MISSED_LIMIT) return;
+    }
+    memory.id = self.id;
   });
 }
 
@@ -75,11 +89,14 @@ function lose(self) {
   const running = getInstanceList().find((i) => i.id === runningId);
 
   updateMemory((memory) => {
+    // 삭제된 것으로 봤더라도 다시 도착하면 이용자의 선택을 따른다.
     if (memory.pinned === self.id) {
       memory.id = self.id;
+      memory.missed = 0;
       return;
     }
-    if (memory.pinned === runningId) return;
+    // 고른 설치본이 잠시 오지 않은 페이지에서도 우선권을 가져가지 않는다.
+    if (memory.pinned && memory.id === memory.pinned) return;
 
     // 기억돼 있었는데 늦게 도착했으면 한동안 주장하지 않는다.
     if (root.getAttribute(ATTR_WAITING) === self.id) {
@@ -121,7 +138,8 @@ function acquire() {
     return null;
   }
 
-  // 기억한 설치본이 도착할 때까지 DOMContentLoaded를 기한으로 기다린다.
+  // 기억한 설치본이 도착할 때까지 DOMContentLoaded를 기한으로 기다린다. 이미 지났으면 잠시만 기다린다.
+  // 기억한 설치본은 도착하는 즉시 잠그므로, 기한을 다 쓰는 것은 도착하지 않을 때뿐이다.
   root.setAttribute(ATTR_WAITING, id);
 
   // 잠갔으면 true. 물러난 경우에는 순위가 높은 쪽이 직접 경합해서 잠근다.
@@ -138,17 +156,17 @@ function acquire() {
     return true;
   };
 
-  if (document.readyState !== 'loading') {
-    return contend() ? null : never();
-  }
   return new Promise((resolve) => {
-    document.addEventListener(
-      'DOMContentLoaded',
-      () => {
-        if (contend()) resolve();
-      },
-      { once: true },
-    );
+    const handleTimeout = () => {
+      if (contend()) resolve();
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', handleTimeout, {
+        once: true,
+      });
+    } else {
+      setTimeout(handleTimeout, ARRIVAL_TIMEOUT);
+    }
   });
 }
 
@@ -179,6 +197,7 @@ export function selectInstance(id) {
   updateMemory((memory) => {
     memory.id = id;
     memory.pinned = id;
+    memory.missed = 0;
   });
 }
 

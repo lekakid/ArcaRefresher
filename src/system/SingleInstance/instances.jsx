@@ -51,7 +51,12 @@ export function getFullName({ name, ...instance }) {
   return detail ? `${name} (${detail})` : name;
 }
 
-export function markCurrentNoticed() {
+/**
+ * 이용자가 정한 설치본을 기억하고 안내를 확인한 것으로 처리합니다.
+ * 이후 다른 설치본이 추가돼도 바뀌지 않습니다.
+ */
+export function keepInstance(id) {
+  selectInstance(id);
   markNoticed(getInstances().list.map((i) => i.id));
 }
 
@@ -59,8 +64,7 @@ export function markCurrentNoticed() {
  * 실행할 설치본을 바꾸고 새로고침합니다.
  */
 export function switchInstance(id) {
-  selectInstance(id);
-  markCurrentNoticed();
+  keepInstance(id);
   window.location.reload();
 }
 

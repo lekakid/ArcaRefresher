@@ -11,7 +11,7 @@ import LayersIcon from '@mui/icons-material/Layers';
 
 import { NoticeCard, NOTICE_PRIORITY, useReloadConfirm } from 'components';
 
-import { markCurrentNoticed, switchInstance, useInstances } from './instances';
+import { keepInstance, switchInstance, useInstances } from './instances';
 import { getNoticedIds } from './lock';
 
 export default function SingleInstance() {
@@ -24,9 +24,9 @@ export default function SingleInstance() {
   const selected = picked ?? runningId;
 
   const handleConfirm = useCallback(() => {
-    markCurrentNoticed();
+    keepInstance(runningId);
     setConfirmed(items.map((i) => i.id));
-  }, [items]);
+  }, [items, runningId]);
 
   const handleSwitch = useCallback(async () => {
     if (await confirmReload()) switchInstance(selected);
