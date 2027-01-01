@@ -1,13 +1,14 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
 
+import { parseContent } from '../content';
+import { storeImages } from '../imageCache';
 import info from '../info';
 import { $addArticle } from '../slice';
 
-function AutoSaver({ editor }) {
+function AutoSaver({ editor, savedRef }) {
   const dispatch = useDispatch();
-  const lastSaved = useRef({});
 
   const { autoSaveTime } = useSelector((state) => state[info.id].storage);
   const { currentSlot, loadOpen } = useSelector((state) => state[info.id]);
@@ -20,27 +21,37 @@ function AutoSaver({ editor }) {
       const rawTitle = editor.title.value;
       const content = editor.content.html.get(true);
       if (
-        rawTitle === lastSaved.current.title &&
-        content === lastSaved.current.content
+        rawTitle === savedRef.current.title &&
+        content === savedRef.current.content
       )
         return;
-      lastSaved.current = { title: rawTitle, content };
+      savedRef.current = { title: rawTitle, content };
 
       const date = new Date();
       const title = rawTitle || `${date.toLocaleString()}에 자동 저장됨`;
 
       // auto는 저장하지 않는 값으로, 저장 실패 알림에서 자동 저장을 구분한다
-      dispatch($addArticle({ slot: currentSlot, title, content, auto: true }));
+      dispatch(
+        $addArticle({
+          slot: currentSlot,
+          title,
+          content,
+          savedAt: date.getTime(),
+          auto: true,
+        }),
+      );
+      storeImages(parseContent(content).media);
     }, autoSaveTime * 1000);
 
     return () => clearInterval(timer);
-  }, [autoSaveTime, currentSlot, dispatch, editor, loadOpen]);
+  }, [autoSaveTime, currentSlot, dispatch, editor, loadOpen, savedRef]);
 
   return null;
 }
 
 AutoSaver.propTypes = {
   editor: PropTypes.object,
+  savedRef: PropTypes.object.isRequired,
 };
 
 export default AutoSaver;

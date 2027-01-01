@@ -98,6 +98,7 @@ export const REMOVED_SETTINGS = Object.freeze({
   MediaBlocker: ['enabled', 'deletedOnly'],
   Mute: ['mk2', 'muteChannelPointAlarm'],
   SiteCustom: ['topNews', 'sideNews'],
+  TemporarySave: ['templateMode'],
   UserProfile: ['checkSpamAccount'],
   WriteCustom: ['fixDarkModeWriteForm'],
 });

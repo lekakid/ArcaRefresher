@@ -1,36 +1,22 @@
 import { unsafeWindow } from '$';
-import { useCallback, useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import {
-  Button,
-  ButtonGroup,
-  GlobalStyles,
-  Portal,
-  Stack,
-  useMediaQuery,
-} from '@mui/material';
+import { useEffect, useRef, useState } from 'react';
+import { useDispatch, useSelector, useStore } from 'react-redux';
+import { Portal, Stack, useMediaQuery } from '@mui/material';
 
 import { WRITE_LOADED } from 'constants/selector';
 import { useLoadChecker } from 'core/LoadChecker';
+import { hookEditor } from 'func/editorPreview';
 
-import { AutoSaver, SaveButton, LoadButton } from './components';
+import { AutoSaver, SaveButton, LoadButton, SaveStatus } from './components';
+import { pruneImages } from './imageCache';
 import info from './info';
 import { $removeArticle } from './slice';
 
 const COMMIT_KEY = 'AR_TemporarySave_commit';
 
-const btnsStyles = (
-  <GlobalStyles
-    styles={{
-      '.article-write .btns': {
-        display: 'none',
-      },
-    }}
-  />
-);
-
 export default function TemporarySave() {
   const dispatch = useDispatch();
+  const store = useStore();
   const editorLoaded = useLoadChecker(WRITE_LOADED);
   const mobile = useMediaQuery((theme) => theme.breakpoints.down('lg'));
 
@@ -39,8 +25,9 @@ export default function TemporarySave() {
   );
   const { currentSlot } = useSelector((state) => state[info.id]);
   const [tempArticleContainer, setTemparticleContainer] = useState(null);
-  const [submitHandlerContainer, setSubmitHandlerContainer] = useState(null);
   const [editor, setEditor] = useState(null);
+  // 마지막으로 저장하거나 불러온 내용
+  const savedRef = useRef({});
 
   // 렌더 컨테이너 생성
   useEffect(() => {
@@ -49,26 +36,19 @@ export default function TemporarySave() {
 
     const title = document.querySelector('#inputTitle');
     const content = unsafeWindow.editorInstance;
+    hookEditor(content);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setEditor({ title, content });
 
-    const btns = document.querySelector('.article-write .btns');
     const previewCb = document.querySelector('#hidden-preview-checkbox');
 
     const taContainer = document.createElement('div');
     previewCb.before(taContainer);
     setTemparticleContainer(taContainer);
 
-    const shContainer = document.createElement('div');
-    btns.after(shContainer);
-    setSubmitHandlerContainer(shContainer);
-
     return () => {
       taContainer.remove();
-      shContainer.remove();
-
       setTemparticleContainer(null);
-      setSubmitHandlerContainer(null);
     };
   }, [enabled, editorLoaded]);
 
@@ -81,8 +61,11 @@ export default function TemporarySave() {
     const posted =
       /\/(write|edit)$/.test(from) &&
       /^\/b\/[^/]+\/\d+/.test(window.location.pathname);
-    if (posted) dispatch($removeArticle({ slot }));
-  }, [dispatch]);
+    if (!posted) return;
+
+    dispatch($removeArticle({ slot }));
+    pruneImages(() => store.getState()[info.id].storage.tempArticleList);
+  }, [dispatch, store]);
 
   useEffect(() => {
     const resume = () => sessionStorage.removeItem(COMMIT_KEY);
@@ -90,25 +73,24 @@ export default function TemporarySave() {
     return () => document.removeEventListener('input', resume);
   }, []);
 
-  const handleCommit = useCallback(() => {
-    if (deleteOnCommit && currentSlot) {
-      sessionStorage.setItem(COMMIT_KEY, currentSlot);
-    } else {
-      sessionStorage.removeItem(COMMIT_KEY);
-    }
+  // 작성 버튼을 누르면 등록 후에 지울 글을 기록한다.
+  useEffect(() => {
+    if (!enabled) return undefined;
 
-    const submitBtn = document.querySelector('#submitBtn');
-    submitBtn.click();
-  }, [currentSlot, deleteOnCommit]);
-
-  const handleBack = () => {
-    sessionStorage.removeItem(COMMIT_KEY);
-    const backBtn = document.querySelector(
-      '.article-write .btns a:first-child',
-    );
-
-    backBtn.click();
-  };
+    const handler = (e) => {
+      if (e.target.closest?.('#submitBtn')) {
+        if (deleteOnCommit && currentSlot) {
+          sessionStorage.setItem(COMMIT_KEY, currentSlot);
+        } else {
+          sessionStorage.removeItem(COMMIT_KEY);
+        }
+      } else if (e.target.closest?.('a')) {
+        sessionStorage.removeItem(COMMIT_KEY);
+      }
+    };
+    document.addEventListener('click', handler, true);
+    return () => document.removeEventListener('click', handler, true);
+  }, [enabled, currentSlot, deleteOnCommit]);
 
   useEffect(() => {
     if (!editor) return undefined;
@@ -117,31 +99,33 @@ export default function TemporarySave() {
       if (e.key !== 'Enter' || e.isComposing) return;
 
       e.preventDefault();
-      handleCommit();
+      document.querySelector('#submitBtn')?.click();
     };
     editor.title.addEventListener('keydown', handler);
     return () => editor.title.removeEventListener('keydown', handler);
-  }, [editor, handleCommit]);
+  }, [editor]);
 
   if (!enabled) return null;
   if (!tempArticleContainer) return null;
-  if (!submitHandlerContainer) return null;
 
   return (
     <>
-      {btnsStyles}
-      <AutoSaver editor={editor} />
+      <AutoSaver editor={editor} savedRef={savedRef} />
       <Portal container={tempArticleContainer}>
-        <ButtonGroup sx={{ pb: 2, width: mobile ? '100%' : undefined }}>
-          <SaveButton sx={{ flexGrow: 1 }} editor={editor} />
-          <SaveButton sx={{ flexGrow: 2 }} editor={editor} saveAs />
-          <LoadButton sx={{ flexGrow: 1 }} editor={editor} />
-        </ButtonGroup>
-      </Portal>
-      <Portal container={submitHandlerContainer}>
-        <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-          <Button onClick={handleBack}>돌아가기</Button>
-          <Button onClick={handleCommit}>작성</Button>
+        <Stack
+          direction={mobile ? 'column' : 'row'}
+          sx={{
+            pb: 2,
+            gap: mobile ? 0.5 : 1.5,
+            alignItems: mobile ? 'stretch' : 'center',
+            flexWrap: mobile ? 'nowrap' : 'wrap',
+          }}
+        >
+          <Stack direction="row" sx={{ gap: 1 }}>
+            <SaveButton editor={editor} savedRef={savedRef} fill={mobile} />
+            <LoadButton editor={editor} savedRef={savedRef} fill={mobile} />
+          </Stack>
+          <SaveStatus />
         </Stack>
       </Portal>
     </>

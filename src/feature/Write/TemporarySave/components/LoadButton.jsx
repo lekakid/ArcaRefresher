@@ -1,41 +1,42 @@
-import { cloneElement, useCallback } from 'react';
 import PropTypes from 'prop-types';
-import { Button } from '@mui/material';
-import PublishIcon from '@mui/icons-material/Publish';
 import { useDispatch, useSelector } from 'react-redux';
+import { Button } from '@mui/material';
 
-import { setLoadOpen } from '../slice';
 import info from '../info';
+import { setLoadOpen } from '../slice';
 
-import LoadTable from './LoadTable';
+import LoadDialog from './LoadDialog';
 
-function LoadButton({ editor, ...btnProps }) {
+function LoadButton({ editor, savedRef, fill }) {
   const dispatch = useDispatch();
+  const { tempArticleList } = useSelector((state) => state[info.id].storage);
   const { loadOpen } = useSelector((state) => state[info.id]);
-
-  const handleClick = useCallback(() => {
-    dispatch(setLoadOpen(true));
-  }, [dispatch]);
-
-  const handleClose = useCallback(() => {
-    dispatch(setLoadOpen(false));
-  }, [dispatch]);
+  const count = Object.keys(tempArticleList).length;
 
   return (
     <>
-      {cloneElement(
-        <Button startIcon={<PublishIcon />} onClick={handleClick}>
-          불러오기
-        </Button>,
-        btnProps,
-      )}
-      <LoadTable editor={editor} open={loadOpen} onClose={handleClose} />
+      <Button
+        type="button"
+        variant="outlined"
+        sx={{ flex: fill ? 1 : undefined, whiteSpace: 'nowrap' }}
+        onClick={() => dispatch(setLoadOpen(true))}
+      >
+        {count ? `불러오기 (${count})` : '불러오기'}
+      </Button>
+      <LoadDialog
+        editor={editor}
+        savedRef={savedRef}
+        open={loadOpen}
+        onClose={() => dispatch(setLoadOpen(false))}
+      />
     </>
   );
 }
 
 LoadButton.propTypes = {
-  editor: PropTypes.object,
+  editor: PropTypes.object.isRequired,
+  savedRef: PropTypes.object.isRequired,
+  fill: PropTypes.bool,
 };
 
 export default LoadButton;

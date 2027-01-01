@@ -13,6 +13,7 @@ import {
 import { useContent } from 'core/ContentCollector';
 import { useLoadChecker } from 'core/LoadChecker';
 import { WRITE_LOADED } from 'constants/selector';
+import { hookEditor, registerPreview, showPreviews } from 'func/editorPreview';
 
 import info from './info';
 import { $set, $setSource } from './slice';
@@ -21,52 +22,6 @@ import ThumbnailCollector from './components/ThumbnailCollector';
 import GalleryDialog from './components/GalleryDialog';
 
 const SHARED = '_shared_';
-
-// 에디터에 보여주는 미리보기(blob 주소) -> 본문에 남을 원래 주소
-const previews = new Map();
-const hookedEditors = new WeakSet();
-
-function restoreUrls(html) {
-  let result = html;
-  previews.forEach((url, preview) => {
-    result = result
-      .split(` poster="${preview}"`)
-      .join('')
-      .split(preview)
-      .join(url);
-  });
-  return result;
-}
-
-function showPreviews(editor) {
-  // 테마 전환 등으로 에디터가 이미 제거된 경우
-  if (!editor.el) return;
-  previews.forEach((url, preview) => {
-    editor.el.querySelectorAll('img, video').forEach((element) => {
-      if (element.getAttribute('src') !== url) return;
-      // 영상은 주소를 두고 poster만 바꿈
-      const name = element.tagName === 'VIDEO' ? 'poster' : 'src';
-      element.setAttribute(name, preview);
-      // 표시가 남아 있으면 다음 붙여넣기 때 blob 이미지를 새로 업로드함
-      element.removeAttribute('data-fr-image-pasted');
-    });
-  });
-}
-
-function hookEditor(editor) {
-  if (!editor || hookedEditors.has(editor)) return;
-  hookedEditors.add(editor);
-
-  // 임시 저장과 등록에는 원래 주소를 사용
-  editor.events.on('html.get', restoreUrls);
-  // blob 주소를 붙여넣으면 새 파일로 업로드되므로 되돌림
-  editor.events.on('paste.beforeCleanup', restoreUrls);
-  editor.events.on('drop.beforeCleanup', restoreUrls);
-  // 업로드 검사가 끝난 다음에 미리보기를 다시 적용
-  editor.events.on('paste.after', () => {
-    setTimeout(() => showPreviews(editor));
-  });
-}
 
 export default function MyImage() {
   const dispatch = useDispatch();
@@ -118,7 +73,7 @@ export default function MyImage() {
       if (result.source) {
         dispatch($setSource({ url: img, source: result.source }));
       }
-      previews.set(URL.createObjectURL(result.blob), img);
+      registerPreview(img, result.blob);
       showPreviews(editor);
     });
   }, [dispatch, targetImgList, editor]);
