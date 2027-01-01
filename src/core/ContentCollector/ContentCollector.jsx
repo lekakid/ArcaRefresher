@@ -14,8 +14,8 @@ import {
   EMOTICON_TITLE,
   NAVIGATION_LOADED,
 } from 'constants/selector';
-import { readCategories } from 'func/category';
 import { serializeText } from 'func/dom';
+import { readCategories } from 'func/site';
 import { ArcaUser } from 'func/user';
 
 import { normalizeName } from 'core/ChannelName/parse';

@@ -1,5 +1,5 @@
 // 화면에 보여줄 오류 안내와 모듈 이름
-import { getModuleName as getName } from 'func/moduleInfo';
+import { getModuleName as getName } from 'store/moduleInfo';
 import { TEMP_ARTICLE_ITEM } from 'store/sync/importFile';
 
 const ERROR_MESSAGES = {

@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { useContent } from 'core/ContentCollector';
 import { useShortKey } from 'core/ShortKey/hooks';
 import { useSnackbarAlert } from 'core/SnackbarAlert';
-import { toggleScrap } from 'func/scrap';
+import { toggleScrap } from 'func/site';
 
 import info from './info';
 

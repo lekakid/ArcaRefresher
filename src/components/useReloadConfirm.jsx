@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 
-import { isWritingComment } from 'func/comment';
+import { isWritingComment } from 'func/site';
 
 import ConfirmDialog from './ConfirmDialog';
 import useAsk from './useAsk';

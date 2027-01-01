@@ -8,7 +8,7 @@ import { ContextMenuItem } from 'core/ContextMenu/components';
 import { useContextMenu } from 'core/ContextMenu/hooks';
 import { useSnackbarAlert } from 'core/SnackbarAlert';
 import { useContent } from 'core/ContentCollector';
-import { toggleScrap } from 'func/scrap';
+import { toggleScrap } from 'func/site';
 import { BACKGROUND, open } from 'func/window';
 
 import info from '../info';

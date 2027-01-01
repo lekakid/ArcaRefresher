@@ -4,14 +4,14 @@ import PropTypes from 'prop-types';
 import { Button } from '@mui/material';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 
+import { getModuleName } from 'store/moduleInfo';
 import {
   getIncompatibleData,
   resetIncompatibleData,
   restoreBackups,
 } from 'store/storage';
 import { ConfirmDialog, NoticeCard, NOTICE_PRIORITY, useAsk } from 'components';
-import { COMMENT_LOSS_WARNING, isWritingComment } from 'func/comment';
-import { getModuleName } from 'func/moduleInfo';
+import { COMMENT_LOSS_WARNING, isWritingComment } from 'func/site';
 
 import Paragraphs from './Paragraphs';
 import useReopenOnUnsaved from './useReopenOnUnsaved';

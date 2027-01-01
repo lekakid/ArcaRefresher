@@ -1,5 +1,5 @@
 // 모듈 id와 화면에 보일 이름
-import { REMOVED_MODULES } from 'store/sync/removed';
+import { REMOVED_MODULES } from './sync/removed';
 
 const moduleInfos = import.meta.glob(
   [

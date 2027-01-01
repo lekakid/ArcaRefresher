@@ -4,7 +4,7 @@ import { Box, IconButton, InputAdornment, TextField } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import DoneIcon from '@mui/icons-material/Done';
 
-import { createInputKeyHandler } from 'func/keyboard';
+import { createInputKeyHandler } from 'func/dom';
 
 import { folderNameRegex } from '../folderName';
 

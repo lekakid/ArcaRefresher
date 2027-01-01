@@ -14,7 +14,7 @@ import {
 } from 'constants/selector';
 import channelNameInfo from 'core/ChannelName/info';
 import contentInfo from 'core/ContentCollector/info';
-import { readCategories } from 'func/category';
+import { readCategories } from 'func/site';
 
 import {
   BOARD_PREVIEWS,

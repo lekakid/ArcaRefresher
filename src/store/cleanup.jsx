@@ -1,8 +1,7 @@
 // 데이터 정리. 더 쓰지 않는 저장 데이터를 찾아 지운다.
 import { GM_deleteValue, GM_getValue, GM_listValues } from '$';
 
-import { MODULE_IDS } from 'func/moduleInfo';
-
+import { MODULE_IDS } from './moduleInfo';
 import {
   flushPendingWrites,
   getIncompatibleData,

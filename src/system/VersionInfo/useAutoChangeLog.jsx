@@ -2,7 +2,7 @@ import { GM_info } from '$';
 import { useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { isWritingComment } from 'func/comment';
+import { isWritingComment } from 'func/site';
 
 import { fetchChangeLog, isPreview, pickChangeLog } from './changeLog';
 import { compare } from './func';

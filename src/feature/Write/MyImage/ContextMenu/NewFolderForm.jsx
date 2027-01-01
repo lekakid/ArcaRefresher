@@ -4,7 +4,7 @@ import PropTypes from 'prop-types';
 import { Box, Button, Checkbox, TextField, Typography } from '@mui/material';
 
 import { useChannelNames } from 'core/ChannelName';
-import { createInputKeyHandler } from 'func/keyboard';
+import { createInputKeyHandler } from 'func/dom';
 
 import { folderNameRegex } from '../folderName';
 import info from '../info';

@@ -27,7 +27,7 @@ import {
   openDialog as openUsagePreview,
 } from 'system/UsageStats/slice';
 import { ConfirmDialog, useAsk } from 'components';
-import { COMMENT_LOSS_WARNING, isWritingComment } from 'func/comment';
+import { COMMENT_LOSS_WARNING, isWritingComment } from 'func/site';
 
 import Paragraphs from '../Paragraphs';
 import info from '../info';

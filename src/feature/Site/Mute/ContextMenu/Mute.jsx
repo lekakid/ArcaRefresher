@@ -8,7 +8,7 @@ import { USER_CONTEXT_TARGET } from 'constants/selector';
 import { ContextMenuItem } from 'core/ContextMenu/components';
 import { useContextMenu } from 'core/ContextMenu/hooks';
 import { useSnackbarAlert } from 'core/SnackbarAlert';
-import { getCategoryId } from 'func/category';
+import { getCategoryId } from 'func/site';
 import { getTargetUser } from 'func/user';
 import { useContent } from 'core/ContentCollector';
 

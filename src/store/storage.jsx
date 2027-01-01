@@ -1,7 +1,7 @@
 import { GM_deleteValue, GM_getValue, GM_listValues, GM_setValue } from '$';
-import { MODULE_IDS } from 'func/moduleInfo';
 
 import { createSyncChannel } from './channel';
+import { MODULE_IDS } from './moduleInfo';
 import {
   INSTALL_ID_KEY,
   MODIFIED_AT_KEY,

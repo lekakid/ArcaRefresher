@@ -13,7 +13,7 @@ import {
 
 import { blockNotices } from 'components/Notice';
 import { WRITE } from 'constants/selector';
-import { isWritingComment } from 'func/comment';
+import { isWritingComment } from 'func/site';
 
 import { compare } from '../../VersionInfo/func';
 import versionInfo from '../../VersionInfo/info';
