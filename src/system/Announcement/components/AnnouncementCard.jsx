@@ -14,13 +14,15 @@ import useNow from '../useNow';
 /** 읽지 않은 공지를 오래된 것부터 하나씩 보여준다 */
 export default function AnnouncementCard({ stopped }) {
   const dispatch = useDispatch();
-  const { receive, readIds } = useSelector((state) => state[info.id].storage);
+  const { consent, receive, readIds } = useSelector(
+    (state) => state[info.id].storage,
+  );
   const notices = useSelector((state) => state[info.id].loaded?.notices);
   const ready = useSelector((state) => state[info.id].cardReady);
   const now = useNow();
 
   const notice =
-    receive === true && !stopped && ready
+    consent === true && receive === true && !stopped && ready
       ? notices
           ?.filter((item) => !readIds.includes(item.id) && isActive(item, now))
           .sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt))[0]

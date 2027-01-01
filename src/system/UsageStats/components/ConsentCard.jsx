@@ -18,10 +18,10 @@ export default function ConsentCard({ stopped }) {
     (state) => state[info.id].storage.send === null,
   );
   const dialogOpen = useSelector((state) => state[info.id].dialogOpen);
-  // 공지 알림 동의에 먼저 답한 뒤, 변경사항 창이 닫혀 있을 때 묻는다
+  // 공지 안내를 먼저 본 뒤, 변경사항 창이 닫혀 있을 때 묻는다
   const ready = useSelector(
     (state) =>
-      state[announcementInfo.id].storage.receive !== null &&
+      state[announcementInfo.id].storage.guided === true &&
       !state[versionInfo.id].changeLog.open,
   );
 

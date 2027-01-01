@@ -4,18 +4,36 @@ import info from './info';
 
 // 공지 목록은 설정 저장소가 아닌 캐시에 둔다
 const defaultStorage = {
-  version: 1,
+  version: 2,
 
-  // null이면 아직 답하지 않음
-  receive: null,
+  // 첫 안내를 봤는지
+  guided: false,
+  // 접속 정보 제공 동의
+  consent: false,
+  // 새 공지 알림(자동 수신). 동의해야 동작한다
+  receive: true,
   etag: '',
   readIds: [],
 };
 
+const migrations = [
+  {
+    from: 1,
+    since: '4.1.0',
+    // 알림 동의와 자동 수신을 나눔. 알림을 켰던 경우만 동의한 것으로 본다.
+    migrate({ receive, ...storage }) {
+      return {
+        ...storage,
+        guided: receive !== null && receive !== undefined,
+        consent: receive === true,
+        receive: true,
+      };
+    },
+  },
+];
+
 const initialState = {
   dialogOpen: false,
-  // 공지사항 창에서 알림을 켜려고 해 동의를 묻는 중
-  consentRequested: false,
   // 캐시에서 읽었거나 서버에서 받은 { etag, notices }
   loaded: null,
   cacheRead: false,
@@ -32,22 +50,20 @@ function clear(state) {
 
 const { actions, entry } = createConfigSlice(info, {
   defaultStorage,
+  migrations,
+  // 다른 사람의 설정 파일을 가져와도 동의한 것이 되지 않게 한다
+  portable: false,
   initialState,
   reducers: {
     $applyNotices(state, action) {
-      // 끈 뒤에 도착한 다른 탭의 결과는 버린다
-      if (state.storage.receive !== true) return;
+      // 동의가 풀린 뒤에 도착한 다른 탭의 결과는 버린다
+      if (state.storage.consent !== true) return;
 
       const { etag, ids } = action.payload;
       state.storage.etag = etag;
       state.storage.readIds = state.storage.readIds.filter((id) =>
         ids.includes(id),
       );
-    },
-    $disableReceive(state) {
-      state.storage.receive = false;
-      state.storage.etag = '';
-      clear(state);
     },
     $markRead(state, action) {
       const id = action.payload;
@@ -69,19 +85,12 @@ const { actions, entry } = createConfigSlice(info, {
     closeDialog(state) {
       state.dialogOpen = false;
     },
-    openConsent(state) {
-      state.consentRequested = true;
-    },
-    closeConsent(state) {
-      state.consentRequested = false;
-    },
   },
 });
 
 export const {
   $set,
   $applyNotices,
-  $disableReceive,
   $markRead,
   setLoaded,
   clearLoaded,
@@ -89,8 +98,6 @@ export const {
   setCardReady,
   openDialog,
   closeDialog,
-  openConsent,
-  closeConsent,
 } = actions;
 
 export default entry;

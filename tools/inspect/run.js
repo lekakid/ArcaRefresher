@@ -52,9 +52,9 @@
  *                                storage는 { 저장 키: 값 } 형식의 GM 저장소 초깃값이다.
  *                                첫 로드 전에 한 번만 넣으며 reload 때 다시 넣지 않는다.
  *                                열린 탭의 상태와 어긋나지 않게 다른 탭을 닫고 넣는다.
- *                                공지 알림 동의 창이 클릭을 막지 않게 첫 open에서 '켜지 않기'로 답한
- *                                값을 넣는다. 동의 창을 확인하려면 첫 open의 storage에
- *                                { __Announcement__: { version: 1, receive: null } }을 준다.
+ *                                공지 안내 카드가 확인 화면에 끼지 않게 첫 open에서 안내를 본 값을
+ *                                넣는다. 안내 카드를 확인하려면 첫 open의 storage에
+ *                                { __Announcement__: { version: 2, guided: false } }를 준다.
  *                                --tampermonkey에서는 storage와 readStorage를 쓸 수 없다.
  *   reload(page)                 새로고침하고 앱이 뜰 때까지 기다린다.
  *   readStorage(page, key)       GM 저장값. 없으면 undefined. 저장은 약 0.3초 늦게 기록된다.
@@ -124,8 +124,8 @@ const DEV_PORT_COUNT = 20;
 const APP_SELECTOR = '.nav-control [title="리프레셔 설정"]';
 const APP_TIMEOUT = 60000;
 const LOGGED_IN_SELECTOR = 'nav .username > a[href*="@"]';
-// 저장값이 비어 있으면 공지 알림 동의 창이 떠서 화면 전체의 클릭을 막는다.
-const DEFAULT_STORAGE = { __Announcement__: { version: 1, receive: false } };
+// 안내 카드가 확인 화면에 끼지 않게 한다.
+const DEFAULT_STORAGE = { __Announcement__: { version: 2, guided: true } };
 const ERROR_DIALOG_TEXT = '모듈을 불러오는 중 처리하지 못하는 문제가 발생';
 // 모두 GET으로도 상태가 바뀐다. /api/scrap은 스크랩을 켜고 끈다.
 const STATE_CHANGING_PATH =

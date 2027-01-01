@@ -13,22 +13,22 @@ import { clearLoaded, setCacheRead, setLoaded } from './slice';
 export default function useNoticeCache(stopped) {
   const store = useStore();
   const dispatch = useDispatch();
-  const receive = useSelector(
-    (state) => state[info.id].storage.receive === true,
+  const consent = useSelector(
+    (state) => state[info.id].storage.consent === true,
   );
   const etag = useSelector((state) => state[info.id].storage.etag);
 
   useEffect(() => {
-    if (receive) return;
+    if (consent) return;
 
     dispatch(clearLoaded());
     dispatch(setCacheRead());
     if (!stopped) deleteCache();
-  }, [receive, stopped, dispatch]);
+  }, [consent, stopped, dispatch]);
 
   // etag가 달라지면 다른 탭이 캐시를 바꾼 것이다
   useEffect(() => {
-    if (!receive) return;
+    if (!consent) return;
 
     const { loaded, session } = store.getState()[info.id];
     if (loaded && loaded.etag === etag) return;
@@ -44,5 +44,5 @@ export default function useNoticeCache(stopped) {
       }
       dispatch(setCacheRead());
     });
-  }, [receive, etag, store, dispatch]);
+  }, [consent, etag, store, dispatch]);
 }

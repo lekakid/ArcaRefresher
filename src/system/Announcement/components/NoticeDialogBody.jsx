@@ -19,8 +19,9 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { isTarget } from '../func/notice';
 import refreshNotices from '../func/refresh';
 import info from '../info';
-import { $disableReceive, $markRead, openConsent } from '../slice';
+import { $markRead, $set } from '../slice';
 import useNow from '../useNow';
+import ConsentView from './ConsentView';
 import NoticeDetail from './NoticeDetail';
 import NoticeList from './NoticeList';
 
@@ -40,6 +41,9 @@ Message.propTypes = {
 export default function NoticeDialogBody({ onClose }) {
   const store = useStore();
   const dispatch = useDispatch();
+  const consent = useSelector(
+    (state) => state[info.id].storage.consent === true,
+  );
   const receive = useSelector(
     (state) => state[info.id].storage.receive === true,
   );
@@ -55,9 +59,9 @@ export default function NoticeDialogBody({ onClose }) {
   // 목록으로 돌아올 때 되살릴 위치와 행
   const returnRef = useRef(null);
 
-  // 창을 열 때와 창에서 켰을 때 한 번 요청한다
+  // 창을 열 때와 창에서 동의했을 때 한 번 요청한다
   useEffect(() => {
-    if (!receive) return undefined;
+    if (!consent) return undefined;
 
     let active = true;
     refreshNotices(store).catch((error) => {
@@ -69,13 +73,13 @@ export default function NoticeDialogBody({ onClose }) {
     return () => {
       active = false;
     };
-  }, [receive, attempt, store]);
+  }, [consent, attempt, store]);
 
   // 그 뒤에 목록이 바뀌었으면 지난 실패는 보여주지 않는다
   const failed =
     !!failure && failure.loaded === loaded && failure.session === session;
   const history =
-    receive && loaded
+    consent && loaded
       ? loaded.notices
           .filter((item) => Date.parse(item.startAt) <= now && isTarget(item))
           .sort((a, b) => Date.parse(b.startAt) - Date.parse(a.startAt))
@@ -114,23 +118,14 @@ export default function NoticeDialogBody({ onClose }) {
     setAttempt((count) => count + 1);
   };
 
-  // 켤 때는 안내하고 동의를 받는다
-  const handleSwitch = () =>
-    dispatch(receive ? $disableReceive() : openConsent());
+  const handleConsent = () => dispatch($set({ key: 'consent', value: true }));
+
+  const handleSwitch = (event) =>
+    dispatch($set({ key: 'receive', value: event.target.checked }));
 
   const renderList = () => {
-    if (!receive) {
-      return (
-        <Message>
-          <Typography sx={{ color: 'text.secondary', textAlign: 'center' }}>
-            알림을 켜야 공지사항을 볼 수 있습니다.
-          </Typography>
-          <Button variant="outlined" onClick={() => dispatch(openConsent())}>
-            알림 켜기
-          </Button>
-        </Message>
-      );
-    }
+    if (!consent) return <ConsentView />;
+
     return (
       <>
         {failed && (
@@ -198,24 +193,39 @@ export default function NoticeDialogBody({ onClose }) {
           // 화면을 오갈 때 높이가 덜 바뀌게 하되 작은 화면에서는 넘치지 않게 한다
           minHeight: 'min(380px, calc(100vh - 200px))',
           outline: 'none',
+          // 동의 안내를 가운데에 둔다
+          ...(!consent && { display: 'flex', flexDirection: 'column' }),
         }}
       >
         {detail ? <NoticeDetail notice={detail} /> : renderList()}
       </DialogContent>
       <DialogActions
-        sx={{ ...(!detail && { justifyContent: 'space-between', pl: 3 }) }}
+        sx={{
+          ...(consent && !detail && { justifyContent: 'space-between', pl: 3 }),
+        }}
       >
-        {!detail && (
-          <FormControlLabel
-            sx={{ m: 0, gap: 0.5 }}
-            labelPlacement="start"
-            label="새 공지 알림"
-            control={<Switch checked={receive} onChange={handleSwitch} />}
-          />
+        {consent ? (
+          <>
+            {!detail && (
+              <FormControlLabel
+                sx={{ m: 0, gap: 0.5 }}
+                labelPlacement="start"
+                label="새 공지 알림"
+                control={<Switch checked={receive} onChange={handleSwitch} />}
+              />
+            )}
+            <Button variant="contained" onClick={onClose}>
+              닫기
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button onClick={onClose}>닫기</Button>
+            <Button variant="contained" onClick={handleConsent}>
+              동의
+            </Button>
+          </>
         )}
-        <Button variant="contained" onClick={onClose}>
-          닫기
-        </Button>
       </DialogActions>
     </>
   );

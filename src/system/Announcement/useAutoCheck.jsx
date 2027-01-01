@@ -10,7 +10,7 @@ import { setCardReady } from './slice';
 /**
  * 탭이 보이는 동안 주기적으로 공지를 확인합니다.
  *
- * @param {boolean} enabled 공지를 받기로 했고 저장할 수 있으며 캐시를 읽은 탭인지 여부
+ * @param {boolean} enabled 동의하고 알림을 켰으며 저장할 수 있고 캐시를 읽은 탭인지 여부
  */
 export default function useAutoCheck(enabled) {
   const store = useStore();
