@@ -10,7 +10,7 @@ import DownloadWidget from './components/DownloadWidget';
 import DownloadPopup from './components/DownloadPopup';
 import SaveIndicator from './components/SaveIndicator';
 import OpenButton from './components/OpenButton';
-import TitleButton from './components/TitleButton';
+import TopButton from './components/TopButton';
 import info from './info';
 
 const hideButtonStyles = (
@@ -60,7 +60,7 @@ export default function ImageDownloader() {
       {enabled && (
         <>
           {hideButtonStyles}
-          <TitleButton />
+          <TopButton />
           <Portal container={container}>
             <OpenButton />
           </Portal>

@@ -1,8 +1,7 @@
 import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
-import { Button, Tooltip } from '@mui/material';
-import GetAppIcon from '@mui/icons-material/GetApp';
-import ImageIcon from '@mui/icons-material/Image';
+import { Button, useMediaQuery } from '@mui/material';
+import FileDownloadIcon from '@mui/icons-material/FileDownloadOutlined';
 
 import {
   selectCopying,
@@ -11,62 +10,60 @@ import {
   setOpen,
 } from '../slice';
 import info from '../info';
+import { MOBILE_QUERY } from './mobileQuery';
 
-const LABEL = '리프레셔 다운로더';
+// 게시물 주소와 같은 줄에 들어가는 크기
+const compactStyles = {
+  minWidth: 0,
+  padding: '1px 8px 1px 6px',
+  fontSize: 12.5,
+  lineHeight: '20px',
+  '& .MuiButton-startIcon': {
+    marginLeft: 0,
+    marginRight: '4px',
+    '& > svg': {
+      fontSize: 16,
+    },
+  },
+};
+
+const normalStyles = {
+  [MOBILE_QUERY]: {
+    paddingInline: '6px',
+  },
+};
 
 export default function OpenButton({ compact = false }) {
   const dispatch = useDispatch();
+  const mobile = useMediaQuery(MOBILE_QUERY);
   const open = useSelector((state) => state[info.id].open);
   const busy = useSelector(selectDownloadBusy);
   const saving = useSelector(selectSaving);
   const copying = useSelector(selectCopying);
 
   const disabled = open || busy || saving || copying;
-  const handleClick = () => dispatch(setOpen(true));
-
-  if (compact) {
-    return (
-      <Tooltip title={LABEL} disableInteractive>
-        {/* 비활성화된 버튼은 마우스 이벤트가 없어 span으로 감싼다. */}
-        <span style={{ display: 'block' }}>
-          <Button
-            sx={{
-              flexDirection: 'column',
-              minWidth: 0,
-              height: 36,
-              padding: '0 4px',
-              color: 'var(--color-text-color)',
-              fontSize: 10,
-              lineHeight: '12px',
-              whiteSpace: 'nowrap',
-            }}
-            size="small"
-            variant="text"
-            aria-label={LABEL}
-            disabled={disabled}
-            onClick={handleClick}
-          >
-            <ImageIcon sx={{ fontSize: 20 }} />
-            다운로더
-          </Button>
-        </span>
-      </Tooltip>
-    );
-  }
 
   return (
     <Button
       sx={{
-        borderColor: 'var(--color-border-outer)',
-        color: 'var(--color-text-color)',
+        borderColor: 'var(--color-bd-outer)',
+        borderRadius: '3px',
+        color: 'var(--color-text)',
+        fontFamily: 'inherit',
+        fontWeight: 400,
         whiteSpace: 'nowrap',
+        '&:hover': {
+          borderColor: 'var(--color-bd-outer)',
+          backgroundColor: 'var(--color-bg-focus)',
+        },
+        ...(compact ? compactStyles : normalStyles),
       }}
       size="small"
-      startIcon={<GetAppIcon />}
+      startIcon={<FileDownloadIcon />}
       disabled={disabled}
-      onClick={handleClick}
+      onClick={() => dispatch(setOpen(true))}
     >
-      {LABEL}
+      {mobile ? '이미지 저장' : '이미지 다운로드'}
     </Button>
   );
 }
