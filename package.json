@@ -20,8 +20,8 @@
     "build": "vite build --mode nightly",
     "build:release": "vite build",
     "analyze": "vite build --mode analyze",
-    "fix": "bash script/deploy.sh patch",
-    "min": "bash script/deploy.sh minor"
+    "fix": "bash script/version.sh patch",
+    "min": "bash script/version.sh minor"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
