@@ -122,8 +122,6 @@ function hookSocket(socket) {
   socket.addEventListener('error', (e) => {
     console.warn('[ArcaRefresher] Arcalive Websocket error', e);
   });
-
-  console.info('[ArcaRefresher] WebSocket Hooked');
 }
 
 unsafeWindow.WebSocket = new Proxy(OriginWebSocket, {
@@ -135,3 +133,4 @@ unsafeWindow.WebSocket = new Proxy(OriginWebSocket, {
     return socket;
   },
 });
+console.info('[ArcaRefresher] WebSocket Hooked');
