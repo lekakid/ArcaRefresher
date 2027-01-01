@@ -8,10 +8,11 @@ import { NoticeCard, NOTICE_PRIORITY } from 'components/Notice';
 
 import { formatDate, isActive } from '../func/notice';
 import info from '../info';
-import { $markRead } from '../slice';
+import { $markRead, $markReadMany, openDialog } from '../slice';
 import useNow from '../useNow';
+import BundleCard from './BundleCard';
 
-/** 읽지 않은 공지를 오래된 것부터 하나씩 보여준다 */
+/** 읽지 않은 공지를 보여준다. 여러 개면 카드 하나에 목록으로 모은다. */
 export default function AnnouncementCard({ stopped }) {
   const dispatch = useDispatch();
   const { consent, receive, readIds } = useSelector(
@@ -21,15 +22,33 @@ export default function AnnouncementCard({ stopped }) {
   const ready = useSelector((state) => state[info.id].cardReady);
   const now = useNow();
 
-  const notice =
+  const unread =
     consent === true && receive === true && !stopped && ready
-      ? notices
-          ?.filter((item) => !readIds.includes(item.id) && isActive(item, now))
-          .sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt))[0]
+      ? notices?.filter(
+          (item) => !readIds.includes(item.id) && isActive(item, now),
+        )
       : undefined;
 
-  if (!notice) return null;
+  if (!unread?.length) return null;
 
+  if (unread.length > 1) {
+    return (
+      <BundleCard
+        // 최신순
+        notices={[...unread].sort(
+          (a, b) => Date.parse(b.startAt) - Date.parse(a.startAt),
+        )}
+        onSelect={(id) => {
+          dispatch($markRead(id));
+          dispatch(openDialog(id));
+        }}
+        onOpenList={() => dispatch(openDialog())}
+        onReadAll={() => dispatch($markReadMany(unread.map(({ id }) => id)))}
+      />
+    );
+  }
+
+  const [notice] = unread;
   const handleRead = () => dispatch($markRead(notice.id));
   const warning = notice.severity === 'warning';
 

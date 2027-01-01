@@ -51,13 +51,17 @@ export default function NoticeDialogBody({ onClose }) {
   const loaded = useSelector((state) => state[info.id].loaded);
   const session = useSelector((state) => state[info.id].session);
   const now = useNow();
-  const [detailId, setDetailId] = useState(null);
+  // 알림 카드에서 열면 그 공지의 본문부터 보여준다
+  const [initialId] = useState(() => store.getState()[info.id].dialogNoticeId);
+  const [detailId, setDetailId] = useState(initialId);
   const [failure, setFailure] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const contentRef = useRef(null);
   const backRef = useRef(null);
   // 목록으로 돌아올 때 되살릴 위치와 행
-  const returnRef = useRef(null);
+  const returnRef = useRef(
+    initialId === null ? null : { id: initialId, scrollTop: 0 },
+  );
 
   // 창을 열 때와 창에서 동의했을 때 한 번 요청한다
   useEffect(() => {

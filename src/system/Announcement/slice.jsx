@@ -34,6 +34,10 @@ const migrations = [
 
 const initialState = {
   dialogOpen: false,
+  // 창을 열 때 본문을 바로 보여줄 공지. 없으면 목록
+  dialogNoticeId: null,
+  // 창을 열 때마다 바뀌며, 닫는 중에 다시 열어도 창의 내용을 새로 만든다
+  dialogKey: 0,
   // 캐시에서 읽었거나 서버에서 받은 { etag, notices }
   loaded: null,
   cacheRead: false,
@@ -69,6 +73,11 @@ const { actions, entry } = createConfigSlice(info, {
       const id = action.payload;
       if (!state.storage.readIds.includes(id)) state.storage.readIds.push(id);
     },
+    $markReadMany(state, action) {
+      action.payload.forEach((id) => {
+        if (!state.storage.readIds.includes(id)) state.storage.readIds.push(id);
+      });
+    },
     setLoaded(state, action) {
       state.loaded = action.payload;
     },
@@ -79,8 +88,10 @@ const { actions, entry } = createConfigSlice(info, {
     setCardReady(state) {
       state.cardReady = true;
     },
-    openDialog(state) {
+    openDialog(state, action) {
       state.dialogOpen = true;
+      state.dialogNoticeId = action.payload ?? null;
+      state.dialogKey += 1;
     },
     closeDialog(state) {
       state.dialogOpen = false;
@@ -92,6 +103,7 @@ export const {
   $set,
   $applyNotices,
   $markRead,
+  $markReadMany,
   setLoaded,
   clearLoaded,
   setCacheRead,

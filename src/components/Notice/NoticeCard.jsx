@@ -21,6 +21,7 @@ import {
 /**
  * 화면 아래 가운데에 띄우는 알림 카드. 밖을 클릭하거나 Escape를 눌러도 닫히지 않는다.
  * 열린 카드가 여럿이면 priority가 가장 높은 하나만 보인다.
+ * children은 제목 아래에, content는 머리글 아래에 카드 전체 폭으로 들어간다.
  */
 export default function NoticeCard({
   open,
@@ -31,6 +32,7 @@ export default function NoticeCard({
   subtitle,
   width = 340,
   children,
+  content,
   actions,
   onClose,
 }) {
@@ -71,7 +73,15 @@ export default function NoticeCard({
         sx={{ width, maxWidth: 'calc(100vw - 16px)' }}
         elevation={6}
       >
-        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, p: 2 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: 1.5,
+            p: 2,
+            ...(content && { alignItems: 'center', py: 1.5 }),
+          }}
+        >
           <Box
             sx={{
               display: 'flex',
@@ -114,13 +124,14 @@ export default function NoticeCard({
             <IconButton
               size="small"
               aria-label="닫기"
-              sx={{ mt: -0.5, mr: -0.5 }}
+              sx={{ mt: content ? 0 : -0.5, mr: -0.5 }}
               onClick={onClose}
             >
               <CloseIcon fontSize="small" />
             </IconButton>
           )}
         </Box>
+        {content}
         {actions && (
           <CardActions
             sx={{
@@ -148,6 +159,7 @@ NoticeCard.propTypes = {
   subtitle: PropTypes.node,
   width: PropTypes.number,
   children: PropTypes.node,
+  content: PropTypes.node,
   actions: PropTypes.node,
   onClose: PropTypes.func,
 };

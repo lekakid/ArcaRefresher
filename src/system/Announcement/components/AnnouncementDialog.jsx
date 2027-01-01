@@ -11,6 +11,7 @@ import NoticeDialogBody from './NoticeDialogBody';
 export default function AnnouncementDialog() {
   const dispatch = useDispatch();
   const open = useSelector((state) => state[info.id].dialogOpen);
+  const dialogKey = useSelector((state) => state[info.id].dialogKey);
 
   // 알림 카드가 창을 가리지 않게 한다
   useEffect(() => {
@@ -34,8 +35,8 @@ export default function AnnouncementDialog() {
       open={open}
       onClose={handleClose}
     >
-      {/* 닫는 애니메이션이 끝나면 사라지므로 다시 열면 목록부터 보인다 */}
-      <NoticeDialogBody onClose={handleClose} />
+      {/* 열 때마다 새로 만들어 지정한 공지나 목록부터 보인다 */}
+      <NoticeDialogBody key={dialogKey} onClose={handleClose} />
     </Dialog>
   );
 }
