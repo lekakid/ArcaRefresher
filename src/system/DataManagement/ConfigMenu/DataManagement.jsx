@@ -38,6 +38,7 @@ import { saveBlob } from 'func/file';
 import MergeDialog from '../../SettingSync/ConfigMenu/MergeDialog';
 import SettingSync from '../../SettingSync/ConfigMenu/SettingSync';
 import { getModuleName } from '../../SettingSync/ConfigMenu/messages';
+import UsageStats from '../../UsageStats/ConfigMenu/UsageStats';
 import useTask from './useTask';
 
 const buttonSx = { flex: { xs: '1 1 100%', sm: '0 0 auto' } };
@@ -283,6 +284,7 @@ function DataManagement() {
         setNotice={setNotice}
         runTask={runTask}
       />
+      <UsageStats />
       <ConfigSection title="설정 파일">
         <CustomRow keywords={['설정 파일', '가져오기', '내보내기', '백업']}>
           <Stack sx={{ width: '100%', gap: 1.5, py: 1 }}>

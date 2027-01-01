@@ -60,7 +60,7 @@ export default function ConsentCard({ stopped }) {
       자동으로 보냅니다.
       <br />
       <br />
-      설정의 버전 정보 &gt; 사용 통계에서 언제든 바꿀 수 있습니다.
+      설정의 데이터 관리 &gt; 사용 통계에서 언제든 바꿀 수 있습니다.
     </NoticeCard>
   );
 }
