@@ -1,13 +1,15 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 
 const EDGE = 48;
+// data-no-drag가 붙은 영역에서는 끌기를 시작하지 않는다.
 const canDrag = (target) =>
-  target.closest('.gallery-pic') && !target.closest('.gallery-edit');
+  target.closest('.gallery-pic') && !target.closest('[data-no-drag]');
 
 /**
  * 이미지 목록에서 끌어서 범위를 선택한다.
  * 마우스는 바로 끌고, 터치는 길게 누른 뒤 민다.
  * @param {HTMLElement|null} grid 스크롤되는 이미지 목록
+ * @param {Set<string>} selection 선택한 카드의 data-key
  */
 export default function useDragSelect(grid, selection, setSelection) {
   const selectionRef = useRef(selection);
@@ -50,7 +52,7 @@ export default function useDragSelect(grid, selection, setSelection) {
         (element) => {
           const rect = element.getBoundingClientRect();
           return {
-            url: element.dataset.url,
+            key: element.dataset.key,
             left: rect.left,
             right: rect.right,
             top: rect.top + top0,
@@ -68,7 +70,7 @@ export default function useDragSelect(grid, selection, setSelection) {
       if (anchor < 0) return null;
 
       // 이미 선택된 이미지에서 시작하면 범위를 해제
-      const remove = base.has(items[anchor].url);
+      const remove = base.has(items[anchor].key);
       let x = x0;
       let y = y0;
       let range = '';
@@ -92,9 +94,9 @@ export default function useDragSelect(grid, selection, setSelection) {
         range = `${from}:${to}`;
 
         const next = new Set(base);
-        items.slice(from, to + 1).forEach(({ url }) => {
-          if (remove) next.delete(url);
-          else next.add(url);
+        items.slice(from, to + 1).forEach(({ key }) => {
+          if (remove) next.delete(key);
+          else next.add(key);
         });
         setSelection(next);
       };

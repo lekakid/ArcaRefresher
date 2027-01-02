@@ -13,6 +13,9 @@ import OpenButton from './components/OpenButton';
 import TopButton from './components/TopButton';
 import info from './info';
 
+// 시작을 기다리는 일괄 다운로드가 없는 상태
+const NO_REQUEST = { list: [], origin: true };
+
 const hideButtonStyles = (
   <GlobalStyles
     styles={{
@@ -29,7 +32,7 @@ export default function ImageDownloader() {
   const { enabled } = useSelector((state) => state[info.id].storage);
   const open = useSelector((state) => state[info.id].open);
   const [container] = useState(() => document.createElement('div'));
-  const [downloadInfoList, setDownloadInfoList] = useState([]);
+  const [request, setRequest] = useState(NO_REQUEST);
 
   useEffect(() => {
     if (!enabled) return;
@@ -64,15 +67,13 @@ export default function ImageDownloader() {
           <Portal container={container}>
             <OpenButton />
           </Portal>
-          <ImageSelector
-            open={open}
-            onConfirm={(list) => setDownloadInfoList(list)}
-          />
+          <ImageSelector open={open} onConfirm={setRequest} />
         </>
       )}
       <DownloadWidget
-        infoList={downloadInfoList}
-        onDownloadStart={() => setDownloadInfoList([])}
+        infoList={request.list}
+        origin={request.origin}
+        onDownloadStart={() => setRequest(NO_REQUEST)}
       />
       <DownloadPopup />
       <SaveIndicator />

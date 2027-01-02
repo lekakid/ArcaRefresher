@@ -1,6 +1,8 @@
-import { memo, useCallback, useId, useState } from 'react';
+import { memo, useCallback, useEffect, useId, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Dialog, useMediaQuery } from '@mui/material';
+
+import { blockNotices } from 'components/Notice';
 
 import info from '../info';
 import { setGalleryOpen } from '../slice';
@@ -14,6 +16,12 @@ function GalleryDialog() {
   const titleId = useId();
   // 폴더 메뉴를 창 안에 띄우기 위한 요소
   const [paper, setPaper] = useState(null);
+
+  // 알림 카드가 갤러리를 가리지 않게 한다
+  useEffect(() => {
+    if (!open) return undefined;
+    return blockNotices();
+  }, [open]);
 
   const handleClose = useCallback(() => {
     dispatch(setGalleryOpen(false));

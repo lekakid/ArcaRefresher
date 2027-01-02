@@ -1,6 +1,8 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Box, ButtonBase, Checkbox, Input } from '@mui/material';
+import { Box, ButtonBase, Input } from '@mui/material';
+
+import { ImageCard } from 'components';
 
 import ImagePreview from './ImagePreview';
 
@@ -91,90 +93,67 @@ function GalleryCard({ item, selected, onToggle, onSave }) {
     memoButton.current.focus();
   }, [editing]);
 
-  return (
-    <Box sx={{ minWidth: 0 }}>
-      <Box
-        className="gallery-pic"
-        data-url={item.url}
+  const caption = editing ? (
+    <Box
+      className="gallery-edit"
+      data-no-drag
+      sx={{ ...captionSx, p: '32px 10px 8px' }}
+    >
+      <MemoInput
+        key={memoText}
+        url={item.url}
+        memo={memoText}
+        onSave={onSave}
+        onDone={(restore) => {
+          if (restore) restoreFocus.current = true;
+          setEditing(false);
+        }}
+      />
+    </Box>
+  ) : (
+    // 글자 위쪽의 그라데이션은 클릭이 이미지로 통과
+    <Box
+      className="gallery-cap"
+      sx={{ ...captionSx, pt: '28px', pointerEvents: 'none' }}
+    >
+      <ButtonBase
+        ref={memoButton}
+        title={memoText || '메모 추가'}
+        onClick={() => setEditing(true)}
         sx={{
-          position: 'relative',
-          boxShadow: selected
-            ? (theme) => `0 0 0 3px ${theme.palette.primary.main}`
-            : 'none',
+          display: 'block',
+          width: '100%',
+          p: '4px 10px 8px',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+          textAlign: 'left',
+          font: 'inherit',
+          color: memoText ? 'inherit' : '#fffb',
+          cursor: 'text',
+          pointerEvents: 'auto',
+          '&.Mui-focusVisible': {
+            outline: '2px solid #fff',
+            outlineOffset: -2,
+          },
         }}
       >
-        <Box
-          component="label"
-          title={item.url}
-          sx={{
-            display: 'block',
-            position: 'relative',
-            aspectRatio: '1',
-            m: 0,
-            overflow: 'hidden',
-            backgroundColor: 'action.hover',
-            cursor: 'pointer',
-          }}
-        >
-          <Checkbox
-            className="gallery-check"
-            checked={selected}
-            onChange={() => onToggle(item.url)}
-            slotProps={{ input: { 'aria-label': '선택' } }}
-            sx={{ position: 'absolute', top: 0, left: 0, zIndex: 1 }}
-          />
-          <ImagePreview item={item} />
-        </Box>
-        {editing ? (
-          <Box
-            className="gallery-edit"
-            sx={{ ...captionSx, p: '32px 10px 8px' }}
-          >
-            <MemoInput
-              key={memoText}
-              url={item.url}
-              memo={memoText}
-              onSave={onSave}
-              onDone={(restore) => {
-                if (restore) restoreFocus.current = true;
-                setEditing(false);
-              }}
-            />
-          </Box>
-        ) : (
-          // 글자 위쪽의 그라데이션은 클릭이 이미지로 통과
-          <Box
-            className="gallery-cap"
-            sx={{ ...captionSx, pt: '28px', pointerEvents: 'none' }}
-          >
-            <ButtonBase
-              ref={memoButton}
-              title={memoText || '메모 추가'}
-              onClick={() => setEditing(true)}
-              sx={{
-                display: 'block',
-                width: '100%',
-                p: '4px 10px 8px',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-                textAlign: 'left',
-                font: 'inherit',
-                color: memoText ? 'inherit' : '#fffb',
-                cursor: 'text',
-                pointerEvents: 'auto',
-                '&.Mui-focusVisible': {
-                  outline: '2px solid #fff',
-                  outlineOffset: -2,
-                },
-              }}
-            >
-              {memoText || '메모 추가'}
-            </ButtonBase>
-          </Box>
-        )}
-      </Box>
+        {memoText || '메모 추가'}
+      </ButtonBase>
     </Box>
+  );
+
+  return (
+    <ImageCard
+      id={item.url}
+      selected={selected}
+      onToggle={onToggle}
+      title={item.url}
+      checkboxLabel="선택"
+      overlay={caption}
+    >
+      <ImagePreview item={item} />
+    </ImageCard>
   );
 }
 

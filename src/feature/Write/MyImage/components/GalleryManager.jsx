@@ -10,8 +10,8 @@ import {
   DialogTitle,
   Typography,
 } from '@mui/material';
-import { alpha } from '@mui/material/styles';
 
+import { ImageGrid } from 'components';
 import { useContent } from 'core/ContentCollector';
 import {
   isCurrentChannelSlug,
@@ -33,7 +33,6 @@ import FolderDrawer from './FolderDrawer';
 import GalleryCard from './GalleryCard';
 import GalleryHeader from './GalleryHeader';
 import SelectionBar from './SelectionBar';
-import useDragSelect from './useDragSelect';
 
 // 삭제 확인창. Enter는 포커스된 버튼만 누르며, 처음 포커스는 '아니오'에 둔다.
 function RemoveConfirm({ open, title, message, onYes, onNo }) {
@@ -64,37 +63,12 @@ function uniqueByUrl(list) {
   return [...new Map(list.map((item) => [item.url, item])).values()];
 }
 
-// 이미지 위의 버튼이 이미지 색에 묻히지 않게 하는 배경
-const overlay = (opacity) => ({
-  backgroundColor: (theme) => alpha(theme.palette.background.paper, opacity),
-});
-
 // 이미지 위의 버튼을 보이는 조건은 카드가 다시 렌더링되지 않도록 목록에서 정한다.
 function gridSx(mobile) {
   const visible = { opacity: 1 };
-  const gap = mobile ? 1.5 : 1.75;
 
   return {
-    flex: 1,
-    minWidth: 0,
-    minHeight: 0,
-    overflowY: 'auto',
-    display: 'grid',
-    gridTemplateColumns: `repeat(auto-fill, minmax(${mobile ? 140 : 160}px, 1fr))`,
-    gridAutoRows: 'max-content',
-    alignContent: 'start',
-    gap,
-    p: mobile ? 1.5 : 2,
-    // 떠 있는 막대에 마지막 줄이 가려지지 않게 함
-    pb: 'calc(104px + env(safe-area-inset-bottom))',
-    scrollPaddingBottom: 104,
-    userSelect: 'none',
-    WebkitTouchCallout: 'none',
-    '& .gallery-check': {
-      ...overlay(0.7),
-      opacity: mobile ? 1 : 0,
-    },
-    '& .gallery-check:hover': overlay(0.9),
+    '& .gallery-check': { opacity: mobile ? 1 : 0 },
     '& .gallery-cap': {
       opacity: mobile ? 1 : 0,
       transition: 'opacity .15s',
@@ -129,10 +103,8 @@ function GalleryManager({ mobile, container, onClose }) {
   const [selection, setSelection] = useState(() => new Set());
   // 닫히는 동안에도 문구가 유지되도록 open과 내용을 함께 보관
   const [confirm, setConfirm] = useState({ open: false });
-  const [grid, setGrid] = useState(null);
   const titleRef = useRef(null);
 
-  useDragSelect(grid, selection, setSelection);
   // 이 컴포넌트는 갤러리가 열려 있을 때만 마운트된다.
   useRefreshChannelFolderNames(true);
   const getLabel = useFolderLabel();
@@ -333,11 +305,13 @@ function GalleryManager({ mobile, container, onClose }) {
           </Typography>
         ) : (
           <>
-            <Box
+            <ImageGrid
               // 폴더를 바꾸면 스크롤을 처음으로 되돌림
               key={fromFolder}
-              ref={setGrid}
-              data-gallery-grid
+              mobile={mobile}
+              columnWidth={mobile ? 140 : 160}
+              selection={selection}
+              onSelectionChange={setSelection}
               data-selecting={selectedCount > 0 || undefined}
               sx={gridSx(mobile)}
             >
@@ -350,7 +324,7 @@ function GalleryManager({ mobile, container, onClose }) {
                   onSave={handleSaveMemo}
                 />
               ))}
-            </Box>
+            </ImageGrid>
             <SelectionBar
               mobile={mobile}
               count={selectedCount}

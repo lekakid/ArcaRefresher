@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Checkbox, ImageListItem, ImageListItemBar } from '@mui/material';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
+import { Box } from '@mui/material';
 
 const CONCURRENCY = 5;
 const DELAY_MS = 200;
@@ -33,7 +31,8 @@ function enqueue(src) {
   });
 }
 
-function QueuedImageListItem({ src, alt, checked, onClick }) {
+// 화면에 가까워지면 차례대로 불러오는 이미지. 부모를 가득 채운다.
+function QueuedImage({ src, alt }) {
   const ref = useRef(null);
   const [ready, setReady] = useState(false);
 
@@ -61,49 +60,27 @@ function QueuedImageListItem({ src, alt, checked, onClick }) {
   }, [src]);
 
   return (
-    <ImageListItem onClick={onClick}>
-      <img
-        ref={ref}
-        style={{
-          overflow: 'hidden',
-          opacity: ready ? 1 : 0,
-          transition: 'opacity 0.3s ease',
-        }}
-        src={ready ? src : undefined}
-        alt={alt}
-      />
-      <ImageListItemBar
-        sx={{
-          background:
-            'linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.3) 70%, rgba(0,0,0,0) 100%)',
-        }}
-        position="top"
-        actionPosition="left"
-        actionIcon={
-          <Checkbox
-            size="small"
-            sx={{
-              color: 'white',
-              '&.Mui-checked': {
-                color: 'white',
-              },
-            }}
-            icon={<CheckCircleOutlinedIcon />}
-            checkedIcon={<CheckCircleIcon />}
-            checked={checked}
-            onClick={onClick}
-          />
-        }
-      />
-    </ImageListItem>
+    <Box
+      component="img"
+      ref={ref}
+      src={ready ? src : undefined}
+      alt={alt}
+      sx={{
+        position: 'absolute',
+        inset: 0,
+        width: '100%',
+        height: '100%',
+        objectFit: 'contain',
+        opacity: ready ? 1 : 0,
+        transition: 'opacity 0.3s ease',
+      }}
+    />
   );
 }
 
-QueuedImageListItem.propTypes = {
+QueuedImage.propTypes = {
   src: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(URL)]),
   alt: PropTypes.string,
-  checked: PropTypes.bool,
-  onClick: PropTypes.func,
 };
 
-export default QueuedImageListItem;
+export default QueuedImage;

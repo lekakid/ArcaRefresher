@@ -26,7 +26,7 @@ function ImageDownloader() {
         />
         <SwitchRow
           divider
-          primary="다운로드 시 원본 이미지 다운로드"
+          primary="우클릭 저장 시 원본 이미지 저장"
           name="downloadOrigin"
         />
         <SwitchRow

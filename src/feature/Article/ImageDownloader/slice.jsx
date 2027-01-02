@@ -2,11 +2,14 @@ import createConfigSlice from 'store/createConfigSlice';
 import info from './info';
 
 const defaultStorage = {
+  version: 1,
   // 동작 설정
   enabled: true,
   contextMenuEnabled: true,
   downloadOrigin: true,
   originToClipboard: false,
+  // 일괄 다운로드 창에서 마지막으로 고른 원본 여부
+  bulkOrigin: true,
   // 파일 포맷
   startWithZero: false,
   fileName: '%title%',
@@ -14,6 +17,18 @@ const defaultStorage = {
   zipExtension: 'zip',
   zipImageName: '%num%',
 };
+
+const migrations = [
+  {
+    from: 0,
+    since: '4.1.0',
+    // 일괄 다운로드가 함께 쓰던 원본 설정을 따로 나눈다.
+    migrate: (storage) => ({
+      ...storage,
+      bulkOrigin: storage.downloadOrigin ?? true,
+    }),
+  },
+];
 
 const isBusy = (download) =>
   download?.status === 'running' || download?.status === 'saving';
@@ -27,7 +42,7 @@ const slice = createConfigSlice(info, {
   stats: {
     set: {
       enabled: '다운로더 사용',
-      downloadOrigin: '다운로드 시 원본 이미지 다운로드',
+      downloadOrigin: '우클릭 저장 시 원본 이미지 저장',
     },
     use: {
       bulk: '일괄 다운로드',
@@ -36,7 +51,9 @@ const slice = createConfigSlice(info, {
       copyUrl: '이미지 주소 복사',
     },
   },
-  sync: {},
+  // 마지막으로 고른 값은 기기마다 따로 둔다.
+  sync: { exclude: ['bulkOrigin'] },
+  migrations,
   initialState: {
     open: false,
     // 진행 중이거나 마지막으로 끝난 ZIP 다운로드

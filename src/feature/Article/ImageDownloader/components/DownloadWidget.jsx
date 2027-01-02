@@ -22,11 +22,9 @@ import info from '../info';
 // 진행률을 스토어에 반영하는 최소 간격
 const PROGRESS_INTERVAL = 100;
 
-function DownloadWidget({ infoList, onDownloadStart }) {
+function DownloadWidget({ infoList, origin, onDownloadStart }) {
   const contentInfo = useContent();
   const {
-    // 동작 설정
-    downloadOrigin,
     // 파일 포맷
     startWithZero,
     zipImageName,
@@ -134,7 +132,7 @@ function DownloadWidget({ infoList, onDownloadStart }) {
 
         let blob;
         try {
-          const targetUrl = downloadOrigin || isGif ? orig : url;
+          const targetUrl = origin || isGif ? orig : url;
           update(updateDownloadItem({ index: i, status: 'get' }));
           blob = await downloadBlob(refresher.apply(targetUrl), {
             onProgress,
@@ -187,7 +185,7 @@ function DownloadWidget({ infoList, onDownloadStart }) {
     })();
   }, [
     infoList,
-    downloadOrigin,
+    origin,
     startWithZero,
     zipExtension,
     zipImageName,
@@ -203,6 +201,7 @@ function DownloadWidget({ infoList, onDownloadStart }) {
 
 DownloadWidget.propTypes = {
   infoList: PropTypes.array,
+  origin: PropTypes.bool,
   onDownloadStart: PropTypes.func,
 };
 
