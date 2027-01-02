@@ -1,7 +1,6 @@
 // 저장한 설정의 버전 변환. node에서 단독 실행해 검사하므로 '$'나 store를 import하지 않는다.
 
-/** 이 버전 이상에서 저장한 설정만 변환합니다. */
-export const MIN_SUPPORTED_VERSION = '3.42.0';
+import { MIN_SUPPORTED_VERSION } from '../../constants/version.jsx';
 
 const isObject = (value) =>
   value !== null && typeof value === 'object' && !Array.isArray(value);

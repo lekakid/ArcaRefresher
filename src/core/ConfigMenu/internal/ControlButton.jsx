@@ -14,6 +14,7 @@ import { $setMovedNoticeDone, setOpen } from '../slice';
 export default function ControlButton() {
   const dispatch = useDispatch();
   const controlLoaded = useLoadChecker(NAV_CONTROL);
+  // @temporary 4.1.0 설정 버튼 이동 안내
   const { movedNoticeDone } = useSelector((state) => state[info.id].storage);
   const siteConfigLoaded = useLoadChecker(NAV_CONTROL_SITE_CONFIG);
 
@@ -48,6 +49,7 @@ export default function ControlButton() {
       aria-label="리프레셔 설정"
       onClick={(e) => {
         e.preventDefault();
+        // @temporary 4.1.0 설정 버튼 이동 안내
         // 새 위치를 아는 것이므로 안내하지 않는다.
         if (!movedNoticeDone) dispatch($setMovedNoticeDone(true));
         dispatch(setOpen(true));

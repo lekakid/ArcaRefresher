@@ -36,6 +36,56 @@ if [ "$1" != "preminor" ] ; then
     fail "CHANGELOG.md의 '## {next}' 아래에 '- ' 항목이 없어 중단합니다."
 fi
 
+if [ "$1" = "minor" ] ; then
+  # 한시 코드(@temporary)는 최소 지원 버전이 그 버전에 이르면 제거하고 배포한다
+  min=$(sed -n "s/^export const MIN_SUPPORTED_VERSION = '\([0-9.]*\)'.*/\1/p" src/constants/version.jsx)
+  [ -n "$min" ] ||
+    fail "src/constants/version.jsx에서 MIN_SUPPORTED_VERSION을 읽지 못해 중단합니다."
+
+  # 버전을 잘못 적은 태그도 놓치지 않도록 함께 출력한다
+  expired=$(git grep -n '@temporary' -- src | awk -v min="$min" '
+    {
+      sub(/\r$/, "")
+      if (match($0, /@temporary [0-9]+\.[0-9]+\.[0-9]+ /)) {
+        split(substr($0, RSTART + 11, RLENGTH - 12), v, ".")
+        split(min, m, ".")
+        for (i = 1; i < 3 && v[i] + 0 == m[i] + 0; i++);
+        if (v[i] + 0 > m[i] + 0) next
+      }
+      print
+    }
+  ')
+  [ -z "$expired" ] ||
+    fail "제거할 때가 됐거나 버전을 잘못 적은 한시 코드가 있어 중단합니다. (최소 지원 버전: $min)" "$expired"
+
+  # 3개월 전에 배포돼 있던 마이너 버전이 최소 지원 버전보다 높으면 그대로 배포할지 묻는다
+  recommended=$(git for-each-ref --format='%(creatordate:unix) %(refname:short)' 'refs/tags/v*' |
+    awk -v min="$min" -v limit="$(date -d '3 months ago' +%s)" '
+      BEGIN { split(min, m, "."); major = m[1] + 0; minor = m[2] + 0 }
+      $1 <= limit && $2 ~ /^v[0-9]+\.[0-9]+\.[0-9]+$/ {
+        split(substr($2, 2), v, ".")
+        if (v[1] + 0 > major || (v[1] + 0 == major && v[2] + 0 > minor)) {
+          major = v[1] + 0
+          minor = v[2] + 0
+          found = 1
+        }
+      }
+      END { if (found) print major "." minor ".0" }
+    ')
+  if [ -n "$recommended" ] ; then
+    printf '%s\n' "최소 지원 버전을 올릴 때가 됐습니다." \
+      "  현재: $min" \
+      "  추천: $recommended (3개월 전 기준)"
+    printf '올리지 않고 그대로 배포할까요? [y/N] '
+    # 입력을 받을 수 없으면 중단한다
+    read -r answer || answer=""
+    case "$answer" in
+      y|Y) ;;
+      *) fail "" "최소 지원 버전을 올린 뒤 다시 실행하세요." ;;
+    esac
+  fi
+fi
+
 if [ "$1" = "patch" ] ; then
   git merge-base --is-ancestor master HEAD ||
     fail "$branch에 최신 master가 없습니다. master를 머지한 뒤 다시 실행하세요."

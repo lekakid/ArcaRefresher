@@ -1,3 +1,4 @@
+// @temporary 4.1.0 설정 버튼 이동 안내
 import { useLayoutEffect } from 'react';
 import ReactDOM from 'react-dom';
 import { useDispatch, useSelector } from 'react-redux';

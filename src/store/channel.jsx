@@ -2,10 +2,10 @@ import { GM_info } from '$';
 
 const CHANNEL_NAME = 'AR_SYNC_MONKEY';
 
+// @temporary 4.0.0 이전 버전 탭의 저장 중단
 /**
  * 3.44.1 이하 버전은 설치본 구분 없는 기존 채널을 쓴다. 이미 열려 있는 그 탭들이
  * 예전 설정으로 덮어쓰지 않도록, 버전이 바뀌었음을 알려 저장을 멈추게 한다.
- * 이전 버전의 탭이 사라지면 지워도 된다.
  */
 function notifyLegacyTabs(windowId) {
   const legacyChannel = new BroadcastChannel(CHANNEL_NAME);
@@ -24,6 +24,7 @@ function notifyLegacyTabs(windowId) {
  */
 export function createSyncChannel(installId) {
   const currentWindowId = crypto.randomUUID();
+  // @temporary 4.0.0 이전 버전 탭의 저장 중단
   notifyLegacyTabs(currentWindowId);
 
   const channel = new BroadcastChannel(`${CHANNEL_NAME}:${installId}`);

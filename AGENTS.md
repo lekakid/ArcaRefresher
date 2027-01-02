@@ -17,7 +17,7 @@
 - `src/system/{모듈}`: 버전, 데이터, 설치본처럼 스크립트 자체를 관리하는 모듈. id는 `__이름__` 형식. `core`와 `feature`에서 직접 import하지 않는다
 - `src/feature/{그룹}/{기능}`: 빼도 다른 기능에 영향이 없는 개별 기능. 그룹은 Site, Board, Article, Write, User
 - `src/store`: Redux 스토어, 저장과 탭 간 동기화, 캐시(IndexedDB)
-- `src/constants`: 사이트 선택자(`selector.jsx`), 커스텀 이벤트(`event.jsx`)
+- `src/constants`: 사이트 선택자(`selector.jsx`), 커스텀 이벤트(`event.jsx`), 최소 지원 버전(`version.jsx`)
 - `src/components`, `src/func`: 공용 컴포넌트와 함수
 - `userscript.meta.js`: 유저스크립트 메타데이터
 
@@ -73,9 +73,16 @@
   - 기능을 합치거나 나눌 때
   - 다른 모듈의 설정을 가져올 때
 - `sources`로 옮긴 값은 원래 모듈의 `migrations`에서 지우거나 바꾸지 않고 `store/sync/removed.jsx`에만 적는다.
-- `since`가 `store/sync/migrate.jsx`의 `MIN_SUPPORTED_VERSION` 이하인 변환은 제거한다.
+- `since`가 `constants/version.jsx`의 `MIN_SUPPORTED_VERSION` 이하인 변환은 제거한다.
   - 이 값은 사용자가 정하며, 마이너 버전을 배포하기 전에 약 3개월 전의 버전으로 올릴지 제안한다.
 - 모듈이나 저장하던 설정을 제거하거나 id를 바꾸면 `store/sync/removed.jsx`에 적는다. 적지 않으면 데이터 정리에서 지워지지 않는다.
+
+## 한시 코드
+
+- 이동 안내나 이전 버전 호환처럼 나중에 걷어낼 코드에는 `// @temporary 버전 이름`을 적는다. 버전은 그 코드를 처음 배포할 정식 버전이다.
+  - 여러 곳에 걸치면 모든 위치에 같은 이름으로 적는다.
+  - 설정 변환은 `since`로 관리하므로 적지 않는다.
+- 버전이 `MIN_SUPPORTED_VERSION` 이하가 되면 제거한다. 남아 있으면 `pnpm run min`이 중단된다.
 
 ## 캐시(IndexedDB)
 

@@ -8,6 +8,7 @@ function ConfigMenu() {
     <>
       <ConfigMenuDialog />
       <ControlButton />
+      {/* @temporary 4.1.0 설정 버튼 이동 안내 */}
       <HeaderButton />
       <MovedNotice />
     </>

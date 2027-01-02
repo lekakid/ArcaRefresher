@@ -7,6 +7,7 @@ import info from './info';
 const defaultStorage = {
   version: 1,
 
+  // @temporary 4.1.0 설정 버튼 이동 안내
   // 옮긴 설정 버튼의 위치를 알고 있는지 여부
   movedNoticeDone: false,
 };
@@ -19,6 +20,7 @@ const initialState = {
   selection: '__VersionInfo__',
   group: null,
   query: '',
+  // @temporary 4.1.0 설정 버튼 이동 안내
   movedNotice: false,
 };
 
@@ -26,6 +28,7 @@ export const slice = createSlice({
   name: info.id,
   initialState,
   reducers: {
+    // @temporary 4.1.0 설정 버튼 이동 안내
     $setMovedNoticeDone(state, action) {
       state.storage.movedNoticeDone = action.payload;
     },
@@ -49,6 +52,7 @@ export const slice = createSlice({
     setQuery(state, action) {
       state.query = action.payload;
     },
+    // @temporary 4.1.0 설정 버튼 이동 안내
     setMovedNotice(state, action) {
       state.movedNotice = action.payload;
     },
