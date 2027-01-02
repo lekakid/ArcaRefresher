@@ -40,7 +40,7 @@
  *     호출 스택이 없고 이름이 Error/Exception으로 끝나지 않는 Promise 거부도 여기에 섞인다.
  *
  * 확인 스크립트(.inspect는 커밋하지 않는다)
- *   export default async ({ open, reload, readStorage, openConfig, shot, log, browserName }) => {
+ *   export default async ({ open, reload, readStorage, openConfig, shot, log, browserName, articles }) => {
  *     const page = await open('/b/namurefresher', { storage: {} });
  *     await openConfig(page, { group: '게시판', menu: '자동 새로고침' });
  *     await shot(page, 'config');
@@ -67,6 +67,9 @@
  *   shot(page, name)             .inspect/output/name.png 로 저장하고 경로를 출력한다.
  *   log(...)                     결과 출력
  *   browserName                  'chrome' 또는 'firefox'
+ *   articles                     확인용 게시물의 경로 { comment, media, text, special }.
+ *                                .env의 INSPECT_ARTICLE_* 값이며, 비어 있는 것을 읽으면 오류가 난다.
+ *                                예: open(articles.media, { storage: {} })
  *
  * 원칙
  *   - 실제 사이트다. 필요한 만큼만 열고, 도구와 확인 스크립트는 로그인하거나 글·댓글을
@@ -448,6 +451,25 @@ async function checkRunningInstance(page, print) {
   }
 }
 
+/** 확인용 게시물의 경로. 적지 않은 값은 읽을 때만 오류를 낸다. */
+function createArticles() {
+  const articles = {};
+  for (const name of ['comment', 'media', 'text', 'special']) {
+    const key = `INSPECT_ARTICLE_${name.toUpperCase()}`;
+    Object.defineProperty(articles, name, {
+      enumerable: true,
+      get() {
+        const value = process.env[key];
+        if (value) return value;
+        throw new Error(
+          `tools/inspect/.env에 ${key}=/b/채널/번호 형식으로 적으세요.`,
+        );
+      },
+    });
+  }
+  return articles;
+}
+
 function createHelpers({ source, connect } = {}) {
   // 전용 프로필에는 이전 실행의 GM 저장값이 남아 있어 첫 open에서 비운다.
   let clearStorage = loginMode;
@@ -599,6 +621,7 @@ function createHelpers({ source, connect } = {}) {
     shot,
     log,
     browserName,
+    articles: createArticles(),
   };
 }
 
