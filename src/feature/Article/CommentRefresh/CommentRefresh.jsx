@@ -4,7 +4,9 @@ import { GlobalStyles, IconButton, Portal } from '@mui/material';
 import RefreshIcon from '@mui/icons-material/Refresh';
 
 import {
+  ARTICLE_COMMENT_COUNT,
   COMMENT_TITLE,
+  COMMENT_TITLE_COUNT,
   COMMENT_SUBTITLE,
   COMMENT_INNER,
   COMMENT_LOADED,
@@ -23,6 +25,15 @@ const commentRefreshStyles = (
     }}
   />
 );
+
+// 댓글은 페이지로 나뉘어 오므로 세지 않고 서버가 적어 준 전체 댓글 수를 옮긴다.
+function updateCommentCount(source) {
+  [COMMENT_TITLE_COUNT, ARTICLE_COMMENT_COUNT].forEach((selector) => {
+    const current = document.querySelector(selector);
+    const latest = source.querySelector(selector);
+    if (current && latest) current.textContent = latest.textContent;
+  });
+}
 
 function CommentRefresh() {
   const commentLoaded = useLoadChecker(COMMENT_LOADED);
@@ -74,6 +85,7 @@ function CommentRefresh() {
     releaseDocument(resultDocument);
     if (!newComments) return;
 
+    updateCommentCount(resultDocument);
     comment.current.replaceWith(newComments);
     comment.current = newComments;
     unsafeWindow.applyLocalTimeFix?.();

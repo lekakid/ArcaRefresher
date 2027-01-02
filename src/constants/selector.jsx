@@ -34,6 +34,7 @@ export const ARTICLE_TITLE = '.article-head .title';
 export const ARTICLE_AUTHOR =
   '.article-head .user-info, .article-head .member-info';
 export const ARTICLE_INFO = '.article-info';
+export const ARTICLE_COMMENT_COUNT = '.article-info .comment-count';
 export const ARTICLE_IMAGES =
   '.article-content img:not([class$="emoticon"]):not(.twemoji)';
 export const ARTICLE_VIDEOS =
@@ -51,6 +52,7 @@ export const ARTICLE_USER_INFO = '.article-wrapper .user-info';
 export const COMMENT_WRAPPERS = '#comment .comment-wrapper';
 export const COMMENT_ITEMS = '#comment .comment-item';
 export const COMMENT_TITLE = '#comment .title';
+export const COMMENT_TITLE_COUNT = '#comment .title-comment-count';
 // 댓글 제목 줄과 관리자의 선택 모드 줄
 export const COMMENT_TITLE_ROWS =
   '#comment > div.title, #comment > form.batch-comment-action';
