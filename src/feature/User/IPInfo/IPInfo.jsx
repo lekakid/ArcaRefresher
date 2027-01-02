@@ -5,7 +5,7 @@ import { AuthorTag } from 'components';
 import { FULL_LOADED, USER_INFO } from 'constants/selector';
 import { EVENT_BOARD_REFRESH, EVENT_COMMENT_REFRESH } from 'constants/event';
 import { useLoadChecker } from 'core/LoadChecker';
-import { ArcaUser, getUserKey } from 'func/user';
+import { ArcaUser } from 'func/user';
 
 import DB from './ip';
 
@@ -24,7 +24,6 @@ export default function IPInfo() {
           const user = new ArcaUser(e);
           if (user.type !== ArcaUser.TYPE_IP) return null;
 
-          const key = getUserKey(e, index);
           const ip = user.id;
 
           const { label, color } = Object.values(DB).find(({ list: ipList }) =>
@@ -39,7 +38,8 @@ export default function IPInfo() {
           }
           e.append(container);
 
-          return { key, label, color, container };
+          // 댓글 검색은 같은 게시물을 여러 번 보여주므로 게시물 번호를 key로 쓰지 않는다.
+          return { key: index, label, color, container };
         })
         .filter((e) => e);
 

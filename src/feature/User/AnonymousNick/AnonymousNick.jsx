@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import { GlobalStyles } from '@mui/material';
 
 import { ARTICLE_LOADED, ARTICLE_USER_INFO } from 'constants/selector';
-import { ArcaUser, getUserKey } from 'func/user';
+import { ArcaUser } from 'func/user';
 import { useLoadChecker } from 'core/LoadChecker';
 
 import { EVENT_COMMENT_REFRESH } from 'constants/event';
@@ -43,7 +43,6 @@ function AnonymousNick() {
     const handler = () => {
       const data = [...document.querySelectorAll(ARTICLE_USER_INFO)].map(
         (e, index) => {
-          const key = getUserKey(e, index);
           const id = new ArcaUser(e).toUID();
           const anonymousNick =
             nickTable[id] ||
@@ -58,7 +57,7 @@ function AnonymousNick() {
           }
           e.insertAdjacentElement('afterend', container);
 
-          return { key, nick: anonymousNick, container };
+          return { key: index, nick: anonymousNick, container };
         },
       );
       setNickData(data);

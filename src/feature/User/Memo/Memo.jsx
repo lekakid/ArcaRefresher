@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { AuthorTag } from 'components';
 import { EVENT_BOARD_REFRESH, EVENT_COMMENT_REFRESH } from 'constants/event';
 import { useLoadChecker } from 'core/LoadChecker';
-import { ArcaUser, getUserKey } from 'func/user';
+import { ArcaUser } from 'func/user';
 import {
   FULL_LOADED,
   USER_INFO,
@@ -34,7 +34,6 @@ function Memo() {
 
     const parse = () => {
       const list = [...document.querySelectorAll(USER_INFO)].map((e, index) => {
-        const key = getUserKey(e, index);
         const user = new ArcaUser(e);
         const container =
           memoContainers.current[index] || document.createElement('span');
@@ -44,7 +43,8 @@ function Memo() {
         }
         e.append(container);
 
-        return { key, user, container };
+        // 댓글 검색은 같은 게시물을 여러 번 보여주므로 게시물 번호를 key로 쓰지 않는다.
+        return { key: index, user, container };
       });
 
       setInfoList(list);

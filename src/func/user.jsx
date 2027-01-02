@@ -99,16 +99,3 @@ export function getTargetUser(target) {
 export function getChatUser(data) {
   return data.nickname.split('data-filter="')[1].split('"')[0];
 }
-
-export function getUserKey(element, index) {
-  const comment = element.closest('div.comment-item');
-  if (comment) return comment.id;
-
-  const article = element.closest('a.vrow');
-  if (article) {
-    const notice = article.classList.contains('notice');
-    return `${notice ? 'n' : ''}a_${article.pathname.split('/')[3]}`;
-  }
-
-  return `$.${index}`;
-}
