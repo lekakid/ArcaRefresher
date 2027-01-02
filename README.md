@@ -33,6 +33,10 @@ Tampermonkey 확장프로그램에서 동작하는 [아카라이브](https://arc
 
 [기여 가이드](../../wiki/Contributing)를 참고바랍니다.
 
+## 개인정보방침
+
+[개인정보방침](docs/privacy.md)을 참고바랍니다.
+
 ## 라이선스
 
 본 프로젝트는 [MIT 라이선스](LICENSE)를 따릅니다.
