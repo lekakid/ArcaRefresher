@@ -84,12 +84,15 @@ const slice = createConfigSlice(info, {
   },
   migrations,
   reducers: {
+    // 다른 탭에서 온 액션은 이 탭의 목록과 어긋나 있을 수 있다.
     $addUser(state, action) {
+      if (state.storage.user.includes(action.payload)) return;
       state.storage.user.push(action.payload);
     },
     $removeUser(state, action) {
-      const index = state.storage.user.indexOf(action.payload);
-      state.storage.user.splice(index, 1);
+      state.storage.user = state.storage.user.filter(
+        (user) => user !== action.payload,
+      );
     },
     $setUser(state, action) {
       state.storage.user = action.payload;
