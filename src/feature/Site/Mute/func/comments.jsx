@@ -1,6 +1,7 @@
 import { serializeText } from 'func/dom';
 import { ArcaUser } from 'func/user';
 
+import { isMutedEmoticon, readEmoticon } from './emoticon';
 import filterContent from './filterContent';
 
 /**
@@ -21,8 +22,8 @@ export default function muteComments(
       const element = muteIncludeReply ? wrapper : item;
       const user = new ArcaUser(wrapper.querySelector('.user-info')).toUID();
       const content = serializeText(wrapper.querySelector('.message pre'));
-      const emoticon = [...item.querySelectorAll('.message .emoticon')].map(
-        (i) => (muteAllEmot ? -1 : i.dataset.id),
+      const emoticon = [...item.querySelectorAll('.message .emoticon')].some(
+        (i) => muteAllEmot || isMutedEmoticon(readEmoticon(i), filter.emoticon),
       );
 
       return {

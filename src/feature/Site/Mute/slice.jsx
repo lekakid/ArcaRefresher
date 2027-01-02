@@ -1,6 +1,7 @@
 import createConfigSlice from 'store/createConfigSlice';
 import { map, set } from 'store/sync/rules';
 
+import { isEmoticonId } from './func/emoticon';
 import info from './info';
 
 const defaultStorage = {
@@ -104,22 +105,31 @@ const slice = createConfigSlice(info, {
     },
     $addEmoticon(state, action) {
       const { id, emoticon } = action.payload;
-      if (state.storage.emoticon[id]) {
-        const { bundle, url } = state.storage.emoticon[id];
+      const saved = state.storage.emoticon[id];
 
-        const updatedBundle = [...bundle, ...emoticon.bundle];
-        const updatedUrl = [...url, ...emoticon.url];
+      // bundle과 url은 짝이라 따로 중복을 제거하면 순서가 어긋난다.
+      // 예전 데이터는 두 배열의 길이가 다르거나 번호가 null, -1일 수 있다.
+      const ids = new Set();
+      const urls = new Set();
+      const bundle = [];
+      const url = [];
+      [emoticon, saved].filter(Boolean).forEach((source) => {
+        const length = Math.max(source.bundle.length, source.url.length);
+        for (let i = 0; i < length; i += 1) {
+          const emotId = source.bundle[i] ?? -1;
+          const emotUrl = source.url[i] ?? '';
+          const hasId = isEmoticonId(emotId);
+          const duplicated = urls.has(emotUrl) || (hasId && ids.has(emotId));
+          if (!duplicated && (hasId || emotUrl)) {
+            bundle.push(emotId);
+            url.push(emotUrl);
+            if (hasId) ids.add(emotId);
+            if (emotUrl) urls.add(emotUrl);
+          }
+        }
+      });
 
-        state.storage.emoticon[id] = {
-          ...state.storage.emoticon[id],
-          bundle: updatedBundle.filter(
-            (e, i) => updatedBundle.indexOf(e) === i,
-          ),
-          url: updatedUrl.filter((e, i) => updatedUrl.indexOf(e) === i),
-        };
-      } else {
-        state.storage.emoticon[id] = emoticon;
-      }
+      state.storage.emoticon[id] = { ...(saved ?? emoticon), bundle, url };
     },
     $removeEmoticon(state, action) {
       const { id, emotId, url } = action.payload;

@@ -13,10 +13,11 @@ import { getTargetUser } from 'func/user';
 import { useContent } from 'core/ContentCollector';
 
 import {
+  findMutedBundleId,
   getEmoticonList,
   getBundleId,
-  getBundleName,
-  trimEmotURL,
+  isMutedEmoticon,
+  readEmoticon,
 } from '../func';
 import {
   $addEmoticon,
@@ -41,7 +42,11 @@ function Mute() {
   const dispatch = useDispatch();
 
   const { channel } = useContent();
-  const { contextRange, user } = useSelector((state) => state[info.id].storage);
+  const {
+    contextRange,
+    user,
+    emoticon: emoticonStorage,
+  } = useSelector((state) => state[info.id].storage);
   const filter = useSelector((state) => filterSelector(state, channel.id));
 
   const userSelector = USER_CONTEXT_TARGET[contextRange];
@@ -75,8 +80,7 @@ function Mute() {
       return {
         type: 'emoticon',
         bundleId: emoticon.dataset.storeId,
-        emotId: parseInt(emoticon.dataset.id, 10),
-        url: trimEmotURL(emoticon.src),
+        ...readEmoticon(emoticon),
       };
     }
 
@@ -96,133 +100,77 @@ function Mute() {
     return null;
   }, [target, userSelector]);
 
-  const handleMuteEmotBundle = () => {
-    (async () => {
-      try {
-        let { bundleId } = data;
-        const { emotId, url } = data;
-        if (!bundleId) {
-          bundleId = await getBundleId(emotId);
-        }
-        const bundleName = await getBundleName(bundleId);
-        const { idList, urlList } = await getEmoticonList(bundleId);
+  const runWithAlert = async (task) => {
+    try {
+      await task();
+    } catch (e) {
+      setSnack({
+        type: 'error',
+        msg: `${e.message}\n개발자 도구(F12)의 콘솔(Console)창 캡쳐와 함께 문의바랍니다.`,
+        time: 10000,
+      });
+      console.error(e);
+    }
+  };
 
-        if (idList.length === 0) {
-          dispatch(
-            $addEmoticon({
-              id: bundleId,
-              emoticon: {
-                name: bundleName,
-                bundle: [parseInt(emotId, 10)],
-                url: [trimEmotURL(url)],
+  const handleMuteEmotBundle = () => {
+    runWithAlert(async () => {
+      const bundleId = data.bundleId || (await getBundleId(data.id));
+      const { name, idList, urlList, needLogin } =
+        await getEmoticonList(bundleId);
+
+      if (idList.length === 0) {
+        setSnack(
+          needLogin
+            ? {
+                type: 'info',
+                msg: '로그인해야 아카콘 묶음을 뮤트할 수 있습니다.',
+              }
+            : {
+                type: 'error',
+                msg: '아카콘 목록을 확인할 수 없어 묶음을 뮤트하지 못했습니다.',
               },
-            }),
-          );
-        } else {
-          dispatch(
-            $addEmoticon({
-              id: bundleId,
-              emoticon: { name: bundleName, bundle: idList, url: urlList },
-            }),
-          );
-        }
-      } catch (e) {
-        setSnack({
-          type: 'error',
-          msg: `${e.message}\n개발자 도구(F12)의 콘솔(Console)창 캡쳐와 함께 문의바랍니다.`,
-          time: 10000,
-        });
-        console.error(e);
+        );
+        return;
       }
-    })();
+
+      dispatch(
+        $addEmoticon({
+          id: bundleId,
+          emoticon: { name, bundle: idList, url: urlList },
+        }),
+      );
+    });
   };
 
   const handleMuteSingleEmot = () => {
-    (async () => {
-      try {
-        let { bundleId, emotId } = data;
-        const { url } = data;
-        if (!bundleId) {
-          bundleId = await getBundleId(emotId);
-        }
-        if (!emotId) {
-          const bundle = await getEmoticonList(bundleId);
-          const index = bundle.urlList.indexOf(url);
-          emotId = bundle.idList[index];
-        }
-        const bundleName = await getBundleName(bundleId);
+    runWithAlert(async () => {
+      const bundleId = data.bundleId || (await getBundleId(data.id));
+      const { name, idList, urlList } = await getEmoticonList(bundleId);
+      // 본문 아카콘에는 번호가 없어 주소가 같은 것을 목록에서 찾는다.
+      const emotId = data.id || idList[urlList.indexOf(data.url)] || -1;
 
-        dispatch(
-          $addEmoticon({
-            id: bundleId,
-            emoticon: {
-              name: bundleName,
-              bundle: [emotId || -1],
-              url: [url],
-            },
-          }),
-        );
-      } catch (e) {
-        setSnack({
-          type: 'error',
-          msg: `${e.message}\n개발자 도구(F12)의 콘솔(Console)창 캡쳐와 함께 문의바랍니다.`,
-          time: 10000,
-        });
-        console.error(e);
-      }
-    })();
+      dispatch(
+        $addEmoticon({
+          id: bundleId,
+          emoticon: { name, bundle: [emotId], url: [data.url ?? ''] },
+        }),
+      );
+    });
   };
 
   const handleUnmuteEmotBundle = () => {
-    (async () => {
-      try {
-        let { bundleId } = data;
-        const { emotId } = data;
-        if (!bundleId) {
-          bundleId = await getBundleId(emotId);
-        }
+    const bundleId = findMutedBundleId(data, emoticonStorage);
+    if (!bundleId) return;
 
-        dispatch(
-          $removeEmoticon({
-            id: bundleId,
-          }),
-        );
-      } catch (e) {
-        setSnack({
-          type: 'error',
-          msg: `${e.message}\n개발자 도구(F12)의 콘솔(Console)창 캡쳐와 함께 문의바랍니다.`,
-          time: 10000,
-        });
-        console.error(e);
-      }
-    })();
+    dispatch($removeEmoticon({ id: bundleId }));
   };
 
   const handleUnmuteSingleEmot = () => {
-    (async () => {
-      try {
-        let { bundleId } = data;
-        const { emotId, url } = data;
-        if (!bundleId) {
-          bundleId = await getBundleId(emotId);
-        }
+    const bundleId = findMutedBundleId(data, emoticonStorage);
+    if (!bundleId) return;
 
-        dispatch(
-          $removeEmoticon({
-            id: bundleId,
-            emotId,
-            url,
-          }),
-        );
-      } catch (e) {
-        setSnack({
-          type: 'error',
-          msg: `${e.message}\n개발자 도구(F12)의 콘솔(Console)창 캡쳐와 함께 문의바랍니다.`,
-          time: 10000,
-        });
-        console.error(e);
-      }
-    })();
+    dispatch($removeEmoticon({ id: bundleId, emotId: data.id, url: data.url }));
   };
 
   const handleUser = () => {
@@ -248,7 +196,7 @@ function Mute() {
   };
 
   if (data?.type === 'emoticon') {
-    const muted = target.closest('.muted');
+    const muted = isMutedEmoticon(data, filter.emoticon);
 
     return (
       <>

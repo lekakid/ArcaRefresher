@@ -37,12 +37,7 @@ export default function filterContent(contents, filter, channelNames = {}) {
       }
 
       // 아카콘 뮤트 처리
-      if (
-        emoticon &&
-        (emoticon[0] === -1 ||
-          filter.emoticon.bundle[emoticon[0]] ||
-          filter.emoticon.bundle[emoticon[1]])
-      ) {
+      if (emoticon) {
         filteredList.emoticon.push(element);
         filtered = true;
       }
