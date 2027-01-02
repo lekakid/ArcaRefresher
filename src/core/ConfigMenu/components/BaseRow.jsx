@@ -17,7 +17,7 @@ function collectText(node) {
 }
 
 const BaseRow = forwardRef(
-  ({ divider, nested, column, header, children, onClick }, ref) => {
+  ({ divider, nested, column, header, children, expanded, onClick }, ref) => {
     const isColumn = useMediaQuery((theme) => {
       let value = column;
       if (!column) value = 1;
@@ -71,6 +71,7 @@ const BaseRow = forwardRef(
                   }
                 : undefined
             }
+            aria-expanded={expanded}
             onClick={onClick}
           >
             {content}
@@ -89,6 +90,7 @@ const RowPropTypes = {
   column: PropTypes.oneOf(['xs', 'sm', 'md', 'lg', 'xl', 'always']),
   header: PropTypes.element,
   children: PropTypes.node,
+  expanded: PropTypes.bool,
   onClick: PropTypes.func,
 };
 

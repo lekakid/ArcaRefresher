@@ -1,6 +1,6 @@
 import { memo, useCallback, useMemo } from 'react';
 import PropTypes from 'prop-types';
-import { Box, Divider, Grid, IconButton, Tooltip } from '@mui/material';
+import { IconButton, Tooltip } from '@mui/material';
 import BrokenImageIcon from '@mui/icons-material/BrokenImage';
 import ImageIcon from '@mui/icons-material/Image';
 import VolumeOffIcon from '@mui/icons-material/VolumeOff';
@@ -8,7 +8,7 @@ import VolumeUpIcon from '@mui/icons-material/VolumeUp';
 
 const DEFAULT_CATEGORY_CONFIG = { mutePreview: false, muteArticle: false };
 
-function CategoryRow({ divider, id, label, initValue, onChange }) {
+function CategoryRow({ id, label, initValue, onChange }) {
   const value = useMemo(
     () => ({ ...DEFAULT_CATEGORY_CONFIG, ...initValue }),
     [initValue],
@@ -24,53 +24,35 @@ function CategoryRow({ divider, id, label, initValue, onChange }) {
   const { mutePreview, muteArticle } = value;
 
   return (
-    <>
-      {divider && (
-        <Grid size={{ xs: 12 }}>
-          <Divider />
-        </Grid>
-      )}
-      <Grid size={{ xs: 6 }}>
-        <Box
-          sx={{
-            display: 'flex',
-            height: '100%',
-            minHeight: '48px',
-            width: '100%',
-            alignItems: 'center',
-          }}
+    <div>
+      <span className="badge text-bg-success" style={{ justifySelf: 'start' }}>
+        {label}
+      </span>
+      <Tooltip title="미리보기 뮤트">
+        <IconButton
+          sx={{ justifySelf: 'center' }}
+          aria-label={`${label} 미리보기 뮤트`}
+          aria-pressed={mutePreview}
+          onClick={handleBool('mutePreview')}
         >
-          <span className="badge text-bg-success" style={{ margin: '0.25rem' }}>
-            {label}
-          </span>
-        </Box>
-      </Grid>
-      <Grid size={{ xs: 6 }}>
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'flex-end',
-            alignItems: 'center',
-          }}
+          {mutePreview ? <BrokenImageIcon /> : <ImageIcon />}
+        </IconButton>
+      </Tooltip>
+      <Tooltip title="게시물 뮤트">
+        <IconButton
+          sx={{ justifySelf: 'center' }}
+          aria-label={`${label} 게시물 뮤트`}
+          aria-pressed={muteArticle}
+          onClick={handleBool('muteArticle')}
         >
-          <Tooltip title="미리보기 뮤트">
-            <IconButton onClick={handleBool('mutePreview')} size="large">
-              {mutePreview ? <BrokenImageIcon /> : <ImageIcon />}
-            </IconButton>
-          </Tooltip>
-          <Tooltip title="게시물 뮤트">
-            <IconButton onClick={handleBool('muteArticle')} size="large">
-              {muteArticle ? <VolumeOffIcon /> : <VolumeUpIcon />}
-            </IconButton>
-          </Tooltip>
-        </Box>
-      </Grid>
-    </>
+          {muteArticle ? <VolumeOffIcon /> : <VolumeUpIcon />}
+        </IconButton>
+      </Tooltip>
+    </div>
   );
 }
 
 CategoryRow.propTypes = {
-  divider: PropTypes.bool,
   id: PropTypes.string,
   label: PropTypes.string,
   initValue: PropTypes.object,

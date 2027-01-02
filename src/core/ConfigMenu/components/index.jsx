@@ -3,6 +3,7 @@ import ConfigCollapse from './ConfigCollapse';
 import ConfigSection from './ConfigSection';
 import CustomRow from './CustomRow';
 import DataGridRow from './DataGridRow';
+import FoldRow from './FoldRow';
 import SelectRow from './SelectRow';
 import SliderRow from './SliderRow';
 import SwitchRow from './SwitchRow';
@@ -14,6 +15,7 @@ export {
   ConfigSection,
   CustomRow,
   DataGridRow,
+  FoldRow,
   SelectRow,
   SliderRow,
   SwitchRow,
