@@ -11,6 +11,8 @@ import {
 import CloseIcon from '@mui/icons-material/Close';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 
+import RefresherIcon from 'core/ConfigMenu/internal/RefresherIcon';
+
 import { closeDownload, setPopupOpen } from '../slice';
 import info from '../info';
 import DownloadPopupFab from './DownloadPopupFab';
@@ -133,6 +135,11 @@ function DownloadPopup() {
         <Box
           sx={{ display: 'flex', alignItems: 'center', gap: 0.5, p: 1, pl: 2 }}
         >
+          <RefresherIcon
+            width={24}
+            height={24}
+            style={{ flex: 'none', marginRight: 8 }}
+          />
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography variant="body2" sx={{ fontWeight: 600 }}>
               {title}
@@ -145,7 +152,7 @@ function DownloadPopup() {
                 fontVariantNumeric: 'tabular-nums',
               }}
             >
-              {count}
+              리프레셔 · {count}
             </Typography>
           </Box>
           <IconButton

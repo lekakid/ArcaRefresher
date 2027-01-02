@@ -31,6 +31,7 @@ import {
   ARTICLE_GIFS,
   ARTICLE_IMAGES,
 } from 'constants/selector';
+import RefresherIcon from 'core/ConfigMenu/internal/RefresherIcon';
 import { markUsed } from 'store/usage';
 
 import EmoticonInfo from '../func/EmoticonInfo';
@@ -228,13 +229,14 @@ function ImageSelector({ open, onConfirm }) {
       onKeyDown={handleKeyDown}
     >
       <Toolbar sx={{ flexShrink: 0, gap: 1 }}>
+        <RefresherIcon width={26} height={26} style={{ flex: 'none' }} />
         <Typography
           id={titleId}
           variant="h6"
           component="h2"
           sx={{ mr: 'auto' }}
         >
-          이미지 다운로더
+          리프레셔 이미지 다운로더
         </Typography>
         <IconButton aria-label="닫기" onClick={handleClose}>
           <CloseIcon />
