@@ -1,4 +1,4 @@
-import { GM_info } from '$';
+import { GM_info, GM_openInTab } from '$';
 import { useCallback, useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
@@ -14,6 +14,9 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
+import CoffeeIcon from '@mui/icons-material/Coffee';
+
+import { SUPPORT_URL } from 'constants/link';
 
 import { fetchChangeLog, isPreview, pickChangeLog } from './changeLog';
 import { compare } from './func';
@@ -257,6 +260,20 @@ export default function ChangeLogDialog() {
         )}
       </DialogContent>
       <DialogActions>
+        <Button
+          variant="contained"
+          disableElevation
+          startIcon={<CoffeeIcon />}
+          sx={{
+            marginRight: 'auto',
+            bgcolor: '#ffdd00',
+            color: '#222',
+            '&:hover': { bgcolor: '#f2d200' },
+          }}
+          onClick={() => GM_openInTab(SUPPORT_URL)}
+        >
+          커피 한 잔
+        </Button>
         <Button variant="contained" onClick={handleClose}>
           닫기
         </Button>

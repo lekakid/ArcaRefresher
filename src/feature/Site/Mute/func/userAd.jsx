@@ -1,8 +1,9 @@
+import { SUPPORT_URL } from 'constants/link';
+
 import matchChannel from './matchChannel';
 
 export const MUTED_AD_CLASS = 'ARMute-ad';
 const SUPPORT_CLASS = 'ARMute-support';
-const SUPPORT_URL = 'https://www.buymeacoffee.com/kinglekakid';
 
 // 높이가 달라지면 목록이 밀리므로 광고 행을 복제해 내용만 바꾼다.
 function createSupportRow(userAd) {

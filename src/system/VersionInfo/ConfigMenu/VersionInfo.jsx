@@ -24,6 +24,7 @@ import {
 import { openDialog as openAnnouncement } from 'system/Announcement/slice';
 import { ConfirmDialog, useAsk } from 'components';
 import { COMMENT_LOSS_WARNING, isWritingComment } from 'func/site';
+import { SUPPORT_URL } from 'constants/link';
 
 import Paragraphs from '../Paragraphs';
 import info from '../info';
@@ -58,7 +59,7 @@ const sponsorLinks = [
     iconSx: { bgcolor: '#ffdd00', color: '#222' },
     name: 'Buy Me a Coffee',
     description: '커피 한 잔 후원',
-    url: 'https://www.buymeacoffee.com/kinglekakid',
+    url: SUPPORT_URL,
   },
   {
     Icon: FavoriteIcon,
