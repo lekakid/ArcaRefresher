@@ -7,7 +7,11 @@ export { default as matchChannel } from './matchChannel';
 export { default as trimEmotURL } from './trimEmotURL';
 export * from './boardRows';
 export { default as muteComments } from './comments';
-export { default as muteSidebarLinks, SIDEBAR_LINKS } from './sidebarLinks';
+export {
+  default as muteSidebarLinks,
+  unmuteSidebarLinks,
+  SIDEBAR_LINKS,
+} from './sidebarLinks';
 export { default as muteMenuItems, MENU_ITEMS } from './menuItems';
 export * from './userAd';
 export { default as getEmoticonMuteName } from './getEmoticonMuteName';

@@ -4,7 +4,7 @@ import { useSelector } from 'react-redux';
 import { FULL_LOADED } from 'constants/selector';
 
 import { useLoadChecker } from 'core/LoadChecker';
-import { SIDEBAR_LINKS, muteSidebarLinks } from '../func';
+import { SIDEBAR_LINKS, muteSidebarLinks, unmuteSidebarLinks } from '../func';
 import info from '../info';
 
 function SidebarMuter() {
@@ -28,15 +28,7 @@ function SidebarMuter() {
 
     return () => {
       window.removeEventListener('load', mute);
-      const articles = document.querySelectorAll(`${SIDEBAR_LINKS}[data-orig]`);
-      articles.forEach((e) => {
-        e.innerHTML = e.dataset.orig;
-        e.href = e.dataset.href;
-
-        delete e.dataset.orig;
-        delete e.dataset.href;
-        e.style.removeProperty('display');
-      });
+      unmuteSidebarLinks(document.querySelectorAll(SIDEBAR_LINKS));
     };
   }, [fullLoaded, hideMutedMark, keyword]);
 
