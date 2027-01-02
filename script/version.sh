@@ -16,6 +16,22 @@ has_branch() {
   git show-ref --verify --quiet "refs/heads/$1"
 }
 
+# GitHub에서 머지한 PR이 빠진 채 배포되지 않게 한다
+check_remote() {
+  remote=$(git ls-remote origin "refs/heads/$branch") ||
+    fail "원격 $branch를 확인하지 못해 중단합니다."
+  remote=${remote%%[[:space:]]*}
+  [ -z "$remote" ] || git merge-base --is-ancestor "$remote" HEAD 2>/dev/null ||
+    fail "원격 $branch에 받아 오지 않은 커밋이 있어 중단합니다. git pull을 실행하세요."
+}
+
+# develop에 머지한 뒤에만 부른다. -d는 푸시하지 않은 커밋이 있으면 거부한다
+delete_branch() {
+  git branch -D "$branch"
+  [ -z "$remote" ] ||
+    echo "master를 푸시한 뒤, 열린 PR의 대상을 develop으로 바꾸고 원격 $branch를 삭제하세요."
+}
+
 branch=$(git branch --show-current)
 
 case "$1" in
@@ -61,12 +77,7 @@ if [ "$1" = "release" ] ; then
   [ -z "$(git ls-files docs/changelog/_next)" ] ||
     fail "docs/changelog/_next에 파일이 있어 중단합니다. docs/changelog/${version#v} 폴더로 옮기세요."
 
-  # GitHub에서 머지한 PR이 빠진 채 배포되지 않게 한다
-  remote=$(git ls-remote origin refs/heads/release) ||
-    fail "원격 release를 확인하지 못해 중단합니다."
-  remote=${remote%%[[:space:]]*}
-  [ -z "$remote" ] || git merge-base --is-ancestor "$remote" HEAD 2>/dev/null ||
-    fail "원격 release에 받아 오지 않은 커밋이 있어 중단합니다. git pull을 실행하세요."
+  check_remote
 
   git checkout master
   git merge release -m "[version] $version" --no-ff
@@ -75,11 +86,8 @@ if [ "$1" = "release" ] ; then
     fail "" \
       "master에는 $version이 머지됐고, develop 머지는 충돌로 멈췄습니다." \
       "충돌을 고친 뒤 'git add'와 'git commit'으로 마무리하세요." \
-      "마무리한 뒤 'git branch -d release'로 release 브랜치를 삭제하세요."
-  # 바로 위에서 develop에 머지했다. -d는 푸시하지 않은 커밋이 있으면 거부한다
-  git branch -D release
-  [ -z "$remote" ] ||
-    echo "master를 푸시한 뒤, 열린 PR의 대상을 develop으로 바꾸고 원격 release를 삭제하세요."
+      "머지 커밋까지 만든 뒤 'git branch -D release'로 release 브랜치를 삭제하세요."
+  delete_branch
   exit 0
 fi
 
@@ -147,6 +155,8 @@ if [ "$1" = "patch" ] ; then
   # develop에서 만든 브랜치면 개발 중인 기능까지 배포된다
   [ "$(git rev-list --count HEAD ^master)" = "$(git rev-list --count HEAD ^master ^develop)" ] ||
     fail "$branch에 아직 배포하지 않은 develop의 커밋이 있어 중단합니다."
+
+  check_remote
 fi
 
 pnpm version $1 $2 --no-git-tag-version
@@ -192,8 +202,8 @@ if [ "$1" = "patch" ] ; then
       "master에는 $version이 머지됐고, develop 머지는 충돌로 멈췄습니다." \
       "충돌을 고친 뒤 'git add'와 'git commit'으로 마무리하세요." \
       "CHANGELOG.md는 '## {next}'를 위에, '## ${version#v}'를 그 아래에 둡니다." \
-      "마무리한 뒤 'git branch -d $branch'로 $branch 브랜치를 삭제하세요."
+      "머지 커밋까지 만든 뒤 'git branch -D $branch'로 $branch 브랜치를 삭제하세요."
 
   # 다음 패치는 최신 master에서 새로 만든 hotfix로 배포한다
-  git branch -d "$branch"
+  delete_branch
 fi
