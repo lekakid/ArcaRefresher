@@ -48,7 +48,7 @@ const SliderRow = forwardRef(
         ref={ref}
         divider={divider}
         nested={nested}
-        column="lg"
+        column="sm"
         header={<ListItemText primary={primary} secondary={secondary} />}
       >
         {formatValue ? (

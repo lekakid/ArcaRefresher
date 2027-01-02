@@ -87,6 +87,11 @@ const menuList = [
   return a.order - b.order;
 });
 
+// 전체 화면으로 여는 조건. 태블릿은 창으로 열고, 가로로 눕힌 휴대폰은 높이가 낮아 전체 화면으로 연다.
+// 메뉴를 버튼으로 여닫는 조건(lg 미만)과는 다르다.
+const FULL_SCREEN_QUERY =
+  '(max-width: 719.95px), (max-width: 1199.95px) and (max-height: 599.95px)';
+
 function ConfigMenuSearchField() {
   const dispatch = useDispatch();
   const query = useSelector((state) => state[info.id].query);
@@ -348,6 +353,7 @@ function ConfigMenuContentArea() {
 function ConfigMenuDialog() {
   const dispatch = useDispatch();
   const mobile = useMediaQuery((theme) => theme.breakpoints.down('lg'));
+  const fullScreen = useMediaQuery(FULL_SCREEN_QUERY);
   const open = useSelector((state) => state[info.id].open);
   const drawer = useSelector((state) => state[info.id].drawer);
   const opacity = useSelector((state) => state[info.id].opacity);
@@ -385,7 +391,7 @@ function ConfigMenuDialog() {
 
   return (
     <Dialog
-      fullScreen={mobile}
+      fullScreen={fullScreen}
       fullWidth
       maxWidth="md"
       keepMounted
@@ -398,7 +404,9 @@ function ConfigMenuDialog() {
         },
         paper: {
           sx: {
-            aspectRatio: '9/7',
+            // 태블릿에서는 메뉴가 숨겨지므로 창을 좁히고, 낮아지지 않게 한다
+            maxWidth: mobile && !fullScreen ? 700 : undefined,
+            aspectRatio: mobile ? '1/1' : '9/7',
           },
           square: true,
           elevation: 0,
@@ -426,11 +434,24 @@ function ConfigMenuDialog() {
           </IconButton>
         </Toolbar>
       </AppBar>
-      <Stack direction="row" sx={{ minHeight: 0, height: '100%' }}>
+      <Stack
+        direction="row"
+        sx={{
+          position: 'relative',
+          minHeight: 0,
+          height: '100%',
+          overflow: 'hidden',
+        }}
+      >
         <Drawer
           variant={mobile ? 'temporary' : 'permanent'}
           ModalProps={{ disablePortal: true, keepMounted: true }}
+          // 창으로 열 때는 메뉴와 배경이 창 밖으로 나가지 않게 한다
+          sx={mobile && !fullScreen ? { position: 'absolute' } : undefined}
           slotProps={{
+            backdrop: {
+              sx: fullScreen ? undefined : { position: 'absolute' },
+            },
             paper: {
               sx: {
                 position: 'relative',

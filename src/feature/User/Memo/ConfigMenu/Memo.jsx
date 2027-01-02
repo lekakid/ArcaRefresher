@@ -220,7 +220,7 @@ function Memo() {
       />
       <BaseRow
         divider
-        column="lg"
+        column="sm"
         header={
           <ListItemText
             primary="공앱 메모 데이터"
