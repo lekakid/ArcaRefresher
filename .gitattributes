@@ -1,0 +1,6 @@
+# 저장소에는 LF로 저장하고, 작업 폴더에서는 운영체제의 줄바꿈을 쓴다(Windows는 CRLF)
+* text=auto
+
+# bash로 실행하는 파일은 Windows에서도 LF를 유지한다
+*.sh text eol=lf
+.husky/* text eol=lf
