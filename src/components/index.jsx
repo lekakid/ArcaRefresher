@@ -1,6 +1,6 @@
 import AuthorTag from './AuthorTag';
-import { TwitterPicker } from './ColorPicker';
-import ColorPickerButton from './ColorPickerButton';
+import ColorInput from './ColorInput';
+import ColorPalette from './ColorPalette';
 import ConfirmDialog from './ConfirmDialog';
 import KeyIcon from './KeyIcon';
 import PillButton from './PillButton';
@@ -18,8 +18,8 @@ import {
 
 export {
   AuthorTag,
-  ColorPickerButton,
-  TwitterPicker,
+  ColorInput,
+  ColorPalette,
   ConfirmDialog,
   KeyIcon,
   PillButton,

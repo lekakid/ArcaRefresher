@@ -2,11 +2,11 @@ import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Button, Popover } from '@mui/material';
 
-import { ChromePicker } from './ColorPicker';
+import ColorPicker from './ColorPicker';
 
 const CHANGE_DELAY = 100;
 
-const ColorPickerButton = forwardRef(
+const ColorInput = forwardRef(
   (
     {
       disabled,
@@ -16,6 +16,8 @@ const ColorPickerButton = forwardRef(
       onOpen,
       onClose,
       onChange,
+      renderButton,
+      resettable = true,
     },
     ref,
   ) => {
@@ -60,7 +62,7 @@ const ColorPickerButton = forwardRef(
 
     const handleOpen = (e) => {
       onOpen?.();
-      setAnchorEl(e.target);
+      setAnchorEl(e.currentTarget);
     };
 
     const handleClose = () => {
@@ -72,18 +74,22 @@ const ColorPickerButton = forwardRef(
 
     return (
       <>
-        <Button
-          ref={ref}
-          disabled={disabled}
-          sx={{
-            margin: 0.5,
-            minWidth: 32,
-            minHeight: 32,
-          }}
-          // sx로 넣으면 드래그하는 동안 색마다 CSS 클래스가 새로 생긴다.
-          style={{ backgroundColor: shown }}
-          onClick={handleOpen}
-        />
+        {renderButton ? (
+          renderButton({ ref, disabled, color: shown, onClick: handleOpen })
+        ) : (
+          <Button
+            ref={ref}
+            disabled={disabled}
+            sx={{
+              margin: 0.5,
+              minWidth: 32,
+              minHeight: 32,
+            }}
+            // sx로 넣으면 드래그하는 동안 색마다 CSS 클래스가 새로 생긴다.
+            style={{ backgroundColor: shown }}
+            onClick={handleOpen}
+          />
+        )}
         <Popover
           // 색을 고르면서 페이지를 스크롤해 볼 수 있게 한다.
           disableScrollLock
@@ -109,11 +115,11 @@ const ColorPickerButton = forwardRef(
           }}
           onClose={handleClose}
         >
-          <ChromePicker
+          <ColorPicker
             color={shown}
             alpha={alpha}
             onChange={handleChange}
-            onReset={handleReset}
+            onReset={resettable ? handleReset : undefined}
           />
         </Popover>
       </>
@@ -121,7 +127,7 @@ const ColorPickerButton = forwardRef(
   },
 );
 
-ColorPickerButton.propTypes = {
+ColorInput.propTypes = {
   disabled: PropTypes.bool,
   defaultColor: PropTypes.string,
   color: PropTypes.string,
@@ -129,6 +135,8 @@ ColorPickerButton.propTypes = {
   onOpen: PropTypes.func,
   onClose: PropTypes.func,
   onChange: PropTypes.func,
+  renderButton: PropTypes.func,
+  resettable: PropTypes.bool,
 };
 
-export default ColorPickerButton;
+export default ColorInput;

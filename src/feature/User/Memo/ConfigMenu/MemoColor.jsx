@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import { useDispatch } from 'react-redux';
 
-import { ColorPickerButton } from 'components';
+import { ColorInput } from 'components';
 
 import { $setMemo } from '../slice';
 
@@ -15,7 +15,7 @@ function MemoColor({ row: { id, msg, color } }) {
     }
   };
 
-  return <ColorPickerButton color={color} onClose={handleClose} />;
+  return <ColorInput color={color} onClose={handleClose} />;
 }
 
 MemoColor.propTypes = {

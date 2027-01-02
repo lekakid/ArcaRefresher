@@ -116,7 +116,7 @@ Field.propTypes = {
   onInput: PropTypes.func.isRequired,
 };
 
-function ChromePicker({ color, alpha = false, onChange, onReset }) {
+function ColorPicker({ color, alpha = false, onChange, onReset }) {
   const [state, setState] = useState(() => read(color));
   const [format, setFormat] = useState(FORMATS[0]);
 
@@ -366,11 +366,11 @@ function ChromePicker({ color, alpha = false, onChange, onReset }) {
   );
 }
 
-ChromePicker.propTypes = {
+ColorPicker.propTypes = {
   color: PropTypes.string,
   alpha: PropTypes.bool,
   onChange: PropTypes.func,
   onReset: PropTypes.func,
 };
 
-export default ChromePicker;
+export default ColorPicker;

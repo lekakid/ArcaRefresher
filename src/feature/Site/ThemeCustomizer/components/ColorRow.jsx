@@ -2,7 +2,7 @@ import { memo } from 'react';
 import PropTypes from 'prop-types';
 import { Box, Button, Stack } from '@mui/material';
 
-import { ColorPickerButton } from 'components';
+import { ColorInput } from 'components';
 
 const textSx = {
   typography: 'caption',
@@ -27,7 +27,7 @@ function ColorRow({
       sx={{ alignItems: 'center', gap: 1, px: 1.25, py: 0.25, minWidth: 0 }}
     >
       <Box sx={{ flexShrink: 0, opacity: disabled ? 0.4 : 1 }}>
-        <ColorPickerButton
+        <ColorInput
           alpha
           disabled={disabled}
           color={color}

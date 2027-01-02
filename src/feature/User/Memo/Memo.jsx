@@ -124,32 +124,32 @@ function Memo() {
     dispatch(setInputUser(user));
   };
 
-  if (variant === 'none') return null;
   return (
     <>
-      {infoList.map(({ key, user, container }) => {
-        const id = user.toUID();
-        const msg = memo[id]?.msg;
-        // 빈 Portal도 이용자마다 렌더링과 이벤트 등록 비용이 들어 만들지 않는다.
-        if (!msg) return null;
+      {variant !== 'none' &&
+        infoList.map(({ key, user, container }) => {
+          const id = user.toUID();
+          const msg = memo[id]?.msg;
+          // 빈 Portal도 이용자마다 렌더링과 이벤트 등록 비용이 들어 만들지 않는다.
+          if (!msg) return null;
 
-        const serializableUser = {
-          id,
-          nick: user.toString(),
-          type: user.type,
-        };
+          const serializableUser = {
+            id,
+            nick: user.toString(),
+            type: user.type,
+          };
 
-        return (
-          <Portal key={key} container={container}>
-            <Box
-              component="span"
-              onClick={(e) => handleMemoClick(e, serializableUser)}
-            >
-              <AuthorTag variant={variant}>{msg}</AuthorTag>
-            </Box>
-          </Portal>
-        );
-      })}
+          return (
+            <Portal key={key} container={container}>
+              <Box
+                component="span"
+                onClick={(e) => handleMemoClick(e, serializableUser)}
+              >
+                <AuthorTag variant={variant}>{msg}</AuthorTag>
+              </Box>
+            </Portal>
+          );
+        })}
       <MemoInput />
     </>
   );

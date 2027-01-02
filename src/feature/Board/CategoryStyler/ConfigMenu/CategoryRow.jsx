@@ -7,7 +7,7 @@ import MeetingRoomIcon from '@mui/icons-material/MeetingRoom';
 import NoMeetingRoomIcon from '@mui/icons-material/NoMeetingRoom';
 import ReplayIcon from '@mui/icons-material/Replay';
 
-import { ColorPickerButton } from 'components';
+import { ColorInput } from 'components';
 
 import { getContrastYIQ } from '../color';
 
@@ -88,7 +88,7 @@ function CategoryRow({ divider, id, label, initValue, onChange }) {
         <Stack direction="row" sx={{ alignItems: 'center' }}>
           <Tooltip title="카테고리 색">
             <span>
-              <ColorPickerButton
+              <ColorInput
                 disabled={id === '글머리없음'}
                 color={badge}
                 onChange={handleColor('badge')}
@@ -97,10 +97,7 @@ function CategoryRow({ divider, id, label, initValue, onChange }) {
           </Tooltip>
           <Tooltip title="배경색">
             <span>
-              <ColorPickerButton
-                color={bgcolor}
-                onChange={handleColor('bgcolor')}
-              />
+              <ColorInput color={bgcolor} onChange={handleColor('bgcolor')} />
             </span>
           </Tooltip>
           <Tooltip title="굵게">
