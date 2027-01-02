@@ -30,6 +30,10 @@ const slice = createConfigSlice(info, {
     },
   },
   sync: { rules: { color: map(map()) } },
+  initialState: {
+    // 편집 창을 연 글머리 id. 닫혀 있으면 null
+    editing: null,
+  },
   reducers: {
     $setCategoryStyle(state, action) {
       const { channel, category, value } = action.payload;
@@ -40,9 +44,12 @@ const slice = createConfigSlice(info, {
       const { channel, color } = action.payload;
       state.storage.color[channel] = color;
     },
+    setEditing(state, action) {
+      state.editing = action.payload;
+    },
   },
 });
 
-export const { $setCategoryStyle, $setStyle } = slice.actions;
+export const { $setCategoryStyle, $setStyle, setEditing } = slice.actions;
 
 export default slice.entry;

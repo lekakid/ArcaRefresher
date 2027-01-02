@@ -4,7 +4,7 @@ import { MenuItem } from '@mui/material';
 import BlockIcon from '@mui/icons-material/Block';
 import RedoIcon from '@mui/icons-material/Redo';
 
-import { USER_CONTEXT_TARGET } from 'constants/selector';
+import { BOARD_CATEGORY_ITEMS, USER_CONTEXT_TARGET } from 'constants/selector';
 import { ContextMenuItem } from 'core/ContextMenu/components';
 import { useContextMenu } from 'core/ContextMenu/hooks';
 import { useSnackbarAlert } from 'core/SnackbarAlert';
@@ -37,7 +37,6 @@ function makeRegex(id) {
 
 const EMOTICON_SELECTOR =
   '.article-body .emoticon-wrapper.muted, :is(img, video)[class$="emoticon"]';
-const CATEGORY_SELECTOR = '.board-category .item a';
 
 function Mute() {
   const setSnack = useSnackbarAlert();
@@ -53,7 +52,7 @@ function Mute() {
 
   const userSelector = USER_CONTEXT_TARGET[contextRange];
   const target = useContextMenu(
-    `${userSelector}, ${EMOTICON_SELECTOR}, ${CATEGORY_SELECTOR}`,
+    `${userSelector}, ${EMOTICON_SELECTOR}, ${BOARD_CATEGORY_ITEMS}`,
   );
 
   const data = useMemo(() => {
@@ -87,7 +86,7 @@ function Mute() {
     }
 
     // 카테고리를 고른 경우
-    if (target.matches(CATEGORY_SELECTOR)) {
+    if (target.matches(BOARD_CATEGORY_ITEMS)) {
       const id = getCategoryId(target);
       const label =
         id !== '글머리없음' ? target.textContent.trim() : '글머리없음';

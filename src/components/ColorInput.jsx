@@ -17,6 +17,7 @@ const ColorInput = forwardRef(
       onClose,
       onChange,
       renderButton,
+      buttonProps,
       resettable = true,
     },
     ref,
@@ -72,21 +73,31 @@ const ColorInput = forwardRef(
       setAnchorEl(null);
     };
 
+    const {
+      sx: buttonSx,
+      style: buttonStyle,
+      ...restProps
+    } = buttonProps ?? {};
+
     return (
       <>
         {renderButton ? (
           renderButton({ ref, disabled, color: shown, onClick: handleOpen })
         ) : (
           <Button
+            {...restProps}
             ref={ref}
             disabled={disabled}
-            sx={{
-              margin: 0.5,
-              minWidth: 32,
-              minHeight: 32,
-            }}
+            sx={[
+              {
+                margin: 0.5,
+                minWidth: 32,
+                minHeight: 32,
+              },
+              ...(Array.isArray(buttonSx) ? buttonSx : [buttonSx]),
+            ]}
             // sx로 넣으면 드래그하는 동안 색마다 CSS 클래스가 새로 생긴다.
-            style={{ backgroundColor: shown }}
+            style={{ ...buttonStyle, backgroundColor: shown }}
             onClick={handleOpen}
           />
         )}
@@ -136,6 +147,18 @@ ColorInput.propTypes = {
   onClose: PropTypes.func,
   onChange: PropTypes.func,
   renderButton: PropTypes.func,
+  // 기본 버튼에 전달할 속성. renderButton을 쓰면 무시한다.
+  buttonProps: PropTypes.shape({
+    id: PropTypes.string,
+    title: PropTypes.string,
+    'aria-label': PropTypes.string,
+    style: PropTypes.object,
+    sx: PropTypes.oneOfType([
+      PropTypes.object,
+      PropTypes.array,
+      PropTypes.func,
+    ]),
+  }),
   resettable: PropTypes.bool,
 };
 

@@ -30,6 +30,8 @@ export const BOARD_ITEMS_WITH_NOTICE =
   '.vrow.column:not(.notice-unfilter):not(.head), .vrow.hybrid';
 export const BOARD_SITE_NOTICES = '.vrow.notice-service';
 export const BOARD_CATEGORY_WRAPPER = '.board-category-wrapper';
+// 글머리 탭의 링크
+export const BOARD_CATEGORY_ITEMS = '.board-category .item a';
 export const ARTICLE_TITLE = '.article-head .title';
 export const ARTICLE_AUTHOR =
   '.article-head .user-info, .article-head .member-info';
