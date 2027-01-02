@@ -32,6 +32,8 @@
 - `release`는 다음 마이너 버전의 배포를 준비하는 브랜치다. `pnpm run minor`가 만들고 `pnpm run release`가 삭제한다.
   - 배포할 버전의 버그 수정만 `release`에서 `fix/이름` 브랜치를 만들어 `release`에 스쿼시 머지한다. 새 기능은 `develop`에 넣는다.
   - 수정을 머지할 때마다 `release`를 `develop`에 일반 머지(`--no-ff`)한다. `develop`은 `release`에 머지하지 않는다.
+  - 배포할 버전의 수정 PR은 `release`로 받는다. GitHub에서 머지하면 로컬 `release`에 받아 온 뒤 `develop`에 머지한다.
+  - 배포한 뒤 열린 PR의 대상을 `develop`으로 바꾸고 원격 `release`를 삭제한다. 삭제하기 전에 사용자에게 확인받는다.
   - 저장된 설정의 `version`과 `migrations`는 바꾸지 않는다. 꼭 필요하면 사용자에게 확인받는다.
   - `release`가 있는 동안에는 `hotfix`를 만들지 않는다. 급한 수정은 `release`에 넣고 배포를 앞당길지 제안한다.
 - 버그 수정 계획에는 `master`에도 있는 문제인지 확인해 적는다.
