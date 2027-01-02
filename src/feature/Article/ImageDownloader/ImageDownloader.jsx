@@ -2,7 +2,13 @@ import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { GlobalStyles, Portal } from '@mui/material';
 
-import { ARTICLE_BODY, ARTICLE_LOADED, ARTICLE_MENU } from 'constants/selector';
+import {
+  ARTICLE_BODY,
+  ARTICLE_GIFS,
+  ARTICLE_IMAGES,
+  ARTICLE_LOADED,
+  ARTICLE_MENU,
+} from 'constants/selector';
 import { useLoadChecker } from 'core/LoadChecker';
 
 import ImageSelector from './components/ImageSelector';
@@ -37,6 +43,15 @@ export default function ImageDownloader() {
   useEffect(() => {
     if (!enabled) return;
     if (!articleLoaded) return;
+
+    // 아카콘 페이지의 이미지는 모두 아카콘이라 게시물 이미지로 잡히지 않는다.
+    const isEmotList = window.location.pathname.includes('/e/');
+    if (
+      !isEmotList &&
+      !document.querySelector(`${ARTICLE_IMAGES}, ${ARTICLE_GIFS}`)
+    ) {
+      return;
+    }
 
     const menu = document.querySelector(ARTICLE_MENU);
     if (!menu) {
