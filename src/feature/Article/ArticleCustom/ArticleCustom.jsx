@@ -25,7 +25,14 @@ const styleEl = document.createElement('style');
 document.body.append(styleEl);
 
 function applyStyle(storage) {
-  const { hideDefaultImage, resizeImage, resizeVideo, unvoteButton } = storage;
+  const {
+    hideDefaultImage,
+    resizeImage,
+    resizeVideo,
+    linkMediaSize,
+    unvoteButton,
+  } = storage;
+  const videoWidth = linkMediaSize ? resizeImage : resizeVideo;
 
   const styles = [];
 
@@ -42,12 +49,25 @@ function applyStyle(storage) {
     .article-body video:not([controls]):not([class$="emoticon"]) {
       max-width: ${resizeImage}% !important;
     }
+    /* 사이트가 GIF를 감싼 링크는 GIF 크기에 맞춰지므로 링크를 대신 줄인다 */
+    .article-body a:has(video:not([controls]):not([class$="emoticon"])) {
+      display: inline-block;
+      max-width: ${resizeImage}% !important;
+    }
+    .article-body a:has(video:not([controls]):not([class$="emoticon"])) :is(a, video) {
+      max-width: 100% !important;
+    }
   `);
 
   // 영상 크기 조절
   styles.push(`
-    .article-body video[controls] {
-      max-width: ${resizeVideo}% !important;
+    .article-body video[controls],
+    .article-body .fr-video.fr-dvi:has(> video[controls]) {
+      max-width: ${videoWidth}% !important;
+    }
+    /* 영상 크기에 맞춰진 틀 안에서는 %의 기준이 본문이 아니므로 틀을 대신 줄인다 */
+    .article-body .fr-video.fr-dvi > video[controls] {
+      max-width: 100% !important;
     }
   `);
 

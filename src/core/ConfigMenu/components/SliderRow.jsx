@@ -1,7 +1,7 @@
 import { forwardRef, useCallback } from 'react';
 import PropTypes from 'prop-types';
 import { useDispatch } from 'react-redux';
-import { ListItemText, Slider } from '@mui/material';
+import { ListItemText, Slider, Stack, Typography } from '@mui/material';
 
 import BaseRow from './BaseRow';
 import { useBackdropOpacity, useConfigValue } from '../hooks';
@@ -15,6 +15,7 @@ const SliderRow = forwardRef(
       secondary,
       opacityOnChange,
       sliderProps,
+      formatValue,
       onChange,
       ...config
     },
@@ -32,6 +33,16 @@ const SliderRow = forwardRef(
       [dispatch, action, opacityOnChange, setOpacity],
     );
 
+    const slider = (
+      <Slider
+        sx={{ minWidth: 160, width: '100%' }}
+        {...sliderProps}
+        value={value}
+        onChange={onChange || handleChange}
+        onChangeCommitted={opacityOnChange ? () => setOpacity(1) : undefined}
+      />
+    );
+
     return (
       <BaseRow
         ref={ref}
@@ -40,13 +51,22 @@ const SliderRow = forwardRef(
         column="lg"
         header={<ListItemText primary={primary} secondary={secondary} />}
       >
-        <Slider
-          sx={{ minWidth: 160, width: '100%' }}
-          {...sliderProps}
-          value={value}
-          onChange={onChange || handleChange}
-          onChangeCommitted={opacityOnChange ? () => setOpacity(1) : undefined}
-        />
+        {formatValue ? (
+          <Stack
+            direction="row"
+            sx={{ width: '100%', alignItems: 'center', gap: 2 }}
+          >
+            <Typography
+              variant="body2"
+              sx={{ minWidth: 40, textAlign: 'right', color: 'text.secondary' }}
+            >
+              {formatValue(value)}
+            </Typography>
+            {slider}
+          </Stack>
+        ) : (
+          slider
+        )}
       </BaseRow>
     );
   },
@@ -59,6 +79,7 @@ const RowPropTypes = {
   secondary: PropTypes.node,
   opacityOnChange: PropTypes.number,
   sliderProps: PropTypes.object,
+  formatValue: PropTypes.func,
   name: PropTypes.string,
   value: PropTypes.number,
   action: PropTypes.func,

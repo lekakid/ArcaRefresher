@@ -7,6 +7,8 @@ const defaultStorage = {
   hideDefaultImage: false,
   resizeImage: 100,
   resizeVideo: 100,
+  // 켜면 동영상에도 resizeImage를 쓴다. resizeVideo는 껐을 때 되돌리도록 남겨 둔다.
+  linkMediaSize: false,
   // show: 표시, confirm: 재확인, hide: 숨김
   unvoteButton: 'show',
   // 동작
