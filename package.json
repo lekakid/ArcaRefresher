@@ -21,7 +21,8 @@
     "build:release": "vite build",
     "analyze": "vite build --mode analyze",
     "fix": "bash script/version.sh patch",
-    "min": "bash script/version.sh minor"
+    "minor": "bash script/version.sh minor",
+    "release": "bash script/version.sh release"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

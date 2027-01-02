@@ -1,7 +1,9 @@
 #! /bin/bash
 
-# 버전을 올려 커밋하고 머지한다. 푸시는 하지 않는다
-# 패치(patch)는 hotfix 브랜치의 수정만, 마이너(minor)는 develop 전체를 담는다
+# 버전을 올리거나 배포할 브랜치를 머지한다. 푸시는 하지 않는다
+# patch: hotfix의 수정만 담아 버전을 올리고 master와 develop에 머지한다
+# minor: develop에서 버전을 올리고, 배포를 준비할 release 브랜치를 만든다
+# release: release를 master와 develop에 머지한다
 
 set -e
 
@@ -10,26 +12,68 @@ fail() {
   exit 1
 }
 
+has_branch() {
+  git show-ref --verify --quiet "refs/heads/$1"
+}
+
 branch=$(git branch --show-current)
 
 case "$1" in
   patch)
     [ "$branch" = "hotfix" ] ||
       fail "패치 버전은 master에서 만든 hotfix 브랜치에서만 올립니다. (현재: $branch)"
+    # 패치를 함께 내면 release와 버전, 변경사항이 충돌한다
+    ! has_branch release ||
+      fail "배포를 준비 중인 release 브랜치가 있어 중단합니다. 급한 수정은 release에 넣으세요."
     ;;
   minor)
     [ "$branch" = "develop" ] ||
       fail "마이너 버전은 develop에서만 올립니다. (현재: $branch)"
+    for name in release hotfix ; do
+      ! has_branch "$name" ||
+        fail "$name 브랜치가 남아 있어 중단합니다. 먼저 배포하거나 정리하세요."
+    done
+    ;;
+  release)
+    [ "$branch" = "release" ] ||
+      fail "마이너 버전은 release 브랜치에서만 배포합니다. (현재: $branch)"
     ;;
   preminor) ;;
-  *) fail "사용법: version.sh patch|minor" ;;
+  *) fail "사용법: version.sh patch|minor|release" ;;
 esac
 
 if [ "$1" != "preminor" ] ; then
   # pnpm version은 추적되지 않는 파일만 있어도 실패한다
   [ -z "$(git status --porcelain)" ] ||
     fail "커밋하지 않은 변경이나 새 파일이 있어 중단합니다."
+fi
 
+if [ "$1" = "release" ] ; then
+  # 버전은 minor에서 이미 올렸다
+  version="v$(node -p "require('./package.json').version")"
+
+  ! git show-ref --verify --quiet "refs/tags/$version" ||
+    fail "$version 태그가 이미 있어 중단합니다."
+
+  # release의 변경사항은 배포할 버전 아래에 바로 적는다
+  ! grep -q '^## {next}' CHANGELOG.md ||
+    fail "CHANGELOG.md에 '## {next}'가 있어 중단합니다. 내용을 '## ${version#v}' 아래로 옮기세요."
+  [ -z "$(git ls-files docs/changelog/_next)" ] ||
+    fail "docs/changelog/_next에 파일이 있어 중단합니다. docs/changelog/${version#v} 폴더로 옮기세요."
+
+  git checkout master
+  git merge release -m "[version] $version" --no-ff
+  git checkout develop
+  git merge release -m "[version] $version 수정사항을 develop에 반영" --no-ff ||
+    fail "" \
+      "master에는 $version이 머지됐고, develop 머지는 충돌로 멈췄습니다." \
+      "충돌을 고친 뒤 'git add'와 'git commit'으로 마무리하세요." \
+      "마무리한 뒤 'git branch -d release'로 release 브랜치를 삭제하세요."
+  git branch -d release
+  exit 0
+fi
+
+if [ "$1" != "preminor" ] ; then
   # 정식 배포는 CHANGELOG.md의 '## {next}'에 항목이 있어야 한다
   sed -n '/^## {next}[[:space:]]*$/,/^## /p' CHANGELOG.md 2>/dev/null |
     grep -q '^[[:space:]]*- ' ||
@@ -123,13 +167,16 @@ fi
 
 git commit -am "[version] $version"
 
-if [ "$1" != "preminor" ] ; then
-  git checkout master
-  git merge "$branch" -m "[version] $version" --no-ff
-  git checkout develop
+if [ "$1" = "minor" ] ; then
+  # develop은 다음 마이너 버전의 개발을 이어간다
+  git branch release
+  echo "$version을 준비할 release 브랜치를 만들었습니다."
 fi
 
 if [ "$1" = "patch" ] ; then
+  git checkout master
+  git merge "$branch" -m "[version] $version" --no-ff
+  git checkout develop
   git merge "$branch" -m "[version] $version 수정사항을 develop에 반영" --no-ff ||
     fail "" \
       "master에는 $version이 머지됐고, develop 머지는 충돌로 멈췄습니다." \
