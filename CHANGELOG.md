@@ -1,6 +1,6 @@
 # 변경사항
 
-## {next}
+## 4.1.0
 
 ### 주요 변경사항
 
@@ -14,19 +14,19 @@
 - 설정 버튼이 상단바에서 화면 오른쪽 아래의 버튼 묶음으로 옮겨집니다. 스크립트 아이콘 모양의 버튼을 누르면 설정이 열립니다.
 - 상단바의 기존 버튼을 누르면 새 위치를 안내하고, 이후에는 표시되지 않습니다.
 
-  ![화면 오른쪽 아래로 옮겨진 설정 버튼과 위치 안내](docs/changelog/_next/setting-button.png)
+  ![화면 오른쪽 아래로 옮겨진 설정 버튼과 위치 안내](docs/changelog/4.1.0/setting-button.png)
 
 #### 설정 동기화
 
 - 설정을 내 Google Drive에 저장해 여러 브라우저에서 함께 쓸 수 있는 기능이 추가됩니다. 설정의 '데이터 관리'에서 이용할 수 있습니다.
 
-  ![데이터 관리의 Google Drive 동기화](docs/changelog/_next/setting-sync.png)
+  ![데이터 관리의 Google Drive 동기화](docs/changelog/4.1.0/setting-sync.png)
 
 #### 데이터 관리
 
 - 설정 파일을 가져올 때 기능마다 가져올지, 합칠지, 현재 설정을 유지할지 고를 수 있습니다. 새로고침 없이 바로 적용됩니다.
 
-  ![기능마다 사용할 설정을 고르는 가져오기 창](docs/changelog/_next/setting-import.png)
+  ![기능마다 사용할 설정을 고르는 가져오기 창](docs/changelog/4.1.0/setting-import.png)
 
 - 정리와 초기화를 실행하기 전에 무엇이 지워지는지 안내합니다.
 - 정리할 때 제거된 기능과 설정, 업데이트 전 백업을 구분해 보여 줍니다. 알 수 없는 데이터는 지우지 않습니다.
@@ -47,11 +47,11 @@
 
 - 화면을 보면서 색상을 바꾸는 테마 편집 창이 추가됩니다. 설정의 '테마 편집'을 누르면 열리고, 페이지를 이동해도 편집이 이어집니다.
 
-  ![상단바 색상을 바꾸는 테마 편집 창](docs/changelog/_next/theme-editor.png)
+  ![상단바 색상을 바꾸는 테마 편집 창](docs/changelog/4.1.0/theme-editor.png)
 
 - '요소 선택'으로 화면에서 바꾸고 싶은 곳을 누르면 그곳에 쓰인 색상만 모아서 보여 줍니다.
 
-  ![요소 선택으로 글머리 배지를 골라 색상을 바꾸는 모습](docs/changelog/_next/theme-pick.gif)
+  ![요소 선택으로 글머리 배지를 골라 색상을 바꾸는 모습](docs/changelog/4.1.0/theme-pick.gif)
 
 - 바꿀 수 있는 색상이 늘어납니다. 색상 목록은 사이트에서 읽어 오므로, 사이트에 색상이 추가되거나 기본 색상이 달라지면 자동으로 반영됩니다.
 - 테마마다 라이트와 다크 색상을 따로 지정할 수 있습니다. '단일 테마 사용'을 켜면 사이트가 다크 테마여도 라이트 색상으로 표시됩니다.
@@ -61,51 +61,51 @@
 
 - 뮤트 카운트 바가 글머리 탭과 댓글 제목 옆의 작은 버튼으로 바뀝니다. 나중에 표시되어도 목록이 밀리지 않습니다.
 
-  ![댓글 제목 옆의 삭제됨 버튼과 뮤트 버튼](docs/changelog/_next/mute-chip-comment.png)
+  ![댓글 제목 옆의 삭제됨 버튼과 뮤트 버튼](docs/changelog/4.1.0/mute-chip-comment.png)
 
 - 버튼을 누르면 뮤트한 항목을 종류별로 잠시 볼 수 있습니다.
 
-  ![글머리 탭 옆의 뮤트 버튼과 메뉴](docs/changelog/_next/mute-chip.png)
+  ![글머리 탭 옆의 뮤트 버튼과 메뉴](docs/changelog/4.1.0/mute-chip.png)
 
 - 설정이 '뮤트 목록', '사이트 항목 숨김', '뮤트 방식'으로 새로 분류됩니다.
 
-  ![닉네임 항목을 펼친 뮤트 설정](docs/changelog/_next/mute-config.png)
+  ![닉네임 항목을 펼친 뮤트 설정](docs/changelog/4.1.0/mute-config.png)
 
 #### 미디어 차단
 
 - 차단한 이미지와 동영상이 원래 크기의 자리를 유지하고, 그 자리에서 하나씩 또는 모두 볼 수 있습니다.
 
-  ![차단한 이미지 자리의 미리보기와 보기, 모두 보기 버튼](docs/changelog/_next/media-blocker.png)
+  ![차단한 이미지 자리의 미리보기와 보기, 모두 보기 버튼](docs/changelog/4.1.0/media-blocker.png)
 
 #### 익명화
 
 - 게시물 상단 메뉴 대신 닉네임 우클릭 메뉴에서 익명화를 켜고 끌 수 있습니다.
 
-  ![닉네임 우클릭 메뉴의 익명화 항목](docs/changelog/_next/anonymous-nick.png)
+  ![닉네임 우클릭 메뉴의 익명화 항목](docs/changelog/4.1.0/anonymous-nick.png)
 
 #### 공지사항
 
 - 오류나 점검 같은 소식을 화면 아래에 알리는 기능이 추가됩니다. 처음 한 번 카드로 안내하며, 공지사항을 처음 열 때 접속 정보 제공에 동의를 받습니다.
 
-  ![화면 아래에 표시된 공지 알림](docs/changelog/_next/notice-card.png)
+  ![화면 아래에 표시된 공지 알림](docs/changelog/4.1.0/notice-card.png)
 
 - 설정의 '버전 정보 > 공지사항'에서 지난 공지를 볼 수 있습니다. 동의하면 새 공지 알림이 켜지며, 알림을 끄면 공지사항을 열 때만 불러옵니다.
 
-  ![공지 목록과 새 공지 알림 스위치가 있는 공지사항 창](docs/changelog/_next/notice-list.png)
+  ![공지 목록과 새 공지 알림 스위치가 있는 공지사항 창](docs/changelog/4.1.0/notice-list.png)
 
 #### 게시물 임시 저장
 
 - 저장 버튼의 모양이 바뀌고, 옆에 마지막 저장 시각과 자동 저장 상태가 표시됩니다.
 
-  ![글쓰기 화면의 저장, 불러오기 버튼과 저장 상태](docs/changelog/_next/temporary-save-button.png)
+  ![글쓰기 화면의 저장, 불러오기 버튼과 저장 상태](docs/changelog/4.1.0/temporary-save-button.png)
 
 - 불러오기 창이 표에서 목록으로 바뀝니다.
 
-  ![임시 저장한 글이 최근 순으로 표시된 불러오기 창](docs/changelog/_next/temporary-save-list.png)
+  ![임시 저장한 글이 최근 순으로 표시된 불러오기 창](docs/changelog/4.1.0/temporary-save-list.png)
 
 - 목록에서 글을 누르면 불러오기 전에 내용을 미리 볼 수 있습니다.
 
-  ![불러오기 창에서 글의 내용과 이미지를 미리 보는 모습](docs/changelog/_next/temporary-save-preview.png)
+  ![불러오기 창에서 글의 내용과 이미지를 미리 보는 모습](docs/changelog/4.1.0/temporary-save-preview.png)
 
 #### 이미지 다운로더
 
@@ -122,7 +122,7 @@
 - 이미지와 동영상의 최대 너비를 5% 단위로 고르고, 현재 값을 숫자로 확인할 수 있습니다.
 - '이미지와 동영상 함께 조절'을 켜면 이미지와 동영상의 최대 너비를 한 번에 바꿀 수 있습니다.
 
-  ![슬라이더 하나로 이미지와 동영상의 너비를 함께 줄이는 모습](docs/changelog/_next/article-media-size.gif)
+  ![슬라이더 하나로 이미지와 동영상의 너비를 함께 줄이는 모습](docs/changelog/4.1.0/article-media-size.gif)
 
 ### 기타 변경점
 
@@ -171,11 +171,6 @@
 - [뮤트] 여러 탭에서 이용자 뮤트를 해제하면 다른 이용자의 뮤트가 풀릴 수 있는 문제 수정
 - [카테고리 스타일러] 설정 화면의 미리보기에 지정한 글머리 색이 표시되지 않는 문제 수정
 - [게시물 모양] 동영상과 GIF의 크기가 본문 너비가 아니라 각자의 원래 크기를 기준으로 줄어들던 문제 수정
-
-### 나이틀리 변경 내역
-
-- [SettingSync] 제거된 기능을 건너뛰었다는 경고가 동기화할 때마다 표시되는 문제 수정
-- [Announcement] 읽지 않은 공지가 여러 개면 알림 카드 하나에 모아 표시하도록 변경
 
 ## 4.0.2
 
