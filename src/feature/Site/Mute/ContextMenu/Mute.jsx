@@ -29,6 +29,8 @@ import {
 import { filterSelector } from '../selector';
 import info from '../info';
 
+// 다른 특수문자는 들어올 수 없어 이스케이프하지 않는다. 닉네임은 한글, 영문, 숫자, _만 쓸 수 있다.
+// '.'은 유동 IP(1.2)에 하나, '*'는 운영자 전용 계정의 맨 앞에 하나만 있어 첫 번째만 바꾸면 된다.
 function makeRegex(id) {
   return `^${id.replace('.', '\\.').replace('*', '\\*')}$`;
 }
